@@ -12,6 +12,7 @@ import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
 import ShadowStudio from '../components/ShadowStudio';
+import ShadowVideos from '../components/ShadowVideos';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 
 const NONE = {};
@@ -193,7 +194,7 @@ function Lessons({ english, setEnglish }) {
                       </div>
                     )}
                     {lesson.skill === 'shadowing' && exercise.lines && (
-                      <ShadowStudio lines={exercise.lines} onAllPassed={() => setExerciseDone(exercise, true)} />
+                      <ShadowStudio lines={exercise.lines} scoreKey={exercise.id} onAllPassed={() => setExerciseDone(exercise, true)} />
                     )}
                     {exercise.prompts && (
                       <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-relaxed">
@@ -526,6 +527,7 @@ export default function English() {
             <>
               <Today english={english} setEnglish={setEnglish} />
               <Lessons english={english} setEnglish={setEnglish} />
+              <ShadowVideos />
             </>
           )}
           {tab === 'words' && <Words english={english} setEnglish={setEnglish} />}

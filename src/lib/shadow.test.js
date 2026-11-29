@@ -58,3 +58,18 @@ test('alternatives: a word found in any transcript counts', () => {
   const r = scoreShadow('we need more nurses', ['we need more', 'we need more nurses']);
   assert.equal(r.score, 1);
 });
+
+test('the score book keeps the best attempt and a sticky pass', async () => {
+  const { mergeShadowResult, shadowPassedCount } = await import('./shadow.js');
+  const good = scoreShadow('the plan will work', 'the plan will work');
+  const bad = scoreShadow('the plan will work', 'something else entirely now');
+  let book = mergeShadowResult({}, 'ex1', 0, bad);
+  assert.equal(book.ex1[0].passed, false);
+  book = mergeShadowResult(book, 'ex1', 0, good);
+  assert.equal(book.ex1[0].score, 1);
+  book = mergeShadowResult(book, 'ex1', 0, bad); // a later bad take must not erase the pass
+  assert.equal(book.ex1[0].passed, true);
+  assert.equal(book.ex1[0].score, 1);
+  assert.equal(shadowPassedCount(book, 'ex1', 3), 1);
+  assert.equal(shadowPassedCount(book, 'nope', 3), 0);
+});

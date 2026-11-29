@@ -151,3 +151,29 @@ export function scoreShadow(targetText, heard) {
     missedWords: items.filter((it) => it.status !== 'good').map((it) => it.raw.replace(/[^A-Za-z'-]/g, '')).filter(Boolean),
   };
 }
+
+// ---------------------------------------------------------------------------
+// The synced score book: { [scoreKey]: { [lineIndex]: result } } lives in
+// the `shadowScores` store key, which is cloud-mirrored, so a line passed
+// on the phone is passed on every device. The stored entry keeps the best
+// attempt's words; once a line is passed it stays passed.
+
+export function mergeShadowResult(book, key, idx, result) {
+  const prev = book?.[key]?.[idx];
+  const keep = prev && prev.score > result.score ? prev : result;
+  return {
+    ...(book || {}),
+    [key]: {
+      ...((book && book[key]) || {}),
+      [idx]: { ...keep, passed: Boolean(prev?.passed || result.passed) },
+    },
+  };
+}
+
+/** How many of `total` lines are passed under this score key. */
+export function shadowPassedCount(book, key, total) {
+  const entry = book?.[key] || {};
+  let n = 0;
+  for (let i = 0; i < total; i++) if (entry[i]?.passed) n++;
+  return n;
+}
