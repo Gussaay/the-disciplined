@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Check, Download, ExternalLink, Eye, EyeOff, KeyRound, Lock, LogIn, LogOut, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { Check, Database, Download, ExternalLink, Eye, EyeOff, KeyRound, Lock, LogIn, LogOut, Pencil, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { biometricAvailable, forgetLogin, hasSavedLogin, verify } from '../lib/biometric';
 import UpdateBanner, { ApkInstall, useUpdates } from '../components/UpdateBanner';
 import { checkForUpdates } from '../lib/liveUpdate';
@@ -84,6 +84,9 @@ function Account() {
             {L('Email not verified yet. Send the link again', 'البريد غير مؤكد بعد. أرسل الرابط مجدداً')}
           </button>
         )}
+        <button className="btn-soft w-full" onClick={() => navigate('/admin/content')}>
+          <Database size={18} /> {L('Content admin', 'إدارة المحتوى')}
+        </button>
         <button className="btn-soft w-full" onClick={() => logout().catch(() => {})}>
           <LogOut size={18} /> {L('Sign out', 'تسجيل الخروج')}
         </button>

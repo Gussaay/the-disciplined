@@ -34,6 +34,7 @@ const Dashboard = lazyPage(() => import('./pages/Dashboard'));
 const Weight = lazyPage(() => import('./pages/Weight'));
 const Tasks = lazyPage(() => import('./pages/Tasks'));
 const Watch = lazyPage(() => import('./pages/Watch'));
+const AdminContent = lazyPage(() => import('./pages/AdminContent'));
 
 /** Android hardware back: history first, then leave the app from the home screen. */
 function useNativeBackButton() {
@@ -95,6 +96,7 @@ export default function App() {
           <Route path="/weight" element={<Weight />} />
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/watch" element={<Watch />} />
+          <Route path="/admin/content" element={<AdminContent />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

@@ -17,6 +17,7 @@ import { ShadowResult, useShadowScorer } from './ShadowStudio';
 import { mergeShadowResult, shadowPassedCount } from '../lib/shadow';
 import { mergeCues, parseSrt, youtubeId } from '../lib/srt';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
+import { asArray, useContent } from '../lib/content';
 import { uid } from '../lib/dates';
 import { openUrl } from '../lib/native';
 
@@ -100,11 +101,19 @@ function VideoStudio({ video, onClose }) {
     }, 100);
   };
 
+  // Like Shadowly, the video plays the current cue's section on its own:
+  // whenever a cue becomes current — on open, on next/previous, and after
+  // a pass advances — its slice plays automatically and stops at its end.
+  useEffect(() => {
+    if (!playerReady) return undefined;
+    const t = setTimeout(() => playCue(cueIdx), 250);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playerReady, cueIdx]);
+
   const go = (d) => {
-    const next = Math.min(cues.length - 1, Math.max(0, cueIdx + d));
-    setCueIdx(next);
+    setCueIdx((i) => Math.min(cues.length - 1, Math.max(0, i + d)));
     scorer.setErr('');
-    if (playerReady) setTimeout(() => playCue(next), 60);
   };
 
   const stop = async () => {
@@ -115,6 +124,9 @@ function VideoStudio({ video, onClose }) {
     if (!r) return;
     setFresh((m) => ({ ...m, [cueIdx]: r }));
     setBook(mergeShadowResult(book, video.id, cueIdx, r));
+    if (r.passed && cueIdx < cues.length - 1) {
+      setTimeout(() => { setCueIdx(cueIdx + 1); scorer.setErr(''); }, 1100);
+    }
   };
 
   return (
@@ -222,7 +234,12 @@ export default function ShadowVideos() {
   const [form, setForm] = useState({ title: '', link: '', level: 'B2', srt: '' });
   const [formErr, setFormErr] = useState('');
 
-  const library = [...BUILT_IN_VIDEOS, ...videos];
+  // The built-in shelf is live content (Realtime Database `content/
+  // shadowVideos`), so it can grow without an app update; the bundled
+  // list is the first-run/offline fallback.
+  const remote = useContent('shadowVideos', null);
+  const builtins = remote?.videos ? asArray(remote.videos).map((v) => ({ ...v, builtin: true, cues: asArray(v.cues) })) : BUILT_IN_VIDEOS;
+  const library = [...builtins, ...videos];
   const shown = library.filter((v) => filter === 'all' || v.level === filter);
   const selected = library.find((v) => v.id === selectedId);
 
