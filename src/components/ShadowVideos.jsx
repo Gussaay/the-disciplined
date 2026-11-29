@@ -16,6 +16,7 @@ import { Field, Section, Segmented, useToast } from './ui';
 import { ShadowResult, useShadowScorer } from './ShadowStudio';
 import { mergeShadowResult, shadowPassedCount } from '../lib/shadow';
 import { mergeCues, parseSrt, youtubeId } from '../lib/srt';
+import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { uid } from '../lib/dates';
 import { openUrl } from '../lib/native';
 
@@ -107,7 +108,10 @@ function VideoStudio({ video, onClose }) {
   };
 
   const stop = async () => {
-    const r = await scorer.stopAndScore(cue.text);
+    // Speaker labels ("Feifei:", "Rob:") are stage directions, not speech:
+    // they never count in the score.
+    const target = cue.text.replace(/(^|\s)[A-Z][a-z]+:\s*/g, '$1');
+    const r = await scorer.stopAndScore(target);
     if (!r) return;
     setFresh((m) => ({ ...m, [cueIdx]: r }));
     setBook(mergeShadowResult(book, video.id, cueIdx, r));
@@ -218,8 +222,9 @@ export default function ShadowVideos() {
   const [form, setForm] = useState({ title: '', link: '', level: 'B2', srt: '' });
   const [formErr, setFormErr] = useState('');
 
-  const shown = videos.filter((v) => filter === 'all' || v.level === filter);
-  const selected = videos.find((v) => v.id === selectedId);
+  const library = [...BUILT_IN_VIDEOS, ...videos];
+  const shown = library.filter((v) => filter === 'all' || v.level === filter);
+  const selected = library.find((v) => v.id === selectedId);
 
   const add = () => {
     const yt = youtubeId(form.link);
@@ -304,11 +309,12 @@ export default function ShadowVideos() {
                 <p className="truncate font-extrabold">{v.title}</p>
                 <p className="muted tabular text-sm">
                   <span className="font-bold" style={{ color: '#4B5FC4' }}>{v.level}</span>
+                  {v.builtin && <> · {L('Built-in', 'جاهز')}</>}
                   {' · '}{L(`${v.cues.length} cues`, `${v.cues.length} مقطعاً`)}
                   {passed > 0 && <> · {L(`${passed} passed`, `ناجحة ${passed}`)}</>}
                 </p>
               </div>
-              {confirmDelete === v.id ? (
+              {!v.builtin && (confirmDelete === v.id ? (
                 <button onClick={() => remove(v)} className="shrink-0 rounded-full bg-red-600 px-3 py-1.5 text-sm font-extrabold text-white">
                   {L('Delete?', 'حذف؟')}
                 </button>
@@ -316,7 +322,7 @@ export default function ShadowVideos() {
                 <button onClick={() => setConfirmDelete(v.id)} className="muted flex h-9 w-9 shrink-0 items-center justify-center" aria-label={L('Delete video', 'حذف الفيديو')}>
                   <Trash2 size={16} />
                 </button>
-              )}
+              ))}
               <button
                 onClick={() => setSelectedId(selectedId === v.id ? null : v.id)}
                 className="flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-sm font-extrabold text-white"
