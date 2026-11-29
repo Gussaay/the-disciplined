@@ -62,10 +62,29 @@ export const CITIES = [
 
 export const DEFAULT_PLACE = CITIES[0];
 
+// Egypt calibration: inside Egypt the Egyptian method is tuned to the
+// times Egyptians actually follow (the AlMosaly app): Fajr from a 20°
+// sun angle instead of the library's 19.5°, Isha stays at 17.5°, and
+// Dhuhr loses the extra minute the library's Egyptian preset adds.
+// Outside Egypt the library parameters stand as they are, so the
+// Sudanese cities that also use this method keep their usual times.
+const EGYPT_BOUNDS = { south: 22, north: 31.9, west: 24.9, east: 36 };
+
+export const inEgypt = (lat, lng) =>
+  lat >= EGYPT_BOUNDS.south && lat <= EGYPT_BOUNDS.north && lng >= EGYPT_BOUNDS.west && lng <= EGYPT_BOUNDS.east;
+
 function params(settings = {}) {
   const make = CalculationMethod[settings.method] || CalculationMethod.Egyptian;
   const p = make();
   p.madhab = settings.madhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
+  const method = CalculationMethod[settings.method] ? settings.method : 'Egyptian';
+  const lat = Number(settings.lat ?? DEFAULT_PLACE.lat);
+  const lng = Number(settings.lng ?? DEFAULT_PLACE.lng);
+  if (method === 'Egyptian' && inEgypt(lat, lng)) {
+    p.fajrAngle = 20;
+    p.ishaAngle = 17.5;
+    p.methodAdjustments = { ...p.methodAdjustments, dhuhr: 0 };
+  }
   return p;
 }
 

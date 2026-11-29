@@ -6,6 +6,7 @@ import { dueInfo, logContact, socialScore, sortByDue, whatsappLink } from './soc
 import { dayPlan, dayProgress, dueWords, newWords, reviewWord, studyStreak, wordStats } from './english.js';
 import { commitment } from './score.js';
 import { claimFor, exportAll, importAll, ownerAction, read, resetStore, resolve, update, write, changedAt } from './store.js';
+import { CalculationMethod, Coordinates, PrayerTimes as LibraryPrayerTimes } from 'adhan';
 
 test('dates: keys, adding days across months, streaks', () => {
   assert.equal(dayKey(new Date(2026, 0, 5, 23, 30)), '2026-01-05');
@@ -37,6 +38,24 @@ test('a manual adjustment shifts that prayer only', () => {
   const b = prayerTimes({ ...s, adjust: { fajr: 3 } }, d);
   assert.equal(b.fajr - a.fajr, 180000);
   assert.equal(b.dhuhr - a.dhuhr, 0);
+});
+
+test('Egypt calibration: tuned inside Egypt, library times elsewhere', () => {
+  const date = new Date(2026, 0, 15);
+  const stock = (lat, lng) => new LibraryPrayerTimes(new Coordinates(lat, lng), date, CalculationMethod.Egyptian());
+  // Cairo: Fajr earlier (the 20° angle), Dhuhr without the library's
+  // extra minute, Isha the same (17.5° in both).
+  const cairo = prayerTimes({ lat: 30.0444, lng: 31.2357, method: 'Egyptian' }, date);
+  const sCairo = stock(30.0444, 31.2357);
+  assert.ok(cairo.fajr < sCairo.fajr, 'Cairo fajr tuned earlier');
+  assert.equal(cairo.dhuhr - sCairo.dhuhr, -60000);
+  assert.equal(cairo.isha - sCairo.isha, 0);
+  // Khartoum uses the same method but is outside Egypt: unchanged.
+  const khartoum = prayerTimes({ lat: 15.5007, lng: 32.5599, method: 'Egyptian' }, date);
+  const sKhartoum = stock(15.5007, 32.5599);
+  for (const id of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+    assert.equal(khartoum[id] - sKhartoum[id], 0, `Khartoum ${id} unchanged`);
+  }
 });
 
 test('qibla from Khartoum points north-east, from London south-east', () => {
