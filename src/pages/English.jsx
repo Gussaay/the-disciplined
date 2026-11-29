@@ -11,6 +11,7 @@ import { LEVELS, SKILLS, dayProgress, dueWords, newWords, reviewWord, studyStrea
 import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
+import ShadowStudio from '../components/ShadowStudio';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 
 const NONE = {};
@@ -116,12 +117,13 @@ function Lessons({ english, setEnglish }) {
   // A finished exercise goes into the day's log like any other task, so
   // the streak, the dashboard and the progress bars all see it. The day's
   // minutes are the plan minutes plus the minutes of finished exercises.
-  const toggleExercise = (exercise) => {
-    const nextDone = { ...done, [exercise.id]: !done[exercise.id] };
+  const setExerciseDone = (exercise, value) => {
+    const nextDone = { ...done, [exercise.id]: value };
     const planMinutes = dayProgress(english, { [today]: { done: nextDone } }, new Date()).minutes;
     const lessonMinutes = LESSONS.flatMap((l) => l.exercises).filter((e) => nextDone[e.id]).reduce((s, e) => s + e.minutes, 0);
     setEnglish({ ...english, log: { ...(english.log || {}), [today]: { done: nextDone, minutes: planMinutes + lessonMinutes } } });
   };
+  const toggleExercise = (exercise) => setExerciseDone(exercise, !done[exercise.id]);
 
   return (
     <Section title={L('Lessons · B2', 'الدروس · B2')}>
@@ -189,6 +191,9 @@ function Lessons({ english, setEnglish }) {
                           </div>
                         ))}
                       </div>
+                    )}
+                    {lesson.skill === 'shadowing' && exercise.lines && (
+                      <ShadowStudio lines={exercise.lines} onAllPassed={() => setExerciseDone(exercise, true)} />
                     )}
                     {exercise.prompts && (
                       <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-relaxed">

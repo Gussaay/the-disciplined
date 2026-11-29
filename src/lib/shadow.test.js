@@ -1,0 +1,60 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { levenshtein, scoreShadow, shadowWords, similarity, soundex } from './shadow.js';
+
+test('normalisation expands contractions and Americanises spellings', () => {
+  assert.deepEqual(shadowWords("I don't like the colour."), ['i', 'do', 'not', 'like', 'the', 'color']);
+  assert.deepEqual(shadowWords('It’s five o’clock'), ['it', 'is', 'five', 'o', 'clock']);
+});
+
+test('levenshtein and similarity behave', () => {
+  assert.equal(levenshtein('kitten', 'sitting'), 3);
+  assert.equal(similarity('same', 'same'), 1);
+  assert.ok(similarity('hospital', 'hospitals') >= 0.8);
+  assert.ok(similarity('because', 'becouse') >= 0.55);
+});
+
+test('soundex groups homophones', () => {
+  assert.equal(soundex('seas'), soundex('seize'));
+  assert.equal(soundex('there'), soundex('their'));
+  assert.notEqual(soundex('cat'), soundex('dog'));
+});
+
+test('a perfect repeat scores 100% and passes', () => {
+  const r = scoreShadow('The city council has announced a new plan.', 'the city council has announced a new plan');
+  assert.equal(r.score, 1);
+  assert.equal(r.passed, true);
+  assert.deepEqual(r.missedWords, []);
+});
+
+test('a near miss is close, a missing word is caught, names and numbers are free', () => {
+  const r = scoreShadow(
+    'Sara told 5000 patients that hospitals will change.',
+    'sara told patients that hospitels change',
+  );
+  const byWord = Object.fromEntries(r.items.map((it) => [it.word, it.status]));
+  assert.equal(byWord.sara, 'good'); // name, free pass
+  assert.equal(byWord['5000'], 'good'); // number, free pass
+  assert.equal(byWord.hospitals, 'good'); // one letter off: similarity 8/9 >= 0.8
+  assert.equal(byWord.will, 'close'); // missing, but 1 of 8 missed: leniency downgrades it
+  assert.ok(r.score < 1 && r.score >= 0.7);
+});
+
+test('leniency: a quarter or fewer misses become warnings, not failures', () => {
+  const target = 'one two three four five six seven eight';
+  const r = scoreShadow(target, 'one two three four five six seven banana');
+  const statuses = r.items.map((it) => it.status);
+  assert.ok(!statuses.includes('miss'), `expected no red misses, got ${statuses.join(',')}`);
+  assert.equal(r.items.at(-1).status, 'close');
+});
+
+test('a badly wrong line fails below 70%', () => {
+  const r = scoreShadow('the government hopes the plan will bring care closer to homes', 'i went to the market yesterday and bought some bread and cheese');
+  assert.ok(r.score < 0.7);
+  assert.equal(r.passed, false);
+});
+
+test('alternatives: a word found in any transcript counts', () => {
+  const r = scoreShadow('we need more nurses', ['we need more', 'we need more nurses']);
+  assert.equal(r.score, 1);
+});
