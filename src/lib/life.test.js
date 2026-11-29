@@ -40,7 +40,7 @@ test('a manual adjustment shifts that prayer only', () => {
   assert.equal(b.dhuhr - a.dhuhr, 0);
 });
 
-test('Egypt calibration: tuned inside Egypt, library times elsewhere', () => {
+test('Egypt calibration: the Egyptian method is tuned wherever it is used', () => {
   const date = new Date(2026, 0, 15);
   const stock = (lat, lng) => new LibraryPrayerTimes(new Coordinates(lat, lng), date, CalculationMethod.Egyptian());
   // Cairo: Fajr earlier (the 20° angle), Dhuhr without the library's
@@ -50,12 +50,15 @@ test('Egypt calibration: tuned inside Egypt, library times elsewhere', () => {
   assert.ok(cairo.fajr < sCairo.fajr, 'Cairo fajr tuned earlier');
   assert.equal(cairo.dhuhr - sCairo.dhuhr, -60000);
   assert.equal(cairo.isha - sCairo.isha, 0);
-  // Khartoum uses the same method but is outside Egypt: unchanged.
+  // Khartoum is outside Egypt but uses the same method: tuned the same
+  // way (no bounds filter — Easy's call, 2026-11-29).
   const khartoum = prayerTimes({ lat: 15.5007, lng: 32.5599, method: 'Egyptian' }, date);
   const sKhartoum = stock(15.5007, 32.5599);
-  for (const id of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
-    assert.equal(khartoum[id] - sKhartoum[id], 0, `Khartoum ${id} unchanged`);
-  }
+  assert.ok(khartoum.fajr < sKhartoum.fajr, 'Khartoum fajr tuned earlier');
+  assert.equal(khartoum.dhuhr - sKhartoum.dhuhr, -60000);
+  assert.equal(khartoum.isha - sKhartoum.isha, 0);
+  assert.equal(khartoum.asr - sKhartoum.asr, 0);
+  assert.equal(khartoum.maghrib - sKhartoum.maghrib, 0);
 });
 
 test('qibla from Khartoum points north-east, from London south-east', () => {
