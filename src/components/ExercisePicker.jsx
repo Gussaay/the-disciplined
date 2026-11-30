@@ -22,13 +22,105 @@ import { shrinkImage } from '../lib/image';
 const NONE = {};
 const EMPTY = [];
 
-/** The photo of a machine: the one taken at the gym, or the built-in one. */
+const MAX_OWN_PHOTOS = 6;
+const asList = (v) => (Array.isArray(v) ? v.filter(Boolean) : v ? [v] : []);
+
+/**
+ * The photos of a machine: the person's own photos of it at their gym
+ * (several are kept — the gymPhotos store maps a tool id to a list,
+ * older single-photo entries still read fine), then the built-in ones.
+ */
 export function useMachinePhotos() {
   const [own, setOwn] = useStore('gymPhotos', NONE);
+  const ownPhotos = (id) => asList(own[id]);
   // The person's own photo of the machine wins, then the gym's photo, then
   // the standard catalogue photo every tool now has, then the label photo.
-  const photoOf = (id) => own[id] || PHOTOS[id]?.photo || TOOL_PHOTOS[id] || PHOTOS[id]?.label || null;
-  return { own, setOwn, photoOf };
+  const photoOf = (id) => ownPhotos(id)[0] || PHOTOS[id]?.photo || TOOL_PHOTOS[id] || PHOTOS[id]?.label || null;
+  const allPhotos = (id) => {
+    const out = [...ownPhotos(id)];
+    for (const p of [PHOTOS[id]?.photo, TOOL_PHOTOS[id], PHOTOS[id]?.gym, PHOTOS[id]?.label]) {
+      if (p && !out.includes(p)) out.push(p);
+    }
+    return out;
+  };
+  const addPhoto = (id, dataUrl) => {
+    if (!id || !dataUrl) return;
+    setOwn({ ...own, [id]: [...ownPhotos(id), dataUrl].slice(-MAX_OWN_PHOTOS) });
+  };
+  const removePhoto = (id, url) => setOwn({ ...own, [id]: ownPhotos(id).filter((p) => p !== url) });
+  return { own, setOwn, photoOf, ownPhotos, allPhotos, addPhoto, removePhoto };
+}
+
+/** A machine's photo gallery: every photo of it, adding your own, deleting them. */
+export function ToolPhotos({ toolId }) {
+  const { L } = useLang();
+  const toast = useToast();
+  const { ownPhotos, allPhotos, addPhoto, removePhoto } = useMachinePhotos();
+  const [current, setCurrent] = useState(0);
+  const [zoom, setZoom] = useState(null);
+  const photos = allPhotos(toolId);
+  const mine = ownPhotos(toolId);
+  if (!photos.length && !toolId) return null;
+  const shown = photos[Math.min(current, photos.length - 1)];
+  return (
+    <div className="space-y-2">
+      {shown && (
+        <button className="block w-full overflow-hidden rounded-2xl bg-black/5" onClick={() => setZoom(shown)}>
+          <img src={shown} alt="" className="max-h-56 w-full object-cover" />
+        </button>
+      )}
+      <div className="flex items-center gap-2">
+        <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto">
+          {photos.map((p, i) => (
+            <span key={`${p.slice(-24)}-${i}`} className="relative shrink-0">
+              <button onClick={() => setCurrent(i)} className={`block overflow-hidden rounded-lg ${i === Math.min(current, photos.length - 1) ? 'ring-2 ring-brand-600' : ''}`}>
+                <img src={p} alt="" className="h-12 w-16 object-cover" />
+              </button>
+              {mine.includes(p) && (
+                <button
+                  aria-label={L('Delete this photo', 'احذف هذه الصورة')}
+                  className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white"
+                  onClick={() => { removePhoto(toolId, p); setCurrent(0); }}
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </span>
+          ))}
+        </div>
+        <label className="btn-soft shrink-0 cursor-pointer !min-h-[40px] !px-3 text-sm">
+          <Camera size={16} /> {L('Add', 'أضف')}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              try {
+                const { dataUrl } = await shrinkImage(file, 640, 0.7);
+                addPhoto(toolId, dataUrl);
+                setCurrent(0);
+                toast(L('Photo saved for this machine', 'حُفظت صورة هذا الجهاز'));
+              } catch {
+                toast(L('Could not read the picture', 'تعذرت قراءة الصورة'), 'error');
+              }
+            }}
+          />
+        </label>
+      </div>
+      <p className="muted text-xs">
+        {L(`${photos.length} photo${photos.length === 1 ? '' : 's'} of this machine — yours first, then the built-in ones.`, `${photos.length} ${photos.length === 1 ? 'صورة' : 'صور'} لهذا الجهاز — صورك أولاً ثم المدمجة.`)}
+      </p>
+      {zoom && (
+        <button className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoom(null)} aria-label={L('Close', 'إغلاق')}>
+          <img src={zoom} alt="" className="max-h-full max-w-full rounded-xl object-contain" />
+        </button>
+      )}
+    </div>
+  );
 }
 
 export function ExerciseRow({ exercise, onAdd, addLabel, keywords, onKeywordsChange }) {
@@ -176,13 +268,7 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
   };
 
   const equipment = equipmentId && equipmentById(equipmentId);
-  const { own, setOwn, photoOf } = useMachinePhotos();
-  const [zoom, setZoom] = useState(null);
-  const ownPhoto = async (file) => {
-    const { dataUrl } = await shrinkImage(file, 640, 0.7);
-    setOwn({ ...own, [equipmentId]: dataUrl });
-    toast(L('Photo saved for this machine', 'حُفظت صورة هذا الجهاز'));
-  };
+  const { photoOf } = useMachinePhotos();
 
   const body = (
     <div className="space-y-3">
@@ -263,41 +349,10 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
             <ChevronLeft size={16} className="flip-rtl" />
             {L('All equipment', 'كل الأجهزة')}
           </button>
-          {photoOf(equipment.id) && (
-            <button className="block w-full overflow-hidden rounded-2xl bg-black/5" onClick={() => setZoom(photoOf(equipment.id))}>
-              <img src={photoOf(equipment.id)} alt={pick(equipment.name)} className="max-h-72 w-full object-cover" />
-            </button>
-          )}
           <h3 className="text-lg font-extrabold"><span aria-hidden>{equipment.icon}</span> {pick(equipment.name)}</h3>
+          <ToolPhotos toolId={equipment.id} />
           <ToolDashboard equipment={equipment} sessions={sessions} />
           <KeywordsEditor toolId={equipment.id} keywords={keywords} onChange={setKeywords} />
-          {PHOTOS[equipment.id]?.label && PHOTOS[equipment.id].label !== photoOf(equipment.id) && (
-            <button className="flex w-full items-center gap-3 rounded-2xl bg-brand-50/70 p-2 text-start text-sm dark:bg-white/5" onClick={() => setZoom(PHOTOS[equipment.id].label)}>
-              <img src={PHOTOS[equipment.id].label} alt="" className="h-14 w-20 rounded-lg object-cover" />
-              <span>{L('The instruction label on this machine. Tap to enlarge.', 'ملصق التعليمات على هذا الجهاز. اضغط للتكبير.')}</span>
-            </button>
-          )}
-          {PHOTOS[equipment.id]?.gym && PHOTOS[equipment.id].gym !== photoOf(equipment.id) && (
-            <button className="flex w-full items-center gap-3 rounded-2xl bg-brand-50/70 p-2 text-start text-sm dark:bg-white/5" onClick={() => setZoom(PHOTOS[equipment.id].gym)}>
-              <img src={PHOTOS[equipment.id].gym} alt="" className="h-14 w-20 rounded-lg object-cover" />
-              <span>{L('This machine at your gym. Tap to enlarge.', 'هذا الجهاز في ناديك. اضغط للتكبير.')}</span>
-            </button>
-          )}
-          <label className="btn-ghost w-full cursor-pointer text-sm">
-            <Camera size={16} />
-            {own[equipment.id] ? L('Change my photo of this machine', 'غيّر صورتي لهذا الجهاز') : L('Add a photo of this machine at my gym', 'أضف صورة هذا الجهاز في ناديّ')}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (file) ownPhoto(file).catch(() => toast(L('Could not read the picture', 'تعذرت قراءة الصورة'), 'error'));
-              }}
-            />
-          </label>
           {equipment.exercises.map((x) => (
             <ExerciseRow key={x.id} exercise={EXERCISES[x.id]} onAdd={onAdd} addLabel={addLabel} keywords={keywords} onKeywordsChange={setKeywords} />
           ))}
@@ -368,24 +423,10 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
     </div>
   );
 
-  const withZoom = (
-    <>
-      {body}
-      {zoom && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-4" onClick={() => setZoom(null)} role="dialog" aria-modal="true">
-          <img src={zoom} alt="" className="max-h-full max-w-full rounded-xl object-contain" />
-          <button className="absolute end-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white" aria-label={L('Close', 'إغلاق')}>
-            <X size={22} />
-          </button>
-        </div>
-      )}
-    </>
-  );
-
-  if (onClose === undefined) return withZoom;
+  if (onClose === undefined) return body;
   return (
     <Sheet open={open} onClose={onClose} title={L('Choose an exercise', 'اختر تمريناً')}>
-      {withZoom}
+      {body}
     </Sheet>
   );
 }

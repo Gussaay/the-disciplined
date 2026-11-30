@@ -5,17 +5,20 @@
 // dying — loses nothing, and every pop-up reopens exactly as it was left.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, HeartPulse, Info, Plus, Search, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { Check, ChevronDown, HeartPulse, Info, Plus, Search, Sparkles, Timer, Trash2, Trophy, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { NumberInput, Sheet, useToast } from '../components/ui';
-import ExercisePicker, { useMachinePhotos } from '../components/ExercisePicker';
+import ExercisePicker, { ToolPhotos, useMachinePhotos } from '../components/ExercisePicker';
+import { PhotoButton, useAiError } from '../components/Ai';
+import { aiAvailable, askAI } from '../lib/ai';
+import { equipmentPrompt, readEquipment } from '../lib/aiPrompts';
 import ExerciseGuide from '../components/ExerciseGuide';
 import KeywordsEditor from '../components/KeywordsEditor';
 import { EQUIPMENT, EXERCISES, MUSCLES, equipmentById } from '../data/equipment';
 import { estimateBurn, isRecord, lastPerformance, nextTarget, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
-import { addSet, finishSession, makeExercise, setComplete } from '../lib/gymSession';
+import { addSet, customExercise, finishSession, makeExercise, setComplete } from '../lib/gymSession';
 import { groupTools, looseEntries, toolDoneSets, toolEntries, toolMatches, toolStatus } from '../lib/gymTools';
 import { hrStats } from '../lib/hrParse';
 import { connectHeartRate, heartRateSupported } from '../lib/heartRate';
@@ -81,9 +84,10 @@ const STATUS_STYLE = {
 };
 
 export default function GymSession() {
-  const { L, pick, num } = useLang();
+  const { L, pick, num, lang } = useLang();
   const navigate = useNavigate();
   const toast = useToast();
+  const aiError = useAiError();
   const [active, setActive] = useStore('gymActive', null);
   const [sessions, setSessions] = useStore('gymSessions', EMPTY);
   const [profile] = useStore('profile', NONE);
@@ -101,11 +105,13 @@ export default function GymSession() {
   const [openTool, setOpenTool] = useState(null);
   const [popEx, setPopEx] = useState(null);
   const [openLoose, setOpenLoose] = useState(null);
+  const [photoFind, setPhotoFind] = useState(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const hr = useRef(null);
   const link = useRef(null);
   const now = useNow();
   const rest = Number(settings.rest) || 90;
-  const { photoOf } = useMachinePhotos();
+  const { photoOf, addPhoto } = useMachinePhotos();
 
   const records = useMemo(() => personalRecords(sessions), [sessions]);
 
@@ -158,6 +164,29 @@ export default function GymSession() {
     }
     return 'Rest over. All sets done!';
   };
+
+  // A workout started from one machine (in the library) opens that
+  // machine's pop-up at once — not the whole list from the top.
+  const openedToolRef = useRef(null);
+  useEffect(() => {
+    const id = active?.openToolId;
+    if (!id || openedToolRef.current === id) return;
+    const tool = equipmentById(id);
+    if (!tool) return;
+    openedToolRef.current = id;
+    const mine = toolEntries(active, tool);
+    if (mine.length) {
+      setPopEx(mine[0].exerciseId);
+      setActive({ ...active, openToolId: undefined });
+    } else {
+      const first = tool.exercises[0];
+      setPopEx(first.id);
+      setActive({ ...active, exercises: [...active.exercises, makeExercise(EXERCISES[first.id], sessions)], openToolId: undefined });
+    }
+    setHowFor(null);
+    setOpenTool(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.openToolId]);
 
   // The rest is over: a short buzz, then the bar goes away.
   useEffect(() => {
@@ -300,6 +329,29 @@ export default function GymSession() {
     );
   };
 
+  // Adding by photo, here in the workout itself: the AI names the
+  // machine, and the photo can be saved to that machine (it joins its
+  // gallery) before its pop-up opens.
+  const recognise = async (photo) => {
+    if (!aiAvailable()) {
+      aiError({ code: 'ai-setup' });
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const answer = readEquipment(await askAI({ ...equipmentPrompt(EQUIPMENT, lang), image: photo, json: true }));
+      if (answer.id === 'none') {
+        toast(L('No gym equipment was recognised in the photo', 'لم يُتعرَّف على جهاز رياضي في الصورة'), 'error');
+        return;
+      }
+      setPhotoFind({ answer, tool: equipmentById(answer.id) || null, photo });
+    } catch (error) {
+      aiError(error);
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+
   // Opening a machine starts its main exercise (the one most trained on it,
   // else its first) when the workout has none of its exercises yet.
   const openToolPop = (tool) => {
@@ -422,15 +474,20 @@ export default function GymSession() {
       </header>
 
       <main className="space-y-3 px-4 pt-3">
-        <label className="relative block">
-          <Search size={18} className="muted pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-          <input
-            className="input !ps-10"
-            placeholder={L('Search a device — Arabic, English, or your words', 'ابحث عن جهاز — بالعربية أو الإنجليزية أو بكلماتك')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        <div className="flex gap-2">
+          <label className="relative flex-1">
+            <Search size={18} className="muted pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
+            <input
+              className="input !ps-10"
+              placeholder={L('Search a device — Arabic, English, or your words', 'ابحث عن جهاز — بالعربية أو الإنجليزية أو بكلماتك')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <PhotoButton onPhoto={recognise} busy={photoBusy} max={640} quality={0.7} className="btn-primary shrink-0">
+            {L('Photo', 'صورة')}
+          </PhotoButton>
+        </div>
         <p className="muted px-1 text-sm">
           {L(
             `${counts.done} finished · ${counts.doing} ongoing · ${counts.todo} not started — everything saves automatically on this device.`,
@@ -579,7 +636,7 @@ export default function GymSession() {
       >
         {tool && (
           <div className="space-y-3">
-            {photoOf(tool.id) && <img src={photoOf(tool.id)} alt="" className="max-h-44 w-full rounded-2xl object-cover" />}
+            <ToolPhotos toolId={tool.id} />
             <div className="flex flex-wrap gap-1.5">
               {tool.exercises.map((x) => {
                 const inSession = toolMine.some((e) => e.exerciseId === x.id);
@@ -652,6 +709,70 @@ export default function GymSession() {
             >
               <Trash2 size={16} /> {L('Remove this exercise from the workout', 'حذف هذا التمرين من الحصة')}
             </button>
+          </div>
+        )}
+      </Sheet>
+
+      {/* What the photo showed: a catalogue machine (the photo can be
+          saved to it) or a machine the AI described from scratch. */}
+      <Sheet open={Boolean(photoFind)} onClose={() => setPhotoFind(null)} title={L('From your photo', 'من صورتك')}>
+        {photoFind && (
+          <div className="space-y-3">
+            <img src={photoFind.photo.dataUrl} alt="" className="max-h-52 w-full rounded-2xl object-cover" />
+            {photoFind.tool ? (
+              <>
+                <p className="flex items-center gap-2 font-bold">
+                  <Sparkles size={16} className="text-gold-600 dark:text-gold-300" />
+                  <span aria-hidden>{photoFind.tool.icon}</span> {pick(photoFind.tool.name)}
+                  {photoFind.answer.confidence > 0 && <span className="muted font-normal">· {Math.round(photoFind.answer.confidence * 100)}%</span>}
+                </p>
+                {photoFind.answer.tip && <p className="text-sm">{photoFind.answer.tip}</p>}
+                <button
+                  className="btn-primary w-full"
+                  onClick={() => {
+                    addPhoto(photoFind.tool.id, photoFind.photo.dataUrl);
+                    setPhotoFind(null);
+                    openToolPop(photoFind.tool);
+                    toast(L('Photo saved for this machine', 'حُفظت صورة هذا الجهاز'));
+                  }}
+                >
+                  {L('Save the photo to this machine & open it', 'احفظ الصورة لهذا الجهاز وافتحه')}
+                </button>
+                <button
+                  className="btn-soft w-full"
+                  onClick={() => {
+                    setPhotoFind(null);
+                    openToolPop(photoFind.tool);
+                  }}
+                >
+                  {L('Open the machine without saving the photo', 'افتح الجهاز دون حفظ الصورة')}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="font-bold">{photoFind.answer.name}</p>
+                {photoFind.answer.tip && <p className="text-sm">{photoFind.answer.tip}</p>}
+                {photoFind.answer.exercises.map((x) => (
+                  <div key={x.name} className="card flex items-center gap-2 !p-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold leading-tight">{x.name}</span>
+                      {x.how && <span className="muted block text-xs">{x.how}</span>}
+                    </span>
+                    <button
+                      className="btn-soft !min-h-[40px] !px-3"
+                      onClick={() => {
+                        setActive({ ...active, exercises: [...active.exercises, makeExercise(customExercise(x.name, x.muscle, x.how), sessions)] });
+                        setPhotoFind(null);
+                        toast(L('Added to the workout', 'أُضيف إلى التمرين'));
+                      }}
+                    >
+                      <Plus size={16} /> {L('Add', 'إضافة')}
+                    </button>
+                  </div>
+                ))}
+                <p className="muted text-xs">{L('This machine is not in the catalogue, so the photo cannot be saved to it.', 'هذا الجهاز ليس في الكتالوج، فلا يمكن حفظ الصورة له.')}</p>
+              </>
+            )}
           </div>
         )}
       </Sheet>

@@ -23,7 +23,7 @@ export function useAiError() {
 }
 
 /** Opens the camera (or the gallery) and hands back a small JPEG. */
-export function PhotoButton({ onPhoto, children, className = 'btn-soft', busy, gallery = false, icon }) {
+export function PhotoButton({ onPhoto, children, className = 'btn-soft', busy, gallery = false, icon, max = 1024, quality = 0.8 }) {
   const input = useRef();
   const [working, setWorking] = useState(false);
   const { L } = useLang();
@@ -42,7 +42,7 @@ export function PhotoButton({ onPhoto, children, className = 'btn-soft', busy, g
           if (!file) return;
           setWorking(true);
           try {
-            await onPhoto(await shrinkImage(file));
+            await onPhoto(await shrinkImage(file, max, quality));
           } catch (error) {
             toast(error?.message || L('Could not read the picture', 'تعذرت قراءة الصورة'), 'error');
           } finally {

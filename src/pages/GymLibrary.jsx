@@ -8,7 +8,11 @@ import { useStore } from '../hooks/useStore';
 import { Page } from '../components/ui';
 import GymTabs from '../components/GymTabs';
 import ExercisePicker from '../components/ExercisePicker';
+import { EQUIPMENT } from '../data/equipment';
 import { newSession } from '../lib/gymSession';
+
+/** The machine an exercise belongs to, so the workout opens on it. */
+const toolOf = (exercise) => (exercise?.custom ? null : EQUIPMENT.find((e) => e.exercises.some((x) => x.id === exercise.id)) || null);
 
 const EMPTY = [];
 
@@ -19,7 +23,8 @@ export default function GymLibrary() {
   const [active, setActive] = useStore('gymActive', null);
 
   const start = (name, exercises) => {
-    setActive(newSession(name, exercises, sessions));
+    const tool = toolOf(exercises[0]);
+    setActive({ ...newSession(name, exercises, sessions), ...(tool ? { openToolId: tool.id } : {}) });
     navigate('/gym/session');
   };
 
@@ -36,7 +41,8 @@ export default function GymLibrary() {
         addLabel={active ? L('Add', 'إضافة') : L('Start', 'ابدأ')}
         onAdd={(exercise) => {
           if (active) {
-            setActive({ ...active, exercises: [...active.exercises, ...newSession('', [exercise], sessions).exercises] });
+            const tool = toolOf(exercise);
+            setActive({ ...active, exercises: [...active.exercises, ...newSession('', [exercise], sessions).exercises], ...(tool ? { openToolId: tool.id } : {}) });
             navigate('/gym/session');
           } else {
             start(exercise.custom ? exercise.name : pick(exercise.name), [exercise]);

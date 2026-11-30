@@ -2,12 +2,14 @@
 // & exercises library, the tracking dashboard, and the history. Shown on
 // every gym page so the four live side by side like tabs.
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, Dumbbell, History, Play } from 'lucide-react';
+import { Activity, BarChart3, Dumbbell, History, Play, Youtube } from 'lucide-react';
 import { useLang } from '../i18n';
 
 const TABS = [
   { to: '/gym', icon: Play, en: 'Start training', ar: 'ابدأ التدريب' },
   { to: '/gym/library', icon: Dumbbell, en: 'Devices & exercises', ar: 'الأجهزة والتمارين' },
+  { to: '/gym/online', icon: Youtube, en: 'Train online', ar: 'تدرّب أونلاين' },
+  { to: '/gym/kegel', icon: Activity, en: 'Kegel', ar: 'كيجل' },
   { to: '/gym/dashboard', icon: BarChart3, en: 'Dashboard', ar: 'لوحة المتابعة' },
   { to: '/gym/history', icon: History, en: 'History', ar: 'السجل' },
 ];
