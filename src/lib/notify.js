@@ -72,6 +72,62 @@ export async function setReminders(items, range = RANGE) {
   return notifications.length;
 }
 
+const DIAG_KEY = 'td:notifyDiag';
+const recordDiag = (count) => {
+  try { localStorage.setItem(DIAG_KEY, JSON.stringify({ at: Date.now(), count })); } catch { /* private mode */ }
+};
+
+/** setReminders + a memory of how the last attempt went, for Settings. */
+export async function setRemindersDiag(items, range) {
+  try {
+    const n = await setReminders(items, range);
+    recordDiag(n);
+    return n;
+  } catch {
+    recordDiag(-2);
+    return -2;
+  }
+}
+
+/** The last scheduling outcome: { at, count } — count -1 = permission denied. */
+export function lastReminderDiag() {
+  try { return JSON.parse(localStorage.getItem(DIAG_KEY) || 'null'); } catch { return null; }
+}
+
+/** Is the phone allowing this app to post notifications at all? */
+export async function notificationPermission() {
+  if (!isNative) return 'web';
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const p = await LocalNotifications.checkPermissions();
+    return p.display || 'unknown';
+  } catch { return 'unknown'; }
+}
+
+/**
+ * One test alarm on the alarm channel, ~8 seconds from now, so the owner
+ * can hear with their own ears whether alarms reach them. Returns false
+ * when the notification permission is denied.
+ */
+export async function sendTestAlarm(L) {
+  if (!isNative) return false;
+  const { LocalNotifications } = await import('@capacitor/local-notifications');
+  await ensureChannels(LocalNotifications);
+  let permission = await LocalNotifications.checkPermissions();
+  if (permission.display !== 'granted') permission = await LocalNotifications.requestPermissions();
+  if (permission.display !== 'granted') return false;
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: 9001,
+      title: L('Test alarm', 'منبّه تجريبي'),
+      body: L('If you can hear this, your alarms work.', 'إن سمعت هذا، فالمنبّهات تعمل عندك.'),
+      channelId: 'alarm',
+      schedule: { at: new Date(Date.now() + 8000), allowWhileIdle: true },
+    }],
+  });
+  return true;
+}
+
 export async function clearReminders() {
   return setReminders([]);
 }

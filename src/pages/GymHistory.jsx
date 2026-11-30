@@ -4,6 +4,8 @@ import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { Bars, Empty, Page, Section } from '../components/ui';
+import GymTabs from '../components/GymTabs';
+import PastWorkoutButton from '../components/PastWorkout';
 import { EXERCISES, MUSCLES } from '../data/equipment';
 import { dailyTotals, muscleBalance, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
 import { dayKey, fromKey, lastDays } from '../lib/dates';
@@ -31,15 +33,19 @@ export default function GymHistory() {
   if (!sessions.length) {
     return (
       <Page title={L('Training history', 'سجل التمرين')} back="/gym">
+        <GymTabs />
         <Empty icon="📒" title={L('No workouts yet', 'لا توجد تمارين بعد')}>
           {L('Finish a workout and it will appear here with your records.', 'أنهِ تمريناً وسيظهر هنا مع أرقامك القياسية.')}
         </Empty>
+        <PastWorkoutButton />
       </Page>
     );
   }
 
   return (
     <Page title={L('Training history', 'سجل التمرين')} back="/gym">
+      <GymTabs />
+      <PastWorkoutButton />
       <div className="card">
         <p className="mb-3 font-bold">{L('Weight moved, last 14 days (kg)', 'الوزن المرفوع، آخر 14 يوماً (كجم)')}</p>
         <Bars color={COLOR} data={days.map((d) => ({ label: String(fromKey(d.key).getDate()), value: d.volume }))} format={(v) => num(v)} />

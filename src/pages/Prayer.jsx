@@ -91,7 +91,7 @@ export default function Prayer() {
       subtitle={hijri(fromKey(day))}
       action={
         <div className="flex items-center gap-2">
-          <QuickAddButton />
+          <QuickAddButton date={day} />
           <button className="btn-ghost !px-3 text-sm" onClick={() => setPlacing(true)}>
             <MapPin size={18} /> <span className="max-w-[7rem] truncate">{place}</span>
           </button>

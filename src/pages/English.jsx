@@ -521,6 +521,8 @@ export default function English() {
             onChange={setTab}
             options={[
               { value: 'today', label: L('Today', 'اليوم'), icon: '🎯' },
+              { value: 'videos', label: L('Videos', 'الفيديوهات'), icon: '🎬' },
+              { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
               { value: 'progress', label: L('Progress', 'التقدم'), icon: '📈' },
@@ -530,10 +532,10 @@ export default function English() {
             <>
               <Today english={english} setEnglish={setEnglish} />
               <Lessons english={english} setEnglish={setEnglish} />
-              <ShadowVideos />
-              <Stories />
             </>
           )}
+          {tab === 'videos' && <ShadowVideos />}
+          {tab === 'stories' && <Stories />}
           {tab === 'words' && <Words english={english} setEnglish={setEnglish} />}
           {tab === 'tutor' && <Tutor english={english} />}
           {tab === 'progress' && <Progress english={english} setEnglish={setEnglish} />}

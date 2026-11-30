@@ -86,7 +86,7 @@ export function Sheet({ open, onClose, title, children, footer }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-black/50" aria-label={L('Close', 'إغلاق')} onClick={onClose} />
-      <div className="relative flex max-h-[92vh] w-full max-w-2xl animate-sheet flex-col rounded-t-3xl bg-paper shadow-2xl dark:bg-[#0F1B1A] sm:rounded-3xl">
+      <div className="relative flex max-h-[92dvh] w-full max-w-2xl animate-sheet flex-col rounded-t-3xl bg-paper shadow-2xl dark:bg-[#0F1B1A] sm:rounded-3xl">
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
           <h2 className="min-w-0 flex-1 truncate text-lg font-extrabold">{title}</h2>
           <button onClick={onClose} aria-label={L('Close', 'إغلاق')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10">

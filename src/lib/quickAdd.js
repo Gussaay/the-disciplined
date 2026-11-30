@@ -135,14 +135,17 @@ const gymEntry = (p) => ({
 });
 
 /**
- * Gym proposals: into the workout in progress when there is one (merging
- * sets into an exercise already there), otherwise a finished session for
- * today. Returns the stores to write; `added` counts the exercises.
+ * Gym proposals: into the workout in progress when there is one for that
+ * same day (merging sets into an exercise already there); otherwise into
+ * that day's existing finished session, or a new finished session for
+ * the day. `today` is the day being logged — it may be a past day the
+ * person navigated to, not necessarily the calendar today.
+ * Returns the stores to write; `added` counts the exercises.
  */
 export function applyGym(proposals, { active, sessions, today, now = Date.now() }) {
   const mine = ofKind(proposals, 'gym');
   if (!mine.length) return { active, sessions, added: 0 };
-  if (active) {
+  if (active && (active.date || today) === today) {
     const exercises = [...(active.exercises || [])];
     for (const p of mine) {
       const at = exercises.findIndex((e) => e.exerciseId === p.exerciseId);
@@ -150,6 +153,18 @@ export function applyGym(proposals, { active, sessions, today, now = Date.now() 
       else exercises.push(gymEntry(p));
     }
     return { active: { ...active, exercises }, sessions, added: mine.length };
+  }
+  const list = [...(sessions || [])];
+  const at = list.findIndex((s) => s.date === today && s.endedAt);
+  if (at >= 0) {
+    const exercises = [...(list[at].exercises || [])];
+    for (const p of mine) {
+      const found = exercises.findIndex((e) => e.exerciseId === p.exerciseId);
+      if (found >= 0) exercises[found] = { ...exercises[found], sets: [...exercises[found].sets, ...gymEntry(p).sets] };
+      else exercises.push(gymEntry(p));
+    }
+    list[at] = { ...list[at], exercises };
+    return { active, sessions: list, added: mine.length };
   }
   const session = {
     id: uid(),
@@ -159,7 +174,7 @@ export function applyGym(proposals, { active, sessions, today, now = Date.now() 
     name: 'Quick add · إضافة سريعة',
     exercises: mine.map(gymEntry),
   };
-  return { active, sessions: [session, ...(sessions || [])], added: mine.length };
+  return { active, sessions: [session, ...list], added: mine.length };
 }
 
 /** Food proposals appended to today's log, with the meal filled in. */

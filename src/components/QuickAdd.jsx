@@ -29,7 +29,7 @@ const KIND_META = {
   task: { Icon: ListTodo, color: goalById('tasks').color, en: 'Tasks', ar: 'المهام' },
 };
 
-export default function QuickAddButton({ variant = 'button' }) {
+export default function QuickAddButton({ variant = 'button', date: forDate }) {
   const { L, pick, lang } = useLang();
   const toast = useToast();
   const aiError = useAiError();
@@ -43,7 +43,9 @@ export default function QuickAddButton({ variant = 'button' }) {
   const [foodLog, setFoodLog] = useStore('foodLog', NONE);
   const [prayerLog, setPrayerLog] = useStore('prayerLog', NONE);
   const [tasks, setTasks] = useStore('tasks', EMPTY);
-  const today = dayKey();
+  // Entries land on the day the page is showing (the Food and Prayer
+  // pages pass the day being viewed), not always the calendar today.
+  const today = forDate || dayKey();
 
   const sort = async () => {
     const note = text.trim();
@@ -95,8 +97,8 @@ export default function QuickAddButton({ variant = 'button' }) {
   const save = () => {
     const gym = applyGym(proposals, { active: gymActive, sessions: gymSessions, today });
     if (gym.added) {
-      if (gymActive) setGymActive(gym.active);
-      else setGymSessions(gym.sessions);
+      if (gym.active !== gymActive) setGymActive(gym.active);
+      if (gym.sessions !== gymSessions) setGymSessions(gym.sessions);
     }
     const food = applyFood(proposals, { log: foodLog, today, hour: new Date().getHours() });
     if (food.added) setFoodLog(food.log);
@@ -249,18 +251,26 @@ export default function QuickAddButton({ variant = 'button' }) {
           </div>
         ) : (
           <div className="space-y-3">
+            {today !== dayKey() && (
+              <p className="rounded-xl bg-gold-400/20 px-3 py-2 text-sm font-bold">
+                {L(`Logging for ${today} — the day you are viewing.`, `التسجيل ليوم ${today} — اليوم الذي تعرضه الآن.`)}
+              </p>
+            )}
+            <textarea
+              className="block min-h-[9rem] w-full resize-y rounded-xl border-2 border-brand-900/25 bg-white px-3 py-2.5 text-[17px] leading-relaxed text-ink placeholder:text-slate-400 focus:border-brand-500 focus:outline-none dark:border-white/25 dark:bg-[#0B1413] dark:text-slate-50"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onFocus={(e) => setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250)}
+              placeholder={L('What did you do?', 'ماذا فعلت؟')}
+              dir="auto"
+              rows={5}
+            />
             <p className="muted text-sm">
               {L(
                 'Write or say everything in one go, in Arabic or English: "Bench press 3 sets of 60×10, ate 200 g rice and two eggs, prayed Fajr and Dhuhr on time, remind me to call the bank tomorrow at 10."',
                 'اكتب أو قل كل شيء مرة واحدة، بالعربية أو الإنجليزية: «ضغط صدر 3 مجموعات 60×10، أكلت 200 جم أرز وبيضتين، صليت الفجر والظهر في الوقت، ذكّرني أن أتصل بالبنك غداً الساعة 10».',
               )}
             </p>
-            <textarea
-              className="input min-h-[7rem] w-full"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={L('What did you do?', 'ماذا فعلت؟')}
-            />
             <div className="flex gap-2">
               <button className="btn-primary flex-1" disabled={!text.trim() || Boolean(busy)} onClick={sort}>
                 {busy === 'sort' ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}

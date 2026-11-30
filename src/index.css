@@ -66,6 +66,9 @@
   }
   .quran { font-family: 'Amiri Quran', 'Scheherazade New', 'Traditional Arabic', 'Tajawal', serif; line-height: 2.3; }
   .tabular { font-variant-numeric: tabular-nums; }
+  /* The YouTube API replaces the mount div with an iframe — make that
+     iframe fill its 16:9 box exactly, centred, never offset to a side. */
+  .yt-fill iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 }
 
 @layer utilities {

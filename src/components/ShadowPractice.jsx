@@ -77,11 +77,10 @@ export default function ShadowPractice({
   };
 
   const save = (r) => {
+    // The verdict stays on screen until the learner chooses to move —
+    // no automatic jump to the next line after a check.
     setFresh((m) => ({ ...m, [index]: r }));
     setBook(mergeShadowResult(book, scoreKey, index, r));
-    if (r.passed && index < items.length - 1) {
-      setTimeout(() => { onIndex(index + 1); setTyped(''); }, 1100);
-    }
   };
 
   const stop = async () => {
@@ -121,7 +120,7 @@ export default function ShadowPractice({
         {item.sub && !blind && <p className="muted mt-2 leading-relaxed">{item.sub}</p>}
       </div>
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         <button onClick={play} className="flex items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-brand-900">
           <Volume2 size={16} /> {L('Listen', 'استمع')}
         </button>
@@ -131,14 +130,15 @@ export default function ShadowPractice({
         <button onClick={play} className="flex items-center gap-1.5 rounded-full bg-brand-900/5 px-3.5 py-2 text-sm font-bold dark:bg-white/10">
           <RotateCcw size={15} /> {L('Replay', 'إعادة')}
         </button>
-        <div className="ms-auto flex rounded-full bg-brand-900/5 p-1 dark:bg-white/10" role="tablist" aria-label={L('Practice mode', 'وضع التدريب')}>
-          <button onClick={() => setMode('speak')} className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-extrabold ${mode === 'speak' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'speak'}>
-            <Mic size={14} /> {L('Speak', 'تحدّث')}
-          </button>
-          <button onClick={() => setMode('write')} className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-extrabold ${mode === 'write' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'write'}>
-            <PenLine size={14} /> {L('Write', 'اكتب')}
-          </button>
-        </div>
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-1 rounded-full bg-brand-900/5 p-1 dark:bg-white/10" role="tablist" aria-label={L('Practice mode', 'وضع التدريب')}>
+        <button onClick={() => setMode('speak')} className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-extrabold ${mode === 'speak' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'speak'}>
+          <Mic size={14} /> {L('Speak', 'تحدّث')}
+        </button>
+        <button onClick={() => setMode('write')} className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-extrabold ${mode === 'write' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'write'}>
+          <PenLine size={14} /> {L('Write', 'اكتب')}
+        </button>
       </div>
 
       {mode === 'speak' ? (

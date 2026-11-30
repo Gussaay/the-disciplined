@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, History, Play, Sparkles, Watch } from 'lucide-react';
+import { Activity, Play, Sparkles } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { Bars, Page, Section, Sheet, useToast } from '../components/ui';
-import ExercisePicker from '../components/ExercisePicker';
+import GymTabs from '../components/GymTabs';
+import PastWorkoutButton from '../components/PastWorkout';
 import QuickAddButton from '../components/QuickAdd';
 import { useAiError } from '../components/Ai';
 import { EXERCISES, PROGRAMS } from '../data/equipment';
@@ -14,7 +15,6 @@ import { newSession } from '../lib/gymSession';
 import { dayKey, fromKey } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
 import { readWorkout, workoutPrompt } from '../lib/aiPrompts';
-import { healthSupported, readHealthToday } from '../lib/health';
 
 const NONE = {};
 const EMPTY = [];
@@ -28,8 +28,7 @@ export default function Gym() {
   const [sessions] = useStore('gymSessions', EMPTY);
   const [active, setActive] = useStore('gymActive', null);
   const [plan, setPlan] = useStore('gymPlan', null);
-  const [profile, setProfile] = useStore('profile', NONE);
-  const [health, setHealth] = useStore('healthToday', null);
+  const [profile] = useStore('profile', NONE);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState('');
 
@@ -68,26 +67,6 @@ export default function Gym() {
     }
   };
 
-  const loadHealth = async () => {
-    setBusy('health');
-    try {
-      const data = await readHealthToday();
-      setHealth({ ...data, day: today });
-      if (data.weight && data.weight !== Number(profile.weight)) setProfile({ ...profile, weight: data.weight });
-    } catch (error) {
-      toast(
-        error?.code === 'health-unavailable'
-          ? L('Install Health Connect from Google Play, then try again', 'ثبّت Health Connect من متجر Google Play ثم حاول مجدداً')
-          : error?.message || L('Could not read health data', 'تعذرت قراءة البيانات الصحية'),
-        'error',
-      );
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const healthNow = health?.day === today ? health : null;
-
   return (
     <Page
       goal="gym"
@@ -96,39 +75,24 @@ export default function Gym() {
       action={
         <div className="flex items-center gap-2">
           <QuickAddButton />
-          <Link to="/gym/history" className="btn-ghost !px-3" aria-label={L('History', 'السجل')}>
-            <History size={20} />
-          </Link>
         </div>
       }
     >
+      <GymTabs />
+
       {active && (
         <Link to="/gym/session" className="flex items-center gap-3 rounded-2xl p-4 text-white" style={{ background: COLOR }}>
           <Activity />
           <div className="flex-1">
             <p className="font-bold">{L('Workout in progress', 'تمرين جارٍ')}</p>
-            <p className="text-sm text-white/80">{active.name}</p>
+            <p className="text-sm text-white/80">{typeof active.name === 'string' ? active.name : pick(active.name)}</p>
           </div>
           <span className="font-bold">{L('Continue', 'متابعة')}</span>
         </Link>
       )}
 
-      <div className="card">
-        <div className="mb-3 flex items-baseline justify-between">
-          <p className="font-bold">{L('This week', 'هذا الأسبوع')}</p>
-          <p className="muted tabular text-sm">
-            {L(`${num(week.reduce((s, d) => s + d.volume, 0))} kg lifted · ${records} records`, `${num(week.reduce((s, d) => s + d.volume, 0))} كجم مرفوعة · ${records} أرقام قياسية`)}
-          </p>
-        </div>
-        <Bars
-          color={COLOR}
-          data={week.map((d) => ({ label: date(fromKey(d.key), { weekday: 'short' }), value: d.minutes }))}
-          format={(v) => L(`${v} min`, `${v} دقيقة`)}
-        />
-      </div>
-
       {!active && (
-        <Section title={L('Start', 'ابدأ')}>
+        <Section title={L('Start training', 'ابدأ التدريب')}>
           {nextDay && (
             <div className="card">
               <p className="eyebrow">{plan.name?.en ? pick(plan.name) : plan.name}</p>
@@ -146,76 +110,31 @@ export default function Gym() {
               </button>
             </div>
           )}
+          <button className="btn-primary w-full" onClick={() => start(L('Free workout', 'تمرين حر'), [])}>
+            <Play size={18} /> {L('Start a free workout', 'ابدأ تمريناً حراً')}
+          </button>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn-soft" onClick={() => start(L('Free workout', 'تمرين حر'), [])}>
-              <Play size={18} /> {L('Free workout', 'تمرين حر')}
-            </button>
             <button className="btn-soft" onClick={() => setChoosing(true)}>
               {plan ? L('Change programme', 'تغيير البرنامج') : L('Choose a programme', 'اختر برنامجاً')}
             </button>
+            <PastWorkoutButton className="btn-soft" />
           </div>
         </Section>
       )}
 
-      <Section title={L('Smartwatch and health', 'الساعة الذكية والصحة')}>
-        <div className="card space-y-3">
-          {healthNow ? (
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[
-                [num(healthNow.steps), L('steps', 'خطوة')],
-                [num(healthNow.calories), L('kcal', 'سعرة')],
-                [num(healthNow.km, 1), L('km', 'كم')],
-                [healthNow.hrAvg || '–', L('avg bpm', 'متوسط النبض')],
-              ].map(([value, label]) => (
-                <div key={label}>
-                  <p className="tabular text-lg font-extrabold">{value}</p>
-                  <p className="muted text-xs">{label}</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm">
-              {healthSupported
-                ? L(
-                  'Read today’s steps, calories and heart rate that your watch saved to Health Connect. During a workout you can also show your live heart rate.',
-                  'اقرأ خطوات اليوم والسعرات والنبض التي حفظتها ساعتك في Health Connect. ويمكنك أثناء التمرين عرض نبضك مباشرة.',
-                )
-                : L(
-                  'During a workout, connect a watch or strap over Bluetooth to see your live heart rate (Chrome or Edge). Daily steps and calories from the watch are read in the Android app.',
-                  'أثناء التمرين، اربط ساعتك أو حزام النبض عبر البلوتوث لعرض نبضك مباشرة (متصفح Chrome أو Edge). أما خطوات اليوم والسعرات من الساعة فتُقرأ في تطبيق أندرويد.',
-                )}
-            </p>
-          )}
-          {healthSupported && (
-            <button className="btn-soft w-full" onClick={loadHealth} disabled={busy === 'health'}>
-              <Watch size={18} />
-              {busy === 'health' ? L('Reading…', 'جارٍ القراءة…') : healthNow ? L('Refresh', 'تحديث') : L('Read from my watch', 'اقرأ من ساعتي')}
-            </button>
-          )}
+      <div className="card">
+        <div className="mb-3 flex items-baseline justify-between">
+          <p className="font-bold">{L('This week', 'هذا الأسبوع')}</p>
+          <p className="muted tabular text-sm">
+            {L(`${num(week.reduce((s, d) => s + d.volume, 0))} kg lifted · ${records} records`, `${num(week.reduce((s, d) => s + d.volume, 0))} كجم مرفوعة · ${records} أرقام قياسية`)}
+          </p>
         </div>
-      </Section>
-
-      <Section
-        title={L('Equipment and exercises', 'الأجهزة والتمارين')}
-      >
-        <p className="muted px-1 text-sm">
-          {L(
-            'Pick a machine, or take a photo of it, to see what to do on it and how.',
-            'اختر جهازاً أو التقط صورة له لتعرف ماذا تتمرن عليه وكيف.',
-          )}
-        </p>
-        <ExercisePicker
-          addLabel={active ? L('Add', 'إضافة') : L('Start', 'ابدأ')}
-          onAdd={(exercise) => {
-            if (active) {
-              setActive({ ...active, exercises: [...active.exercises, ...newSession('', [exercise], sessions).exercises] });
-              navigate('/gym/session');
-            } else {
-              start(exercise.custom ? exercise.name : pick(exercise.name), [exercise]);
-            }
-          }}
+        <Bars
+          color={COLOR}
+          data={week.map((d) => ({ label: date(fromKey(d.key), { weekday: 'short' }), value: d.minutes }))}
+          format={(v) => L(`${v} min`, `${v} دقيقة`)}
         />
-      </Section>
+      </div>
 
       <Sheet open={choosing} onClose={() => setChoosing(false)} title={L('Training programme', 'برنامج التمرين')}>
         {PROGRAMS.map((p) => (
@@ -242,7 +161,6 @@ export default function Gym() {
           </button>
         )}
       </Sheet>
-
     </Page>
   );
 }

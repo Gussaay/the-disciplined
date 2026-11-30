@@ -15,7 +15,7 @@ import { dailyTargets } from '../lib/nutrition';
 import { exportAll, importAll } from '../lib/store';
 import { downloadText, isNative, openUrl } from '../lib/native';
 import { askAI } from '../lib/ai';
-import { clearReminders, remindersSupported } from '../lib/notify';
+import { clearReminders, lastReminderDiag, notificationPermission, remindersSupported, sendTestAlarm } from '../lib/notify';
 import { dayKey } from '../lib/dates';
 
 const NONE = {};
@@ -330,6 +330,27 @@ export default function Settings() {
     if (next.enabled === false) clearReminders().catch(() => {});
   };
 
+  const [permState, setPermState] = useState('');
+  useEffect(() => {
+    if (reminders.enabled === true) notificationPermission().then(setPermState).catch(() => {});
+  }, [reminders.enabled]);
+  const diag = reminders.enabled === true ? lastReminderDiag() : null;
+
+  const testAlarm = async () => {
+    try {
+      const ok = await sendTestAlarm(L);
+      setPermState(ok ? 'granted' : 'denied');
+      toast(
+        ok
+          ? L('A test alarm will ring in a few seconds — lock the phone and listen.', 'سيرن منبّه تجريبي بعد ثوانٍ — اقفل الهاتف واستمع.')
+          : L('Notifications are blocked for the app. Allow them in system Settings → Apps → The Disciplined → Notifications.', 'الإشعارات محظورة للتطبيق. اسمح بها من إعدادات النظام ← التطبيقات ← الملتزم ← الإشعارات.'),
+        ok ? undefined : 'error',
+      );
+    } catch {
+      toast(L('The test alarm could not be set.', 'تعذّر ضبط المنبّه التجريبي.'), 'error');
+    }
+  };
+
   const testAi = async () => {
     setTesting(true);
     try {
@@ -459,6 +480,28 @@ export default function Settings() {
               </>
             )}
           </div>
+          {reminders.enabled === true && (
+            <div className="card mt-2 space-y-2">
+              <p className="text-sm font-bold">
+                {permState === 'denied'
+                  ? L('⚠ Notifications are blocked for this app — nothing can ring until you allow them.', '⚠ الإشعارات محظورة لهذا التطبيق — لن يرن شيء حتى تسمح بها.')
+                  : diag?.count > 0
+                    ? L(`✓ ${diag.count} reminders are set on this phone.`, `✓ ${diag.count} تذكيراً مضبوطاً على هذا الهاتف.`)
+                    : diag?.count === -1
+                      ? L('⚠ The last attempt was refused — notifications are blocked for the app.', '⚠ رُفضت آخر محاولة — الإشعارات محظورة للتطبيق.')
+                      : L('Reminders get set when the app opens.', 'تُضبط التذكيرات عند فتح التطبيق.')}
+              </p>
+              <button className="btn-soft w-full" onClick={testAlarm}>
+                {L('Send a test alarm', 'أرسل منبّهاً تجريبياً')}
+              </button>
+              <p className="muted text-sm">
+                {L(
+                  'On Xiaomi / Redmi phones, also turn on Autostart for the app (system Settings → Apps → The Disciplined → Autostart) and set its battery use to “No restrictions” — otherwise the system silences alarms.',
+                  'في هواتف شاومي / ريدمي، فعّل أيضاً «التشغيل التلقائي» للتطبيق (إعدادات النظام ← التطبيقات ← الملتزم ← التشغيل التلقائي) واضبط بطاريته على «بدون قيود» — وإلا أسكت النظام المنبّهات.',
+                )}
+              </p>
+            </div>
+          )}
         </Section>
       )}
 

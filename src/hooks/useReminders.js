@@ -6,7 +6,7 @@ import { useStore } from './useStore';
 import { useLang } from '../i18n';
 import { PRAYERS, prayerTimes } from '../lib/prayer';
 import { needsContact, sortByDue } from '../lib/social';
-import { LOG_RANGE, remindersSupported, setReminders } from '../lib/notify';
+import { LOG_RANGE, remindersSupported, setRemindersDiag } from '../lib/notify';
 import { buildLogReminders } from '../lib/reminderPlan';
 
 const NONE = {};
@@ -16,7 +16,9 @@ export function buildReminders({ prayerSettings, contacts, settings, L, pick, no
   const items = [];
   const remind = settings.reminders || {};
   if (remind.prayer !== false) {
-    [0, 1].forEach((offset) => {
+    // A full week ahead: the alarms must survive days when the app is
+    // never opened, not just today and tomorrow.
+    [0, 1, 2, 3, 4, 5, 6].forEach((offset) => {
       const date = new Date(now);
       date.setDate(date.getDate() + offset);
       const times = prayerTimes(prayerSettings, date);
@@ -71,7 +73,7 @@ export function useReminders() {
   const { L, pick, lang } = useLang();
   useEffect(() => {
     if (!remindersSupported || settings.reminders?.enabled !== true) return;
-    setReminders(buildReminders({ prayerSettings, contacts, settings, L, pick })).catch(() => {});
+    setRemindersDiag(buildReminders({ prayerSettings, contacts, settings, L, pick }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.reminders, prayerSettings, contacts, lang]);
 
@@ -80,7 +82,7 @@ export function useReminders() {
   // the data cancels what is still pending for it.
   useEffect(() => {
     if (!remindersSupported || settings.reminders?.enabled !== true || settings.reminders?.logging === false) return;
-    setReminders(buildLogReminders({ prayerSettings, prayerLog, foodLog, L }), LOG_RANGE).catch(() => {});
+    setRemindersDiag(buildLogReminders({ prayerSettings, prayerLog, foodLog, L }), LOG_RANGE);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.reminders, prayerSettings, prayerLog, foodLog, lang]);
 }

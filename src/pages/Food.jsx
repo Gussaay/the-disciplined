@@ -110,7 +110,7 @@ export default function Food() {
       goal="food"
       action={
         <div className="flex items-center gap-2">
-          <QuickAddButton />
+          <QuickAddButton date={day} />
           <Link to="/food/database" className="btn-soft !min-h-[40px] !px-3 text-sm">
             <Database size={16} /> {L('Foods', 'الأغذية')}
           </Link>

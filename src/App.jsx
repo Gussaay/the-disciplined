@@ -20,6 +20,8 @@ import { startUpdates } from './lib/liveUpdate';
 const Gym = lazyPage(() => import('./pages/Gym'));
 const GymSession = lazyPage(() => import('./pages/GymSession'));
 const GymHistory = lazyPage(() => import('./pages/GymHistory'));
+const GymLibrary = lazyPage(() => import('./pages/GymLibrary'));
+const GymDashboard = lazyPage(() => import('./pages/GymDashboard'));
 const Food = lazyPage(() => import('./pages/Food'));
 const FoodDatabasePage = lazyPage(() => import('./pages/FoodDatabasePage'));
 const Prayer = lazyPage(() => import('./pages/Prayer'));
@@ -84,6 +86,8 @@ export default function App() {
           <Route path="/gym" element={<Gym />} />
           <Route path="/gym/session" element={<GymSession />} />
           <Route path="/gym/history" element={<GymHistory />} />
+          <Route path="/gym/library" element={<GymLibrary />} />
+          <Route path="/gym/dashboard" element={<GymDashboard />} />
           <Route path="/food" element={<Food />} />
           <Route path="/food/database" element={<FoodDatabasePage />} />
           <Route path="/prayer" element={<Prayer />} />
