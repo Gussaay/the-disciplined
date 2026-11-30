@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ExternalLink, Flame, Plus, Send, Sparkles, Volume2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Check, ChevronDown, ExternalLink, Flame, Mic, Plus, Send, Sparkles, Volume2 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
@@ -11,8 +12,8 @@ import { LEVELS, SKILLS, dayProgress, dueWords, newWords, reviewWord, studyStrea
 import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
-import ShadowStudio from '../components/ShadowStudio';
 import ShadowVideos from '../components/ShadowVideos';
+import Stories from '../components/Stories';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 
 const NONE = {};
@@ -194,7 +195,9 @@ function Lessons({ english, setEnglish }) {
                       </div>
                     )}
                     {lesson.skill === 'shadowing' && exercise.lines && (
-                      <ShadowStudio lines={exercise.lines} scoreKey={exercise.id} onAllPassed={() => setExerciseDone(exercise, true)} />
+                      <Link to={`/english/lesson/${exercise.id}`} className="btn-primary mt-3 w-full">
+                        <Mic size={17} /> {L('Open the shadowing studio', 'افتح استوديو المحاكاة')}
+                      </Link>
                     )}
                     {exercise.prompts && (
                       <ul className="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-relaxed">
@@ -528,6 +531,7 @@ export default function English() {
               <Today english={english} setEnglish={setEnglish} />
               <Lessons english={english} setEnglish={setEnglish} />
               <ShadowVideos />
+              <Stories />
             </>
           )}
           {tab === 'words' && <Words english={english} setEnglish={setEnglish} />}

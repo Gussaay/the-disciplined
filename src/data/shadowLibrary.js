@@ -16,6 +16,136 @@
 
 export const BUILT_IN_VIDEOS = [
  {
+  "id": "builtin-fnmvgyhle-m",
+  "builtin": true,
+  "youtubeId": "FnMVGYhlE-M",
+  "title": "Buying clothes — The London to Edinburgh Challenge Ep. 4",
+  "channel": "BBC Learning English",
+  "level": "A1",
+  "cues": [
+   {
+    "start": 2,
+    "end": 12,
+    "text": "I'm warm. Bob isn't warm. Bob's cold."
+   },
+   {
+    "start": 12,
+    "end": 23,
+    "text": "London to Edinburgh. Three people. One hundred pounds."
+   },
+   {
+    "start": 23,
+    "end": 36,
+    "text": "Five days. This is The London to Edinburgh Challenge."
+   },
+   {
+    "start": 36,
+    "end": 51,
+    "text": "I'm in Edinburgh. Fran is here, Paula is in London, and Bob is in Cambridge."
+   },
+   {
+    "start": 51,
+    "end": 62,
+    "text": "Bob is in Cambridge. He's cold, and he doesn't have a coat."
+   },
+   {
+    "start": 62,
+    "end": 72,
+    "text": "I'm in Cambridge. My train leaves in three hours. It's very cold today. I want a coat."
+   },
+   {
+    "start": 72,
+    "end": 77,
+    "text": "So, Bob wants a coat."
+   },
+   {
+    "start": 77,
+    "end": 94,
+    "text": "Hi. I want a coat."
+   },
+   {
+    "start": 94,
+    "end": 111,
+    "text": "I want a warm coat."
+   },
+   {
+    "start": 111,
+    "end": 121,
+    "text": "It's very cold today."
+   },
+   {
+    "start": 121,
+    "end": 136,
+    "text": "Black? Yellow?"
+   },
+   {
+    "start": 136,
+    "end": 149,
+    "text": "Red? Maybe red."
+   },
+   {
+    "start": 149,
+    "end": 169,
+    "text": "Small? Medium?"
+   },
+   {
+    "start": 169,
+    "end": 185,
+    "text": "Large?"
+   },
+   {
+    "start": 185,
+    "end": 195,
+    "text": "Yeah. I want a small, black coat. It's so warm."
+   },
+   {
+    "start": 195,
+    "end": 207,
+    "text": "But fifty pounds? It's expensive."
+   },
+   {
+    "start": 207,
+    "end": 214,
+    "text": "Fran is still cycling."
+   },
+   {
+    "start": 214,
+    "end": 237,
+    "text": "Paula is on the bus, and Bob has a coat."
+   },
+   {
+    "start": 237,
+    "end": 248,
+    "text": "It's cold. It's very cold today. So, Bob wants a coat."
+   },
+   {
+    "start": 248,
+    "end": 258,
+    "text": "I want a coat. Small."
+   },
+   {
+    "start": 258,
+    "end": 271,
+    "text": "Small, medium, large? Black? Black, yellow, red?"
+   },
+   {
+    "start": 271,
+    "end": 283,
+    "text": "I want a small, black coat. It's a warm coat. It's so warm."
+   },
+   {
+    "start": 283,
+    "end": 293,
+    "text": "But it's expensive. It's expensive. Oh, Bob."
+   },
+   {
+    "start": 293,
+    "end": 303,
+    "text": "Next time, on The London to Edinburgh Challenge. Water, please."
+   }
+  ]
+ },
+ {
   "id": "builtin-smg4vj6ugss",
   "builtin": true,
   "youtubeId": "sMg4vj6ugSs",
@@ -122,6 +252,236 @@ export const BUILT_IN_VIDEOS = [
     "start": 189,
     "end": 198,
     "text": "Let us know in the comments. — See you! — Bye!"
+   }
+  ]
+ },
+ {
+  "id": "builtin-wa6himhx5z8",
+  "builtin": true,
+  "youtubeId": "WA6HIMHX5Z8",
+  "title": "Friends and family — The London to Edinburgh Challenge Ep. 7",
+  "channel": "BBC Learning English",
+  "level": "A1",
+  "cues": [
+   {
+    "start": 0,
+    "end": 9,
+    "text": "No, Mum. Yes, Mum. Okay Mum."
+   },
+   {
+    "start": 9,
+    "end": 12,
+    "text": "Not now, Mum, I'm busy."
+   },
+   {
+    "start": 12,
+    "end": 23,
+    "text": "Today: Family. London to Edinburgh. Three people."
+   },
+   {
+    "start": 23,
+    "end": 47,
+    "text": "One hundred pounds. Five days. This is The London to Edinburgh Challenge."
+   },
+   {
+    "start": 47,
+    "end": 56,
+    "text": "Today: Fran meets a friend."
+   },
+   {
+    "start": 78,
+    "end": 93,
+    "text": "Hi. Hi. How are you?"
+   },
+   {
+    "start": 93,
+    "end": 105,
+    "text": "Good. You? I like these family pictures."
+   },
+   {
+    "start": 105,
+    "end": 112,
+    "text": "Wow! Is that your brother? Yes. He's a doctor."
+   },
+   {
+    "start": 112,
+    "end": 127,
+    "text": "Oh look - here's my brother! He's a doctor too. How's your sister?"
+   },
+   {
+    "start": 127,
+    "end": 135,
+    "text": "She's good. She has a son and a daughter."
+   },
+   {
+    "start": 135,
+    "end": 143,
+    "text": "How are your parents? My mum and dad are good."
+   },
+   {
+    "start": 143,
+    "end": 153,
+    "text": "How are your parents? Here's my mum and dad. They're very good."
+   },
+   {
+    "start": 153,
+    "end": 160,
+    "text": "But how are you? I need to go to Edinburgh, but I want to stop."
+   },
+   {
+    "start": 160,
+    "end": 182,
+    "text": "It's so difficult."
+   },
+   {
+    "start": 182,
+    "end": 205,
+    "text": "I can't do it."
+   },
+   {
+    "start": 205,
+    "end": 215,
+    "text": "Fran. So Edinburgh Can you still do it?"
+   },
+   {
+    "start": 215,
+    "end": 228,
+    "text": "Yes, I can. I can do this. Edinburgh. Let's do it."
+   },
+   {
+    "start": 228,
+    "end": 241,
+    "text": "So, Fran meets a friend. Here's my brother."
+   },
+   {
+    "start": 241,
+    "end": 250,
+    "text": "How's your sister?"
+   },
+   {
+    "start": 250,
+    "end": 268,
+    "text": "She's good. She has a son and a daughter."
+   },
+   {
+    "start": 268,
+    "end": 279,
+    "text": "How are your parents?"
+   },
+   {
+    "start": 279,
+    "end": 288,
+    "text": "Next time, on The London to Edinburgh Challenge."
+   }
+  ]
+ },
+ {
+  "id": "builtin-igl06x0sj44",
+  "builtin": true,
+  "youtubeId": "Igl06X0Sj44",
+  "title": "Get to Holyrood — The London to Edinburgh Challenge Ep. 8",
+  "channel": "BBC Learning English",
+  "level": "A1",
+  "cues": [
+   {
+    "start": 0,
+    "end": 22,
+    "text": "They're here! They're in Edinburgh! Today: directions."
+   },
+   {
+    "start": 22,
+    "end": 32,
+    "text": "I'm in Edinburgh. Oh."
+   },
+   {
+    "start": 32,
+    "end": 41,
+    "text": "Go to Hollyrood. It's at the end of the Royal Mile."
+   },
+   {
+    "start": 41,
+    "end": 53,
+    "text": "I need to go to Hollyrood, at the end of the Royal Mile."
+   },
+   {
+    "start": 53,
+    "end": 64,
+    "text": "When you come out of the station, turn left."
+   },
+   {
+    "start": 64,
+    "end": 78,
+    "text": "Go up the hill to the left. At the end of the road, turn left on to the Royal Mile."
+   },
+   {
+    "start": 78,
+    "end": 94,
+    "text": "Left. Right? Left."
+   },
+   {
+    "start": 94,
+    "end": 105,
+    "text": "At the end of the Royal Mile is your destination."
+   },
+   {
+    "start": 122,
+    "end": 127,
+    "text": "Well done, Paula. Welcome to Holyrood."
+   },
+   {
+    "start": 127,
+    "end": 140,
+    "text": "So, now what? To win, go to Edinburgh Castle. It's at the top of the hill."
+   },
+   {
+    "start": 140,
+    "end": 143,
+    "text": "What?"
+   },
+   {
+    "start": 143,
+    "end": 154,
+    "text": "So, I'm at Holyrood. But - Welcome to Holyrood, Fran."
+   },
+   {
+    "start": 154,
+    "end": 163,
+    "text": "Now, to win, go to Edinburgh Castle. It's at the top of the hill."
+   },
+   {
+    "start": 163,
+    "end": 180,
+    "text": "What? Bob. Well done. Now, to win, go to Edinburgh Castle. It's at the top of the hill."
+   },
+   {
+    "start": 180,
+    "end": 203,
+    "text": "That hill? Up there? Yes! Go! Now!"
+   },
+   {
+    "start": 203,
+    "end": 214,
+    "text": "I need to go to Holyrood."
+   },
+   {
+    "start": 214,
+    "end": 225,
+    "text": "At the end of the Royal Mile."
+   },
+   {
+    "start": 225,
+    "end": 243,
+    "text": "When you come out of the station, turn left."
+   },
+   {
+    "start": 243,
+    "end": 260,
+    "text": "Go up the hill to the left."
+   },
+   {
+    "start": 260,
+    "end": 270,
+    "text": "Next time, on the London to Edinburgh Challenge."
    }
   ]
  },
@@ -647,6 +1007,126 @@ export const BUILT_IN_VIDEOS = [
     "start": 346,
     "end": 357,
     "text": "And click here to subscribe to our channel. See you in the next video. Bye!"
+   }
+  ]
+ },
+ {
+  "id": "builtin-4shgkvbva3i",
+  "builtin": true,
+  "youtubeId": "4SHGkvbva3I",
+  "title": "Paula explores London — The London to Edinburgh Challenge Ep. 3",
+  "channel": "BBC Learning English",
+  "level": "A1",
+  "cues": [
+   {
+    "start": 1,
+    "end": 10,
+    "text": "London to Edinburgh. Three people. One hundred pounds."
+   },
+   {
+    "start": 10,
+    "end": 25,
+    "text": "Five days. This is The London to Edinburgh Challenge."
+   },
+   {
+    "start": 25,
+    "end": 33,
+    "text": "I'm in Edinburgh. I'm waiting for Bob, Paula and Fran."
+   },
+   {
+    "start": 33,
+    "end": 47,
+    "text": "Bob is on the train to Cambridge, Fran is cycling, and Paula is in London. Paula's still in London?"
+   },
+   {
+    "start": 47,
+    "end": 56,
+    "text": "London is so good. Let's go!"
+   },
+   {
+    "start": 56,
+    "end": 71,
+    "text": "London is big, very big."
+   },
+   {
+    "start": 71,
+    "end": 82,
+    "text": "And it's busy, very busy."
+   },
+   {
+    "start": 82,
+    "end": 94,
+    "text": "And look at the shops!"
+   },
+   {
+    "start": 94,
+    "end": 108,
+    "text": "I'm in Hyde Park. There are so many parks."
+   },
+   {
+    "start": 108,
+    "end": 120,
+    "text": "I'm on a bridge over the River Thames!"
+   },
+   {
+    "start": 120,
+    "end": 136,
+    "text": "The restaurants are amazing."
+   },
+   {
+    "start": 136,
+    "end": 141,
+    "text": "Paula is having an amazing time."
+   },
+   {
+    "start": 141,
+    "end": 151,
+    "text": "London is big. London is very big. London is very busy."
+   },
+   {
+    "start": 151,
+    "end": 162,
+    "text": "She's at the shops. She's in the park. She's on a bridge over the river."
+   },
+   {
+    "start": 162,
+    "end": 169,
+    "text": "It's Paula! Hi Paula. Hi. Look at my pictures. OK…"
+   },
+   {
+    "start": 169,
+    "end": 177,
+    "text": "Look! I'm at the shops. I'm in Hyde Park."
+   },
+   {
+    "start": 177,
+    "end": 187,
+    "text": "I'm on a bridge over the river. Wow. It looks amazing. Where next?"
+   },
+   {
+    "start": 187,
+    "end": 197,
+    "text": "Manchester. Train? Bus? Cycling?"
+   },
+   {
+    "start": 197,
+    "end": 219,
+    "text": "Cycling! Ha! No! Bus. When? Now!"
+   },
+   {
+    "start": 219,
+    "end": 238,
+    "text": "I'm at the shops. I'm in Hyde Park."
+   },
+   {
+    "start": 238,
+    "end": 246,
+    "text": "The River Thames."
+   },
+   {
+    "start": 246,
+    "end": 258,
+    "text": "The restaurants are amazing. Next time, on The London to Edinburgh Challenge."
    }
   ]
  },
@@ -1651,6 +2131,206 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-lmtpf7zqqga",
+  "builtin": true,
+  "youtubeId": "LMtpF7ZQqGA",
+  "title": "Octopuses or dolphins? — Real Easy English",
+  "channel": "BBC Learning English",
+  "level": "A2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 9,
+    "text": "Hi Becca. How are you? I'm well, thank you, Neil. How are you? I'm very well, thanks. We're talking about the ocean today, and I know you live near the sea."
+   },
+   {
+    "start": 9,
+    "end": 15,
+    "text": "Is that because you like oceans? Yes, I do live near the seaside and I love oceans."
+   },
+   {
+    "start": 15,
+    "end": 34,
+    "text": "Well, we're going to be talking about the ocean in this episode, but people need to know that they can find a worksheet and a transcript to help them understand everything on our website, at bbclearningenglish.com."
+   },
+   {
+    "start": 34,
+    "end": 37,
+    "text": "OK Becca. So, why do you love the ocean?"
+   },
+   {
+    "start": 37,
+    "end": 46,
+    "text": "Ooh, I love the ocean because it's very big and in there live lots of really cool sea creatures."
+   },
+   {
+    "start": 46,
+    "end": 55,
+    "text": "Yeah. Have you got a favourite sea creature? Difficult question for me to answer, Neil. I love them all, but I really like octopuses."
+   },
+   {
+    "start": 55,
+    "end": 63,
+    "text": "Octopuses? Why do you like octopuses? They're very intelligent, very smart creatures."
+   },
+   {
+    "start": 63,
+    "end": 71,
+    "text": "And I also really like the way that they move through the water. They swim with their tentacles. Tentacles? That's the name for their legs."
+   },
+   {
+    "start": 71,
+    "end": 72,
+    "text": "Yes. Yeah."
+   },
+   {
+    "start": 72,
+    "end": 80,
+    "text": "And they can use their tentacles to also pick things up, which I think is really cool. There aren't many sea creatures that can do that."
+   },
+   {
+    "start": 80,
+    "end": 86,
+    "text": "Do you know what my favourite sea creature is, Becca? I don't know, Neil. What is it? I really like dolphins."
+   },
+   {
+    "start": 86,
+    "end": 98,
+    "text": "And I like dolphins for the same reason that you like your octopuses – because they're very intelligent, they're very clever, and they're very beautiful, I think – very... they're very pretty to look at."
+   },
+   {
+    "start": 98,
+    "end": 105,
+    "text": "I think they're much more beautiful than octopuses. Ooh, hold on now, Neil. I don't think I agree with you there."
+   },
+   {
+    "start": 105,
+    "end": 109,
+    "text": "Well, it doesn't matter if you prefer octopuses or dolphins."
+   },
+   {
+    "start": 109,
+    "end": 116,
+    "text": "There's lots of amazing creatures living in the sea, but there is actually a danger with the oceans."
+   },
+   {
+    "start": 116,
+    "end": 122,
+    "text": "They're not really in a good condition. No. There are lots of threats to the oceans right now."
+   },
+   {
+    "start": 122,
+    "end": 128,
+    "text": "So, a threat is a danger, and one of those threats is pollution."
+   },
+   {
+    "start": 128,
+    "end": 136,
+    "text": "Yeah. Plastic is a real problem, isn't it? So, the material that lots of bottles are made from that isn't glass."
+   },
+   {
+    "start": 136,
+    "end": 142,
+    "text": "That plastic ends up in the ocean, and then it's really bad for the sea creatures."
+   },
+   {
+    "start": 142,
+    "end": 152,
+    "text": "It is, yeah. I've seen lots of videos of sea creatures maybe getting stuck in plastic bottles, and it's really sad."
+   },
+   {
+    "start": 152,
+    "end": 161,
+    "text": "Pollution and single-use plastic are major, major threats to the ocean. Yes, there are lots of threats to the ocean."
+   },
+   {
+    "start": 161,
+    "end": 165,
+    "text": "For example, the plastic pollution that you are talking about."
+   },
+   {
+    "start": 165,
+    "end": 175,
+    "text": "Also, the oceans are getting warmer and that's a real threat because it can cause all kinds of environmental problems."
+   },
+   {
+    "start": 175,
+    "end": 181,
+    "text": "You're right, Neil. There are lots of threats to the oceans. Do you do anything to protect the ocean?"
+   },
+   {
+    "start": 181,
+    "end": 189,
+    "text": "Well, I don't go near the ocean very often, so I don't do anything directly."
+   },
+   {
+    "start": 189,
+    "end": 193,
+    "text": "But I try not to use single-use plastic."
+   },
+   {
+    "start": 193,
+    "end": 200,
+    "text": "So, single-use plastic is plastic that you use just once and then you throw it away."
+   },
+   {
+    "start": 200,
+    "end": 219,
+    "text": "So, for example, single-use plastic straws for drinks – in the UK there are lots of places that don't give you a straw anymore and I think that's a good way to help protect the oceans."
+   },
+   {
+    "start": 219,
+    "end": 227,
+    "text": "OK. Neil, let's recap some of the vocabulary that we used in this conversation. We'll start with my favourite sea creature – that's an octopus."
+   },
+   {
+    "start": 227,
+    "end": 235,
+    "text": "So, 'octo-' means eight and octopuses have eight tentacles, and those are the arms of the octopus."
+   },
+   {
+    "start": 235,
+    "end": 245,
+    "text": "Or legs. Or legs, yeah! We also heard 'threat'. Now, a threat is something that is a danger to something."
+   },
+   {
+    "start": 245,
+    "end": 250,
+    "text": "For example, the oceans getting warmer is a threat to the environment."
+   },
+   {
+    "start": 250,
+    "end": 259,
+    "text": "And another example of a threat that we mentioned was pollution. And that is the things there that shouldn't be there."
+   },
+   {
+    "start": 259,
+    "end": 267,
+    "text": "They could be chemicals or rubbish, and pollution is very harmful to whatever lives in that environment."
+   },
+   {
+    "start": 267,
+    "end": 273,
+    "text": "Yes. And a big problem – a big part of that pollution is single-use plastic."
+   },
+   {
+    "start": 273,
+    "end": 278,
+    "text": "'Single-use' means it's something that you use just once and then throw it away."
+   },
+   {
+    "start": 278,
+    "end": 288,
+    "text": "That's it for this episode of Real Easy English, but if you want to test yourself with a worksheet, you can find one on our website."
+   },
+   {
+    "start": 288,
+    "end": 296,
+    "text": "And we'll be back next week with another episode of Real Easy English. Bye for now. Goodbye."
+   }
+  ]
+ },
+ {
   "id": "builtin-31y2bq1ryqa",
   "builtin": true,
   "youtubeId": "31y2Bq1RYQA",
@@ -1792,6 +2472,566 @@ export const BUILT_IN_VIDEOS = [
     "start": 296,
     "end": 302,
     "text": "Bye!"
+   }
+  ]
+ },
+ {
+  "id": "builtin-m_hgq2smydm",
+  "builtin": true,
+  "youtubeId": "M_HGq2smydM",
+  "title": "Talking about brothers and sisters — Real Easy English",
+  "channel": "BBC Learning English",
+  "level": "A2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 7,
+    "text": "Hello and welcome to Real Easy English, the podcast where we have real conversations in easy English to help you learn."
+   },
+   {
+    "start": 7,
+    "end": 9,
+    "text": "I'm Georgie. And I'm Neil."
+   },
+   {
+    "start": 9,
+    "end": 23,
+    "text": "And you can watch a video version of this podcast and get a free worksheet at bbclearningenglish.com."
+   },
+   {
+    "start": 23,
+    "end": 31,
+    "text": "Hi, Neil. How are you? Hi, Georgie. Yeah, I'm very good. I'm excited. Why? I'm going to a birthday party. Whose birthday party?"
+   },
+   {
+    "start": 31,
+    "end": 33,
+    "text": "My sister's. Your sister."
+   },
+   {
+    "start": 33,
+    "end": 41,
+    "text": "Well, that's funny, because today we are talking about brothers and sisters, or siblings. Yeah. Do you have any siblings, Georgie?"
+   },
+   {
+    "start": 41,
+    "end": 52,
+    "text": "I do. I have one sister. She is younger, but she is taller and more mature and more sensible than I am."
+   },
+   {
+    "start": 52,
+    "end": 59,
+    "text": "How about you? Exactly the same. Yes, I have a younger sister, but she's a bit more grown-up than me. A better version of you?"
+   },
+   {
+    "start": 59,
+    "end": 67,
+    "text": "Yeah, definitely. Are you similar? Well, are there any similarities between you and your sister?"
+   },
+   {
+    "start": 67,
+    "end": 75,
+    "text": "Well, I mean, physically we don't look similar, but some people say we do. I can't really see it."
+   },
+   {
+    "start": 75,
+    "end": 83,
+    "text": "But I think some aspects of our personality are similar. We like some of the same things."
+   },
+   {
+    "start": 83,
+    "end": 92,
+    "text": "It's, you know... it's good when we meet, but we don't meet very often. How often? Every few months."
+   },
+   {
+    "start": 92,
+    "end": 98,
+    "text": "Yeah."
+   },
+   {
+    "start": 98,
+    "end": 104,
+    "text": "Because, you know, she lives in a different city and has her family and life's busy."
+   },
+   {
+    "start": 104,
+    "end": 114,
+    "text": "Yeah. I'm lucky because my sister lives in London, so we are able to see each other quite regularly."
+   },
+   {
+    "start": 114,
+    "end": 124,
+    "text": "So, Georgie, are you close to your sister? Yes. I would say that we are close. Growing up, we weren't so close, I would say."
+   },
+   {
+    "start": 124,
+    "end": 126,
+    "text": "Although I think she disagrees."
+   },
+   {
+    "start": 126,
+    "end": 136,
+    "text": "But since we went travelling together, we became closer, because we had this kind of special experience together."
+   },
+   {
+    "start": 136,
+    "end": 144,
+    "text": "We were very far away from home. We had to do lots of difficult things, you know, organising."
+   },
+   {
+    "start": 144,
+    "end": 154,
+    "text": "We were, yeah, together against the world so we became close. How about you? Are you close with your sister?"
+   },
+   {
+    "start": 154,
+    "end": 162,
+    "text": "I think when we're together, we get on well."
+   },
+   {
+    "start": 162,
+    "end": 174,
+    "text": "But then we can go a long period of time where we don't really talk, and that's... and that's OK. It's life. So you have a sister and you get on well."
+   },
+   {
+    "start": 174,
+    "end": 182,
+    "text": "But do you wish that you had more siblings. Yes, I wish I had a brother."
+   },
+   {
+    "start": 182,
+    "end": 189,
+    "text": "It might sound strange, but I've always wanted to know what a boy in my family would look like."
+   },
+   {
+    "start": 189,
+    "end": 197,
+    "text": "Yeah, it might change the dynamic a little bit, though. What about you? Yeah, when I was younger, I wanted an older brother."
+   },
+   {
+    "start": 197,
+    "end": 201,
+    "text": "An older brother to kind of show you the way. Yeah?"
+   },
+   {
+    "start": 201,
+    "end": 211,
+    "text": "Because probably, you know, as the older sibling, you're kind of... you get to do everything first, and you kind of set the rules for everyone else."
+   },
+   {
+    "start": 211,
+    "end": 216,
+    "text": "But it's funny because the stereotype of older siblings is usually"
+   },
+   {
+    "start": 216,
+    "end": 224,
+    "text": "that they are more responsible and sensible because they had, you know, the more rules growing up."
+   },
+   {
+    "start": 224,
+    "end": 242,
+    "text": "And then when the younger sibling comes, they have less rules, or fewer rules. But I think that my sister is the more serious and better behaved one."
+   },
+   {
+    "start": 222,
+    "end": 229,
+    "text": "Let's recap the vocabulary we heard in the conversation. We had 'siblings', which means brothers and sisters."
+   },
+   {
+    "start": 229,
+    "end": 238,
+    "text": "We heard 'similar', which means almost, but not exactly the same. We had 'get on with', which means to have a good relationship with someone."
+   },
+   {
+    "start": 238,
+    "end": 248,
+    "text": "For example, I get on well with my sister. We heard the adjective 'close'. If two people are close, they like each other and they talk to each other often."
+   },
+   {
+    "start": 248,
+    "end": 251,
+    "text": "And that's it for this episode of Real Easy English."
+   },
+   {
+    "start": 251,
+    "end": 259,
+    "text": "You can find a worksheet on our website and lots more episodes to help you practise – bbclearningenglish.com. See you then."
+   },
+   {
+    "start": 259,
+    "end": 265,
+    "text": "Goodbye!"
+   }
+  ]
+ },
+ {
+  "id": "builtin-0uicwcyrpek",
+  "builtin": true,
+  "youtubeId": "0UIcwcYrPek",
+  "title": "Talking about pets — Real Easy English",
+  "channel": "BBC Learning English",
+  "level": "A2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 6,
+    "text": "Hello and welcome to Real Easy English from BBC Learning English. I'm Neil."
+   },
+   {
+    "start": 6,
+    "end": 14,
+    "text": "And I'm Georgie. In this podcast we have real conversations in easy English about a different topic each week."
+   },
+   {
+    "start": 14,
+    "end": 27,
+    "text": "And you can read along with the podcast using the script on our website: BBC Learning English dot com."
+   },
+   {
+    "start": 27,
+    "end": 34,
+    "text": "Hi, Neil. How are things? Very good, thank you. How are you, Georgie? Yes, I'm pretty good, thank you, as well."
+   },
+   {
+    "start": 34,
+    "end": 43,
+    "text": "So, Neil, what are we talking about today? We are talking about animals. We'll be talking about pets."
+   },
+   {
+    "start": 43,
+    "end": 50,
+    "text": "OK, Neil. So do you have any pets? No, I don't have any pets, but I know you do, Georgie."
+   },
+   {
+    "start": 50,
+    "end": 56,
+    "text": "Yes, I do. I have a black dog called Rafi. — Rafi? — Yeah. Did you choose the name?"
+   },
+   {
+    "start": 56,
+    "end": 64,
+    "text": "Partly, but it was a decision we made as a family. Mm. Did you have pets as a child?"
+   },
+   {
+    "start": 64,
+    "end": 65,
+    "text": "Yes, I did."
+   },
+   {
+    "start": 65,
+    "end": 74,
+    "text": "We used to have cats, actually, we started with cats and then we got a dog and then we also had hamsters."
+   },
+   {
+    "start": 74,
+    "end": 83,
+    "text": "What about you, Neil? Did you have pets? No, we didn't have pets when I was young. Oh, I did have a goldfish called Gilbert."
+   },
+   {
+    "start": 83,
+    "end": 91,
+    "text": "But then, later on, when I was a teenager, my parents got a cat and a dog. — Wow. — Mm."
+   },
+   {
+    "start": 91,
+    "end": 97,
+    "text": "Did you have a good relationship with Gilbert? I don't remember Gilbert, sadly."
+   },
+   {
+    "start": 97,
+    "end": 104,
+    "text": "But we had a cat that I liked very much and I've never really liked dogs, I'm afraid."
+   },
+   {
+    "start": 104,
+    "end": 113,
+    "text": "So, Neil, you don't have any pets now and you said you don't like dogs, but will you ever get one?"
+   },
+   {
+    "start": 113,
+    "end": 121,
+    "text": "No, Georgie, I don't think so. I will never get a dog. That's OK. I mean, they're not for everyone. What was your cat like?"
+   },
+   {
+    "start": 121,
+    "end": 128,
+    "text": "The cat made me feel very calm, because she sat on my lap and purred."
+   },
+   {
+    "start": 128,
+    "end": 137,
+    "text": "You just used the word purr. Can you explain what that is? Yeah. 'Purring' is 'the noise that cats make'."
+   },
+   {
+    "start": 137,
+    "end": 143,
+    "text": "Not miaow. Miaow is... Purring is..."
+   },
+   {
+    "start": 143,
+    "end": 153,
+    "text": "And the cat made that noise and made me feel calm. Neil, that was a really good purr sound. I would say it was purr-fect!"
+   },
+   {
+    "start": 153,
+    "end": 160,
+    "text": "So, Georgie, what was your first dog like? My first dog was really lovely."
+   },
+   {
+    "start": 160,
+    "end": 164,
+    "text": "I actually used to say that she was my best friend."
+   },
+   {
+    "start": 164,
+    "end": 173,
+    "text": "And we actually have a common expression to describe dogs, which is man's best friend. 'Man' here means 'human', so human's best friend."
+   },
+   {
+    "start": 173,
+    "end": 178,
+    "text": "That's because dogs are usually quite loyal."
+   },
+   {
+    "start": 178,
+    "end": 187,
+    "text": "OK, so, Georgie, we've talked about dogs and cats, those kind of pets, and hamsters and goldfish."
+   },
+   {
+    "start": 187,
+    "end": 195,
+    "text": "But have you ever thought about getting an exotic pet like a snake?"
+   },
+   {
+    "start": 195,
+    "end": 203,
+    "text": "Erm, no, not really. When I think of pets, I think of fluffy animals with fur."
+   },
+   {
+    "start": 203,
+    "end": 212,
+    "text": "But I do have a friend that got a scorpion recently, which I really don't understand. Would you ever get an exotic pet?"
+   },
+   {
+    "start": 212,
+    "end": 222,
+    "text": "No, absolutely not. I think I would be scared of an exotic pet, — to be honest. — Yes. Yeah."
+   },
+   {
+    "start": 222,
+    "end": 230,
+    "text": "— They just seem dangerous. — Mm."
+   },
+   {
+    "start": 230,
+    "end": 240,
+    "text": "Let's recap the vocabulary we learned during the conversation. We had 'ever', which means 'at any time'."
+   },
+   {
+    "start": 240,
+    "end": 248,
+    "text": "And you asked me Georgie, will I ever get a dog? We've had 'never', which means 'not at any time'."
+   },
+   {
+    "start": 248,
+    "end": 258,
+    "text": "So, Neil, you said you will never get a dog. We heard 'man's best friend', which is 'a common expression to describe dogs'."
+   },
+   {
+    "start": 258,
+    "end": 264,
+    "text": "And 'purring', 'the noise a cat makes when it's happy'."
+   },
+   {
+    "start": 264,
+    "end": 272,
+    "text": "That's it for this episode of Real Easy English."
+   },
+   {
+    "start": 276,
+    "end": 282,
+    "text": "Bye!"
+   }
+  ]
+ },
+ {
+  "id": "builtin-lrtrnbc3bdq",
+  "builtin": true,
+  "youtubeId": "lrTRNbC3BDQ",
+  "title": "Talking about weekend plans — Real Easy English",
+  "channel": "BBC Learning English",
+  "level": "A2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 6,
+    "text": "Hello, I'm Georgie. And I'm Neil. Welcome to Real Easy English from BBC Learning English."
+   },
+   {
+    "start": 6,
+    "end": 11,
+    "text": "Every week, we have a real conversation in easy English to help you learn."
+   },
+   {
+    "start": 11,
+    "end": 26,
+    "text": "You can find the vocabulary from this episode and a text version to read along on our website: BBC Learning English dot com."
+   },
+   {
+    "start": 26,
+    "end": 34,
+    "text": "How are you, Neil? I'm well, thank you, Georgie. How are you? I am pretty good too, thank you. I'm very excited for the weekend."
+   },
+   {
+    "start": 34,
+    "end": 43,
+    "text": "Oh, really? Well, today we're talking all about the weekend. We're going to talk about what we plan to do at the weekend."
+   },
+   {
+    "start": 43,
+    "end": 49,
+    "text": "Great! Let's start. So, Georgie, do you have any weekend plans?"
+   },
+   {
+    "start": 49,
+    "end": 58,
+    "text": "Yes, I do have plans. I'm going to visit my parents at the weekend. So I'm gonna get the train to my home town. What about you?"
+   },
+   {
+    "start": 58,
+    "end": 66,
+    "text": "I don't really have any special plans, but I might spend lots of time doing sport with my kids."
+   },
+   {
+    "start": 66,
+    "end": 75,
+    "text": "Mm-hm, nice, which sports? Erm, cricket in the summer and football as well. Nice. So that's what you usually do?"
+   },
+   {
+    "start": 75,
+    "end": 83,
+    "text": "That's what I usually do. I usually spend most of the weekend taking my kids to sport. Do you like it?"
+   },
+   {
+    "start": 83,
+    "end": 90,
+    "text": "Actually, I really do. I really do like it. It's fun to watch them trying their hardest."
+   },
+   {
+    "start": 90,
+    "end": 94,
+    "text": "Ahh, nice. Is there anything else you'd like to do this weekend?"
+   },
+   {
+    "start": 94,
+    "end": 106,
+    "text": "Well, I might meet up with a friend and we might go for some food or maybe just a drink or we might go to the cinema."
+   },
+   {
+    "start": 106,
+    "end": 115,
+    "text": "Mm, nice! And how about you, Georgie? What do you plan to do when you get home? Well, we have a lunch with the family."
+   },
+   {
+    "start": 115,
+    "end": 124,
+    "text": "And we live in the countryside, so we'll probably go for a walk with the dogs and we're likely to go to the pub as well."
+   },
+   {
+    "start": 124,
+    "end": 132,
+    "text": "Mm. Is this a typical weekend for you? It's not because I don't usually go home to see my parents."
+   },
+   {
+    "start": 132,
+    "end": 139,
+    "text": "Most weekends I stay in London. I meet some friends. Yeah. So this is not a typical weekend, but it's nice to visit my parents."
+   },
+   {
+    "start": 139,
+    "end": 149,
+    "text": "Mm. What are you looking forward to? — This weekend? — Yeah. I'm really looking forward to spending time in the countryside."
+   },
+   {
+    "start": 149,
+    "end": 156,
+    "text": "When I'm in London, I really miss the peace and quiet. And I miss my dog, so I'm looking forward to seeing my dog."
+   },
+   {
+    "start": 156,
+    "end": 166,
+    "text": "And it's good to get some fresh air. Yes, exactly, exactly. So, Georgie, you said you are looking forward to being in the countryside."
+   },
+   {
+    "start": 166,
+    "end": 167,
+    "text": "I did."
+   },
+   {
+    "start": 167,
+    "end": 174,
+    "text": "And 'looking forward to' means that you're 'excited about something you're going to do in the future' or something that you're going to see."
+   },
+   {
+    "start": 174,
+    "end": 181,
+    "text": "Exactly, yes. Like I'm looking forward to seeing my dog. Is your dog looking forward to seeing you?"
+   },
+   {
+    "start": 181,
+    "end": 188,
+    "text": "Yes, I'm sure he is. So, Neil, I have quite clear plans. I know what I'm going to do this weekend."
+   },
+   {
+    "start": 188,
+    "end": 195,
+    "text": "And to talk about plans like that, we usually use 'be going to' or the present continuous."
+   },
+   {
+    "start": 195,
+    "end": 204,
+    "text": "So I said, \"I'm going to visit my parents at the weekend\". And sometimes we shorten 'going to' to 'gonna' when we're speaking quickly."
+   },
+   {
+    "start": 204,
+    "end": 212,
+    "text": "Yeah, now, your plans are certain. Mine are not so certain, so I used 'might' and 'may'."
+   },
+   {
+    "start": 212,
+    "end": 219,
+    "text": "I said I might meet my friend. I may go for a meal or I may go for a drink."
+   },
+   {
+    "start": 219,
+    "end": 228,
+    "text": "It means I'm not completely sure."
+   },
+   {
+    "start": 228,
+    "end": 236,
+    "text": "Well, Neil, I'm sure whatever you do this weekend, you'll have a nice time. OK, let's look at the vocabulary we learned during the conversation."
+   },
+   {
+    "start": 236,
+    "end": 243,
+    "text": "We learned 'might', which we use to talk about possible plans. I might meet my friend."
+   },
+   {
+    "start": 243,
+    "end": 251,
+    "text": "'Going to' which we use to talk about future plans that are a little bit more certain. So I'm going to visit my parents this weekend."
+   },
+   {
+    "start": 251,
+    "end": 265,
+    "text": "And 'looking forward to' which means 'to be pleased or excited that something is going to happen'."
+   },
+   {
+    "start": 265,
+    "end": 278,
+    "text": "Find programmes and activities on our website: BBC Learning English dot com. Bye for now. Goodbye."
    }
   ]
  },
@@ -2036,6 +3276,141 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-cbrn1o6ku7s",
+  "builtin": true,
+  "youtubeId": "cBrN1O6Ku7s",
+  "title": "FOMO — The English We Speak",
+  "channel": "BBC Learning English",
+  "level": "B1",
+  "cues": [
+   {
+    "start": 8,
+    "end": 13,
+    "text": "Rob: Hello and welcome to The English We Speak from BBC Learning English. I'm Rob..."
+   },
+   {
+    "start": 13,
+    "end": 21,
+    "text": "Feifei: And hello, I'm Feifei. We're here to teach you a real English phrase... Rob, what's that you're holding there?"
+   },
+   {
+    "start": 21,
+    "end": 28,
+    "text": "Rob: Oh this... just a ticket to see one of my favourite rock bands in concert - The Rolling Thrones."
+   },
+   {
+    "start": 28,
+    "end": 31,
+    "text": "Feifei: Oh great - and I see you've got more than one ticket."
+   },
+   {
+    "start": 31,
+    "end": 36,
+    "text": "Rob: Yes, that's right, a few of us from the office are going - it's tonight! I'm very excited."
+   },
+   {
+    "start": 36,
+    "end": 41,
+    "text": "Feifei: Oh right - Rob, it sounds fun - maybe I could get a ticket and join you?"
+   },
+   {
+    "start": 41,
+    "end": 49,
+    "text": "Rob: Why? You don't like rock music and you always stay in and wash your hair on a Thursday - or so you tell me anyway."
+   },
+   {
+    "start": 49,
+    "end": 56,
+    "text": "Oh Feifei, I think you've got FOMO. Feifei: I've got 'FOMO'? Is that bad? Is that why you didn't invite me?"
+   },
+   {
+    "start": 56,
+    "end": 59,
+    "text": "Oh dear, should I go and see a doctor?"
+   },
+   {
+    "start": 59,
+    "end": 65,
+    "text": "Rob: No, don't see a doctor. FOMO is an acronym for 'fear of missing out'."
+   },
+   {
+    "start": 65,
+    "end": 71,
+    "text": "It's a worried feeling you have that other people are doing fun things when you are not - you're missing out!"
+   },
+   {
+    "start": 71,
+    "end": 78,
+    "text": "Feifei: Oh, we'd better hear some examples of other people with FOMO..."
+   },
+   {
+    "start": 78,
+    "end": 88,
+    "text": "Examples: I know Martha's got FOMO, she's been moaning about not being invited to Wang's karaoke party - but she doesn't even like karaoke!"
+   },
+   {
+    "start": 88,
+    "end": 95,
+    "text": "All my friends are going on holiday together but I can't afford it so I've got FOMO."
+   },
+   {
+    "start": 95,
+    "end": 106,
+    "text": "There's a message on Facebook that all the tickets to that gig are sold out - now I have a feeling of FOMO!"
+   },
+   {
+    "start": 106,
+    "end": 113,
+    "text": "Feifei: So that's FOMO - fear of missing out - which describes a feeling you might have when you feel other people are doing something"
+   },
+   {
+    "start": 113,
+    "end": 120,
+    "text": "fun, when you are not. Well Rob, now I know what it means, I know I haven't got it."
+   },
+   {
+    "start": 120,
+    "end": 124,
+    "text": "I just wanted to be sociable, and have some fun with you all."
+   },
+   {
+    "start": 124,
+    "end": 130,
+    "text": "Rob: Sorry Feifei, even if you could get a ticket, it's boys only I'm afraid."
+   },
+   {
+    "start": 130,
+    "end": 138,
+    "text": "Feifei: Oh look, I've got a message on my social media feed... is the lead singer of your band called Mick Dagger?"
+   },
+   {
+    "start": 138,
+    "end": 142,
+    "text": "Rob: Yes, that's him - the finest rock singer around - why?"
+   },
+   {
+    "start": 142,
+    "end": 150,
+    "text": "Feifei: It says here, he's fallen down the stairs and broken his leg. The rock concert is cancelled!"
+   },
+   {
+    "start": 150,
+    "end": 158,
+    "text": "Rob: Cancelled? Oh no. Err, what did you say you were doing tonight? Feifei: Washing my hair."
+   },
+   {
+    "start": 158,
+    "end": 166,
+    "text": "Rob: Any chance I could come round... watch a movie, get a takeaway? Feifei: Oh dear Rob. Have you got FOMO now? Bye."
+   },
+   {
+    "start": 166,
+    "end": 172,
+    "text": "Rob: Bye."
+   }
+  ]
+ },
+ {
   "id": "builtin-kzl4ipbsfew",
   "builtin": true,
   "youtubeId": "KZL4iPBSfEw",
@@ -2157,6 +3532,216 @@ export const BUILT_IN_VIDEOS = [
     "start": 164,
     "end": 170,
     "text": "Bye, Roy. Bye."
+   }
+  ]
+ },
+ {
+  "id": "builtin-bplvynhlcvw",
+  "builtin": true,
+  "youtubeId": "bPlvYNhlcVw",
+  "title": "Shout it from the rooftops — The English We Speak",
+  "channel": "BBC Learning English",
+  "level": "B1",
+  "cues": [
+   {
+    "start": 8,
+    "end": 9,
+    "text": "Neil: Hello, I'm Neil..."
+   },
+   {
+    "start": 9,
+    "end": 19,
+    "text": "Feifei: ...and hello, I'm Feifei and welcome to The English We Speak. Neil: Now Feifei, here's a question for you. If you had some news what would you do?"
+   },
+   {
+    "start": 19,
+    "end": 21,
+    "text": "Feifei: Hmm, I would tell someone of course."
+   },
+   {
+    "start": 21,
+    "end": 29,
+    "text": "Neil: Yes but some good news, some amazing, incredible news about yourself - like for example, I'm having a baby."
+   },
+   {
+    "start": 29,
+    "end": 31,
+    "text": "Feifei: Are you really?"
+   },
+   {
+    "start": 31,
+    "end": 40,
+    "text": "Neil: Of course not - but if you had exciting news like that, how would you tell people? Feifei: I'd use social media... tell all my friends..."
+   },
+   {
+    "start": 40,
+    "end": 44,
+    "text": "tell everyone in the office... I would shout about it - but not literally."
+   },
+   {
+    "start": 44,
+    "end": 54,
+    "text": "Neil: Exactly! Which is why, in English, we say we would 'shout it from the rooftops' which means we would share some information publicly so everyone knows."
+   },
+   {
+    "start": 54,
+    "end": 61,
+    "text": "Feifei: I guess this is how people shared important news before TV, radio and the internet had been invented."
+   },
+   {
+    "start": 61,
+    "end": 68,
+    "text": "Neil: Exactly. They would climb up somewhere high and shout it out! Let's hear some examples..."
+   },
+   {
+    "start": 68,
+    "end": 75,
+    "text": "Examples: Congratulations for getting a first in your degree, you should go and shout it from the rooftops!"
+   },
+   {
+    "start": 75,
+    "end": 82,
+    "text": "I know you won the lottery but don't shout it from the rooftops; otherwise everyone will be after your money!"
+   },
+   {
+    "start": 82,
+    "end": 90,
+    "text": "We all know Ming is in love with JiYuen, he's been shouting it from the rooftops!"
+   },
+   {
+    "start": 90,
+    "end": 100,
+    "text": "Feifei: So to shout something from the rooftops means to tell everyone your good news. Hold on a minute Neil, I do have some good news..."
+   },
+   {
+    "start": 100,
+    "end": 106,
+    "text": "I am getting a pay rise! Neil: Sorry, what did you say? Feifei: I am getting a pay rise!"
+   },
+   {
+    "start": 106,
+    "end": 114,
+    "text": "Neil: OK, no need to shout. Feifei, be careful, there are some things you don't want to shout from the rooftops - that news will just upset people. Feifei: Like who?"
+   },
+   {
+    "start": 114,
+    "end": 124,
+    "text": "Neil: Like me. I didn't get one. But congratulations anyway. Both: Bye."
+   }
+  ]
+ },
+ {
+  "id": "builtin-u5vti-nrmni",
+  "builtin": true,
+  "youtubeId": "u5vTi-nrMnI",
+  "title": "Step on it — The English We Speak",
+  "channel": "BBC Learning English",
+  "level": "B1",
+  "cues": [
+   {
+    "start": 8,
+    "end": 11,
+    "text": "Feifei: Welcome to The English We Speak."
+   },
+   {
+    "start": 11,
+    "end": 14,
+    "text": "It's Feifei here with Rob, and we're in a bit of a rush…"
+   },
+   {
+    "start": 14,
+    "end": 19,
+    "text": "Rob: …yes yes, I've hurt my foot and we've got to get to hospital. Ouch!"
+   },
+   {
+    "start": 19,
+    "end": 27,
+    "text": "Feifei: Ooo, it looks nasty Rob – all red and swollen. It was a good job I was driving by when you hurt it."
+   },
+   {
+    "start": 27,
+    "end": 35,
+    "text": "Rob: Yes yes, thanks for the lift, Feifei. But it really is hurting, so could you step on it, please? Feifei: What? Rob: Step on it!"
+   },
+   {
+    "start": 35,
+    "end": 39,
+    "text": "Feifei: Oh, OK. If you say so."
+   },
+   {
+    "start": 39,
+    "end": 44,
+    "text": "Rob: Ow! That was painful – what did you do that for?"
+   },
+   {
+    "start": 44,
+    "end": 49,
+    "text": "Feifei: You said 'step on it' – I thought that was an odd request, but I did."
+   },
+   {
+    "start": 49,
+    "end": 58,
+    "text": "Rob: No, Feifei! I meant drive faster – that's what 'step on it' means. It's what you say to someone to ask them to hurry."
+   },
+   {
+    "start": 58,
+    "end": 60,
+    "text": "That hurt so much."
+   },
+   {
+    "start": 60,
+    "end": 72,
+    "text": "Feifei: Oops, sorry! Right, well hold on tight, Rob. I will step on it while we hear some examples…"
+   },
+   {
+    "start": 72,
+    "end": 77,
+    "text": "Taxi! Could you take me to the station, please? And could step on it? I'm late!"
+   },
+   {
+    "start": 77,
+    "end": 82,
+    "text": "Our coach told us to step on it if we wanted to get to the match on time."
+   },
+   {
+    "start": 82,
+    "end": 89,
+    "text": "Please step on it, otherwise we're going to miss the plane."
+   },
+   {
+    "start": 89,
+    "end": 98,
+    "text": "Feifei: This is The English We Speak from BBC Learning English. And we're finding out about the phrase 'step on it', which means 'go faster' or 'hurry up'."
+   },
+   {
+    "start": 98,
+    "end": 101,
+    "text": "Well, we're nearly at the hospital, Rob."
+   },
+   {
+    "start": 101,
+    "end": 110,
+    "text": "Rob: Good good, because my foot hurts so much – I need urgent medical attention. Feifei: How exactly did you hurt it?"
+   },
+   {
+    "start": 110,
+    "end": 116,
+    "text": "Rob: I was playing football and another player stepped on my big toe. It was so painful."
+   },
+   {
+    "start": 116,
+    "end": 123,
+    "text": "Feifei: What! So you've got me to 'step on it' – and drive at high speed – because someone stepped on your big toe?"
+   },
+   {
+    "start": 123,
+    "end": 129,
+    "text": "This isn't an emergency, Rob - you can get out and walk. Rob: That's not very nice."
+   },
+   {
+    "start": 129,
+    "end": 140,
+    "text": "Feifei: You had better step on it, Rob – the casualty department shuts in five minutes. Bye. Rob: Bye."
    }
   ]
  },
@@ -2522,6 +4107,156 @@ export const BUILT_IN_VIDEOS = [
     "start": 167,
     "end": 176,
     "text": "Rob: Ha! I can see you are impressed with my 'big deal'. Bye. Feifei: Bye."
+   }
+  ]
+ },
+ {
+  "id": "builtin-sov0ztexba0",
+  "builtin": true,
+  "youtubeId": "sOV0ztexBA0",
+  "title": "What does 'lowkey' mean? — The English We Speak",
+  "channel": "BBC Learning English",
+  "level": "B1",
+  "cues": [
+   {
+    "start": 8,
+    "end": 15,
+    "text": "Hello and welcome to The English We Speak with me, Feifei... ...and me, Roy."
+   },
+   {
+    "start": 15,
+    "end": 22,
+    "text": "We may sound a little different - that's because we are not able to record in our normal studios during the coronavirus outbreak."
+   },
+   {
+    "start": 22,
+    "end": 30,
+    "text": "Now Roy, stop using your phone! We're trying to talk! Ahhh I know what game you're playing!"
+   },
+   {
+    "start": 30,
+    "end": 42,
+    "text": "You're probably too embarrassed to tell people which game it is - and in this programme we have a word to use when you want to be discreet, or not let people know something."
+   },
+   {
+    "start": 42,
+    "end": 49,
+    "text": "Well I absolutely love this new app game - it's the one where you play as a dog that has to"
+   },
+   {
+    "start": 49,
+    "end": 54,
+    "text": "catch bananas and throw them through a hoop! Have you played it?"
+   },
+   {
+    "start": 54,
+    "end": 64,
+    "text": "I know the one! It's called 'Banana catching dog hoop challenge - the game'. I am lowkey addicted to playing it."
+   },
+   {
+    "start": 64,
+    "end": 67,
+    "text": "What? Why did you say 'lowkey'?"
+   },
+   {
+    "start": 67,
+    "end": 76,
+    "text": "Ahh, I used that word because I don't want everyone to know what I'm doing. Surely you have some self-respect and don't want"
+   },
+   {
+    "start": 76,
+    "end": 80,
+    "text": "people to know that you're playing a game for 8 year olds?"
+   },
+   {
+    "start": 80,
+    "end": 90,
+    "text": "No, I don't care what people think of me. I still watch cartoons, play video games and read comics."
+   },
+   {
+    "start": 90,
+    "end": 101,
+    "text": "Well, I'm sure there's something you want to be discreet about. We'll find out right after these examples."
+   },
+   {
+    "start": 101,
+    "end": 110,
+    "text": "I lowkey love watching romantic comedies. I tell my girlfriend I don't, but secretly I do. He is lowkey in love with Eric!"
+   },
+   {
+    "start": 110,
+    "end": 117,
+    "text": "He talks about him all the time, but he won't admit it. I lowkey fell over walking to the shops."
+   },
+   {
+    "start": 117,
+    "end": 125,
+    "text": "I'm so embarrassed. This is The English We Speak from BBC"
+   },
+   {
+    "start": 125,
+    "end": 133,
+    "text": "Learning English and we're talking about the word 'lowkey', which is used when you don't want to admit to something."
+   },
+   {
+    "start": 133,
+    "end": 140,
+    "text": "Most people know 'low-key' as an adjective which describes things - such as events - that are quiet."
+   },
+   {
+    "start": 140,
+    "end": 146,
+    "text": "Like a low-key wedding - one without many guests held in a modest venue."
+   },
+   {
+    "start": 146,
+    "end": 154,
+    "text": "In the use in this programme, lowkey is used as an adverb to mean 'secretly' or 'moderately'."
+   },
+   {
+    "start": 154,
+    "end": 160,
+    "text": "It's also spelt as one word. You know the opposite to 'lowkey' is 'high key'?"
+   },
+   {
+    "start": 160,
+    "end": 167,
+    "text": "When you're proud about something and you want everyone to know, you use the term 'high key'."
+   },
+   {
+    "start": 167,
+    "end": 171,
+    "text": "Roy. I'm more subtle and discreet than you."
+   },
+   {
+    "start": 171,
+    "end": 176,
+    "text": "Well, I high key love playing video games - even that app game."
+   },
+   {
+    "start": 176,
+    "end": 182,
+    "text": "Yes, I know it's meant for young children, but it's still really cool."
+   },
+   {
+    "start": 182,
+    "end": 186,
+    "text": "I lowkey enjoy them too, - I don't want to tell anyone."
+   },
+   {
+    "start": 186,
+    "end": 196,
+    "text": "Well, I lowkey have about twenty other games like 'Banana catching dog hoop challenge - the game' on my phone!"
+   },
+   {
+    "start": 196,
+    "end": 204,
+    "text": "I knew it! I knew you'd want to be low-key about something. Do you want to play one? Of course, I do! Bye, Roy."
+   },
+   {
+    "start": 204,
+    "end": 212,
+    "text": "Bye."
    }
   ]
  },

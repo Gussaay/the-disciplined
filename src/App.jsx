@@ -35,6 +35,9 @@ const Weight = lazyPage(() => import('./pages/Weight'));
 const Tasks = lazyPage(() => import('./pages/Tasks'));
 const Watch = lazyPage(() => import('./pages/Watch'));
 const AdminContent = lazyPage(() => import('./pages/AdminContent'));
+const ShadowVideoPage = lazyPage(() => import('./pages/ShadowVideoPage'));
+const ShadowStoryPage = lazyPage(() => import('./pages/ShadowStoryPage'));
+const ShadowLessonPage = lazyPage(() => import('./pages/ShadowLessonPage'));
 
 /** Android hardware back: history first, then leave the app from the home screen. */
 function useNativeBackButton() {
@@ -90,6 +93,9 @@ export default function App() {
           <Route path="/prayer/azkar/:id" element={<Azkar />} />
           <Route path="/social" element={<Social />} />
           <Route path="/english" element={<English />} />
+          <Route path="/english/video/:key" element={<ShadowVideoPage />} />
+          <Route path="/english/story/:id" element={<ShadowStoryPage />} />
+          <Route path="/english/lesson/:exerciseId" element={<ShadowLessonPage />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/dashboard" element={<Dashboard />} />
