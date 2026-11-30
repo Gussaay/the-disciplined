@@ -4261,6 +4261,191 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-d-2p86fvqf4",
+  "builtin": true,
+  "youtubeId": "D-2p86FvqF4",
+  "title": "Are all of your memories real? — Daniel L. Schacter",
+  "channel": "TED-Ed",
+  "level": "B2",
+  "cues": [
+   {
+    "start": 6,
+    "end": 13,
+    "text": "In a study in the 1990s, participants recalled getting lost in a shopping mall as children."
+   },
+   {
+    "start": 13,
+    "end": 23,
+    "text": "Some shared these memories in vivid detail— one even remembered that the old man who rescued him was wearing a flannel shirt."
+   },
+   {
+    "start": 23,
+    "end": 28,
+    "text": "But none of these people had actually gotten lost in a mall."
+   },
+   {
+    "start": 28,
+    "end": 35,
+    "text": "They produced these false memories when the psychologists conducting the study told them they’d gotten lost,"
+   },
+   {
+    "start": 35,
+    "end": 40,
+    "text": "and although they might not remember the incident, their parents had confirmed it."
+   },
+   {
+    "start": 40,
+    "end": 48,
+    "text": "And it wasn’t just one or two people who thought they remembered getting lost— a quarter of the participants did."
+   },
+   {
+    "start": 48,
+    "end": 54,
+    "text": "These findings may sound unbelievable, but they actually reflect a very common experience."
+   },
+   {
+    "start": 54,
+    "end": 57,
+    "text": "Our memories are sometimes unreliable."
+   },
+   {
+    "start": 57,
+    "end": 70,
+    "text": "And though we still don’t know precisely what causes this fallibility on a neurological level, research has highlighted some of the most common ways our memories diverge from what actually happened."
+   },
+   {
+    "start": 70,
+    "end": 82,
+    "text": "The mall study highlights how we can incorporate information from outside sources, like other people or the news, into our personal recollections without realizing it."
+   },
+   {
+    "start": 82,
+    "end": 87,
+    "text": "This kind of suggestibility is just one influence on our memories."
+   },
+   {
+    "start": 87,
+    "end": 99,
+    "text": "Take another study, in which researchers briefly showed a random collection of photographs to a group of participants, including images of a university campus none of them had ever visited."
+   },
+   {
+    "start": 99,
+    "end": 110,
+    "text": "When shown the images three weeks later, a majority of participants said that they had probably or definitely visited the campus in the past."
+   },
+   {
+    "start": 110,
+    "end": 121,
+    "text": "The participants misattributed information from one context— an image they’d seen— onto another— a memory of something they believed they actually experienced."
+   },
+   {
+    "start": 121,
+    "end": 129,
+    "text": "In another experiment, people were shown an image of a magnifying glass, and then told to imagine a lollipop."
+   },
+   {
+    "start": 129,
+    "end": 133,
+    "text": "They frequently recalled that they saw the magnifying glass and the lollipop."
+   },
+   {
+    "start": 133,
+    "end": 141,
+    "text": "They struggled to link the objects to the correct context— whether they actually saw them, or simply imagined them."
+   },
+   {
+    "start": 141,
+    "end": 152,
+    "text": "Another study, where a psychologist questioned over 2,000 people on their views about the legalization of marijuana, highlights yet another kind of influence on memory."
+   },
+   {
+    "start": 152,
+    "end": 158,
+    "text": "Participants answered questions in 1973 and 1982."
+   },
+   {
+    "start": 158,
+    "end": 166,
+    "text": "Those who said they had supported marijuana legalization in 1973, but reported they were against it in 1982,"
+   },
+   {
+    "start": 166,
+    "end": 177,
+    "text": "were more likely to recall that they were actually against legalization in 1973— bringing their old views in line with their current ones."
+   },
+   {
+    "start": 177,
+    "end": 184,
+    "text": "Our current opinions, feelings, and experiences can bias our memories of how we felt in the past."
+   },
+   {
+    "start": 184,
+    "end": 196,
+    "text": "In another study, researchers gave two groups of participants background information on a historical war and asked them to rate the likelihood that each side would win."
+   },
+   {
+    "start": 196,
+    "end": 207,
+    "text": "They gave each group the same information, except that they only told one group who had actually won the war— the other group didn’t know the real world outcome."
+   },
+   {
+    "start": 207,
+    "end": 215,
+    "text": "In theory, both groups’ answers should be similar, because the likelihood of each side winning isn’t effected by who actually won—"
+   },
+   {
+    "start": 215,
+    "end": 224,
+    "text": "if there’s a 20% chance of thunderstorms, and a thunderstorm happens, the chance of thunderstorms doesn’t retroactively go up to 100%."
+   },
+   {
+    "start": 224,
+    "end": 233,
+    "text": "Still, the group that knew how the war ended rated the winning side as more likely to win than the group who did not."
+   },
+   {
+    "start": 233,
+    "end": 238,
+    "text": "All of these fallibilities of memory can have real-world impacts."
+   },
+   {
+    "start": 238,
+    "end": 250,
+    "text": "If police interrogations use leading questions with eye witnesses or suspects, suggestibility could result in incorrect identifications or unreliable confessions."
+   },
+   {
+    "start": 250,
+    "end": 257,
+    "text": "Even in the absence of leading questions, misattribution can lead to inaccurate eyewitness testimony."
+   },
+   {
+    "start": 257,
+    "end": 266,
+    "text": "In a courtroom, if a judge rules a piece of evidence inadmissible and tells jurors to disregard it, they may not be able to do so."
+   },
+   {
+    "start": 266,
+    "end": 277,
+    "text": "In a medical setting, if a patient seeks a second opinion and the second physician is aware of the first one’s diagnosis, that knowledge may bias their conclusion."
+   },
+   {
+    "start": 277,
+    "end": 283,
+    "text": "Our memories are not ironclad representations of reality, but subjective perceptions."
+   },
+   {
+    "start": 283,
+    "end": 290,
+    "text": "And there’s not necessarily anything wrong with that— the problems arise when we treat memory as fact,"
+   },
+   {
+    "start": 290,
+    "end": 300,
+    "text": "rather than accepting this fundamental truth about the nature of our recollections."
+   }
+  ]
+ },
+ {
   "id": "builtin-v-t1z5-optu",
   "builtin": true,
   "youtubeId": "v-t1Z5-oPtU",
@@ -4626,6 +4811,366 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-idbdxtmnome",
+  "builtin": true,
+  "youtubeId": "iDbdXTMnOmE",
+  "title": "How to manage your time more effectively (according to machines) — Brian Christian",
+  "channel": "TED-Ed",
+  "level": "B2",
+  "cues": [
+   {
+    "start": 13,
+    "end": 25,
+    "text": "In the summer of 1997, NASA's Pathfinder spacecraft landed on the surface of Mars, and began transmitting incredible, iconic images back to Earth."
+   },
+   {
+    "start": 25,
+    "end": 30,
+    "text": "But several days in, something went terribly wrong. The transmissions stopped."
+   },
+   {
+    "start": 30,
+    "end": 39,
+    "text": "Pathfinder was, in effect, procrastinating: keeping itself fully occupied but failing to do its most important work."
+   },
+   {
+    "start": 39,
+    "end": 44,
+    "text": "What was going on? There was a bug, it turned out, in its scheduler."
+   },
+   {
+    "start": 44,
+    "end": 54,
+    "text": "Every operating system has something called the scheduler that tells the CPU how long to work on each task before switching, and what to switch to."
+   },
+   {
+    "start": 54,
+    "end": 62,
+    "text": "Done right, computers move so fluidly between their various responsibilities, they give the illusion of doing everything simultaneously."
+   },
+   {
+    "start": 62,
+    "end": 70,
+    "text": "But we all know what happens when things go wrong. This should give us, if nothing else, some measure of consolation."
+   },
+   {
+    "start": 70,
+    "end": 73,
+    "text": "Even computers get overwhelmed sometimes."
+   },
+   {
+    "start": 73,
+    "end": 81,
+    "text": "Maybe learning about the computer science of scheduling can give us some ideas about our own human struggles with time."
+   },
+   {
+    "start": 81,
+    "end": 88,
+    "text": "One of the first insights is that all the time you spend prioritizing your work is time you aren't spending doing it."
+   },
+   {
+    "start": 88,
+    "end": 97,
+    "text": "For instance, let's say when you check your inbox, you scan all the messages, choosing which is the most important. Once you've dealt with that one, you repeat."
+   },
+   {
+    "start": 97,
+    "end": 103,
+    "text": "Seems sensible, but there's a problem here. This is what's known as a quadratic-time algorithm."
+   },
+   {
+    "start": 103,
+    "end": 111,
+    "text": "With an inbox that's twice as full, these passes will take twice as long and you'll need to do twice as many of them!"
+   },
+   {
+    "start": 111,
+    "end": 115,
+    "text": "This means four times the work."
+   },
+   {
+    "start": 115,
+    "end": 121,
+    "text": "The programmers of the operating system Linux encountered a similar problem in 2003."
+   },
+   {
+    "start": 121,
+    "end": 130,
+    "text": "Linux would rank every single one of its tasks in order of importance, and sometimes spent more time ranking tasks than doing them."
+   },
+   {
+    "start": 130,
+    "end": 138,
+    "text": "The programmers’ counterintuitive solution was to replace this full ranking with a limited number of priority “buckets.”"
+   },
+   {
+    "start": 138,
+    "end": 146,
+    "text": "The system was less precise about what to do next but more than made up for it by spending more time making progress."
+   },
+   {
+    "start": 146,
+    "end": 152,
+    "text": "So with your emails, insisting on always doing the very most important thing first could lead to a meltdown."
+   },
+   {
+    "start": 152,
+    "end": 158,
+    "text": "Waking up to an inbox three times fuller than normal could take nine times longer to clear."
+   },
+   {
+    "start": 158,
+    "end": 163,
+    "text": "You’d be better off replying in chronological order, or even at random!"
+   },
+   {
+    "start": 163,
+    "end": 171,
+    "text": "Surprisingly, sometimes giving up on doing things in the perfect order may be the key to getting them done."
+   },
+   {
+    "start": 171,
+    "end": 178,
+    "text": "Another insight that emerges from computer scheduling has to do with one of the most prevalent features of modern life: interruptions."
+   },
+   {
+    "start": 178,
+    "end": 191,
+    "text": "When a computer goes from one task to another, it has to do what's called a context switch, bookmarking its place in one task, moving old data out of its memory and new data in."
+   },
+   {
+    "start": 191,
+    "end": 194,
+    "text": "Each of these actions comes at a cost."
+   },
+   {
+    "start": 194,
+    "end": 203,
+    "text": "The insight here is that there’s a fundamental tradeoff between productivity and responsiveness. Getting serious work done means minimizing context switches."
+   },
+   {
+    "start": 203,
+    "end": 212,
+    "text": "But being responsive means reacting anytime something comes up. These two principles are fundamentally in tension."
+   },
+   {
+    "start": 212,
+    "end": 221,
+    "text": "Recognizing this tension allows us to decide where we want to strike that balance. The obvious solution is to minimize interruptions."
+   },
+   {
+    "start": 221,
+    "end": 225,
+    "text": "The less obvious one is to group them."
+   },
+   {
+    "start": 225,
+    "end": 236,
+    "text": "If no notification or email requires a response more urgently than once an hour, say, then that’s exactly how often you should check them. No more."
+   },
+   {
+    "start": 236,
+    "end": 242,
+    "text": "In computer science, this idea goes by the name of interrupt coalescing."
+   },
+   {
+    "start": 242,
+    "end": 247,
+    "text": "Rather than dealing with things as they come up – Oh, the mouse was moved? A key was pressed?"
+   },
+   {
+    "start": 247,
+    "end": 254,
+    "text": "More of that file downloaded? – the system groups these interruptions together based on how long they can afford to wait."
+   },
+   {
+    "start": 254,
+    "end": 261,
+    "text": "In 2013, interrupt coalescing triggered a massive improvement in laptop battery life."
+   },
+   {
+    "start": 261,
+    "end": 270,
+    "text": "This is because deferring interruptions lets a system check everything at once, then quickly re-enter a low-power state."
+   },
+   {
+    "start": 270,
+    "end": 273,
+    "text": "As with computers, so it is with us."
+   },
+   {
+    "start": 273,
+    "end": 286,
+    "text": "Perhaps adopting a similar approach might allow us users to reclaim our own attention, and give us back one of the things that feels so rare in modern life: rest."
+   }
+  ]
+ },
+ {
+  "id": "builtin-cqgmozfr_gm",
+  "builtin": true,
+  "youtubeId": "CqgmozFr_GM",
+  "title": "How to stay calm under pressure — Noa Kageyama and Pen-Pen Chen",
+  "channel": "TED-Ed",
+  "level": "B2",
+  "cues": [
+   {
+    "start": 6,
+    "end": 10,
+    "text": "Your favorite athlete closes in for a victorious win."
+   },
+   {
+    "start": 10,
+    "end": 15,
+    "text": "The crowd holds its breath, and, at the crucial moment, she misses the shot."
+   },
+   {
+    "start": 15,
+    "end": 24,
+    "text": "That competitor just experienced the phenomenon known as \"choking,\" where despite months, even years, of practice, a person fails right when it matters most."
+   },
+   {
+    "start": 24,
+    "end": 31,
+    "text": "Choking is common in sports, where performance often occurs under intense pressure and depends on key moments."
+   },
+   {
+    "start": 31,
+    "end": 39,
+    "text": "And yet, performance anxiety also haunts public speakers, contestants in spelling bees, and even world-famous musicians."
+   },
+   {
+    "start": 39,
+    "end": 46,
+    "text": "Most people intuitively blame it on their nerves, but why does being nervous undermine expert performance?"
+   },
+   {
+    "start": 46,
+    "end": 54,
+    "text": "There are two sets of theories, which both say that primarily, choking under pressure boils down to focus."
+   },
+   {
+    "start": 54,
+    "end": 57,
+    "text": "First, there are the distraction theories."
+   },
+   {
+    "start": 57,
+    "end": 67,
+    "text": "These suggest that performance suffers when the mind is preoccupied with worries, doubts, or fears, instead of focusing its attention on performing the task at hand."
+   },
+   {
+    "start": 67,
+    "end": 76,
+    "text": "When relevant and irrelevant thoughts compete for the same attention, something has to give. The brain can only process so much information at once."
+   },
+   {
+    "start": 76,
+    "end": 86,
+    "text": "Tasks that challenge working memory, the mental “scratch pad” we use to temporarily store phone numbers and grocery lists, are especially vulnerable to pressure."
+   },
+   {
+    "start": 86,
+    "end": 96,
+    "text": "In a 2004 study, a group of university students were asked to perform math problems, some easy, others more complex and memory-intensive."
+   },
+   {
+    "start": 96,
+    "end": 104,
+    "text": "Half the students completed both problem types with nothing at stake, while the others completed them when calm and under pressure."
+   },
+   {
+    "start": 104,
+    "end": 112,
+    "text": "While everyone did well on the easy problems, those who were stressed performed worse on the more difficult, memory-intensive tasks."
+   },
+   {
+    "start": 112,
+    "end": 118,
+    "text": "Explicit monitoring theories make up the second group of explanations for choking under pressure."
+   },
+   {
+    "start": 118,
+    "end": 123,
+    "text": "They’re concerned with how pressure can cause people to overanalyze the task at hand."
+   },
+   {
+    "start": 123,
+    "end": 131,
+    "text": "Here, the logic goes that once a skill becomes automatic, thinking about its precise mechanics interferes with your ability to do it."
+   },
+   {
+    "start": 131,
+    "end": 136,
+    "text": "Tasks we do unconsciously seem to be most vulnerable to this kind of choking."
+   },
+   {
+    "start": 136,
+    "end": 143,
+    "text": "A study on competitive golfers compared their performance when instructed to simply focus on putting as accurately as possible,"
+   },
+   {
+    "start": 143,
+    "end": 149,
+    "text": "versus when they were primed to be acutely aware of the mechanics of their putting stroke."
+   },
+   {
+    "start": 149,
+    "end": 159,
+    "text": "Golfers usually perform this action subconsciously, so those who suddenly tuned in to the precise details of their own moves also became worse at making accurate shots."
+   },
+   {
+    "start": 159,
+    "end": 162,
+    "text": "Choking may not be inevitable for everyone though."
+   },
+   {
+    "start": 162,
+    "end": 172,
+    "text": "Research suggests that some are more susceptible than others, especially those who are self-conscious, anxious, and afraid of being judged negatively by others."
+   },
+   {
+    "start": 172,
+    "end": 178,
+    "text": "So, how can we avoid choking when it really counts? First, it helps to practice under stressful conditions."
+   },
+   {
+    "start": 178,
+    "end": 190,
+    "text": "In a study on expert dart players, researchers found that those who hadn’t practiced under stress performed worse when anxious, compared to those who had become accustomed to pressure."
+   },
+   {
+    "start": 190,
+    "end": 197,
+    "text": "Secondly, many performers extol the virtues of a pre-performance routine, whether it’s taking a few deep breaths,"
+   },
+   {
+    "start": 197,
+    "end": 201,
+    "text": "repeating a cue word, or doing a rhythmic sequence of movements."
+   },
+   {
+    "start": 201,
+    "end": 210,
+    "text": "Studies on golfing, bowling, and water polo find that short rituals can lead to more consistent and accurate performance under pressure."
+   },
+   {
+    "start": 210,
+    "end": 221,
+    "text": "And thirdly, researchers have shown that having an external focus on the ultimate goal works better than an internal focus, where someone is tuned into the mechanics of what they’re doing."
+   },
+   {
+    "start": 221,
+    "end": 231,
+    "text": "A study of experienced golfers revealed that those who hit chip shots while focused on the flight of the ball performed significantly better than those who focused on the motion of their arms."
+   },
+   {
+    "start": 231,
+    "end": 241,
+    "text": "So, perhaps we can modify that age-old saying: practice, under pressure, with focus, and with that glorious end goal in sight, makes perfect."
+   }
+  ]
+ },
+ {
   "id": "builtin-mmmoln5zbly",
   "builtin": true,
   "youtubeId": "MMmOLN5zBLY",
@@ -4792,6 +5337,221 @@ export const BUILT_IN_VIDEOS = [
     "start": 277,
     "end": 291,
     "text": "and make the linguistic leap from, \"Hello,\" to, \"Hola,\" \"Bonjour\" or \"你好\" because when it comes to our brains a little exercise can go a long way."
+   }
+  ]
+ },
+ {
+  "id": "builtin-txv085ttthw",
+  "builtin": true,
+  "youtubeId": "TXv085TttHw",
+  "title": "The Greek myth of Demeter's revenge — Iseult Gillespie",
+  "channel": "TED-Ed",
+  "level": "B2",
+  "cues": [
+   {
+    "start": 6,
+    "end": 11,
+    "text": "Mestra, Princess of Thessaly, was far from home."
+   },
+   {
+    "start": 11,
+    "end": 18,
+    "text": "She had watched her father, King Erysichthon, plunge into a ruin of his own making."
+   },
+   {
+    "start": 18,
+    "end": 28,
+    "text": "Now, to save himself, he sold his own daughter to the highest bidder. But Mestra refused to accept this fate."
+   },
+   {
+    "start": 28,
+    "end": 34,
+    "text": "Finding herself momentarily alone, she began to plan her escape."
+   },
+   {
+    "start": 34,
+    "end": 44,
+    "text": "Months earlier, Erysichthon had decided to build himself a gleaming new hall, declaring that only the finest wood would suffice."
+   },
+   {
+    "start": 44,
+    "end": 51,
+    "text": "The king was well known for spurning the gods, as he was more interested in honoring himself."
+   },
+   {
+    "start": 51,
+    "end": 62,
+    "text": "But in an unprecedented act of disrespect, he marched his men into the sacred grove of Demeter, goddess of food and agriculture."
+   },
+   {
+    "start": 62,
+    "end": 71,
+    "text": "Ignoring the prayer offerings that hung from the trees, Erysichthon headed straight for the most magnificent oak."
+   },
+   {
+    "start": 71,
+    "end": 82,
+    "text": "As he swung his axe, the tree trembled and turned pale. Blood gushed from the wound, and a strangled cry rung out."
+   },
+   {
+    "start": 82,
+    "end": 92,
+    "text": "It was the voice of one of Demeter’s wood nymphs who resided in the tree. With her last breaths, she called out to her patron for revenge."
+   },
+   {
+    "start": 92,
+    "end": 101,
+    "text": "Erysichthon, though, was unfazed. He decimated the rest of the forest and dragged the wood back to his palace."
+   },
+   {
+    "start": 101,
+    "end": 107,
+    "text": "Upon learning of the loss and destruction, Demeter quaked the earth with her anger."
+   },
+   {
+    "start": 107,
+    "end": 115,
+    "text": "Swiftly, she ordered a mountain nymph to go and enlist the help of another fearsome goddess."
+   },
+   {
+    "start": 115,
+    "end": 122,
+    "text": "In a dragon-drawn chariot, the mountain nymph soared over barren lands and icy seas."
+   },
+   {
+    "start": 122,
+    "end": 128,
+    "text": "At last, she reached the remote lair of Hunger, goddess of famine."
+   },
+   {
+    "start": 128,
+    "end": 138,
+    "text": "She found her picking through weeds with her rotten nails and teeth, clutching her hollow stomach and twisting her knotted limbs."
+   },
+   {
+    "start": 138,
+    "end": 146,
+    "text": "Not daring to come too close, the nymph called for Hunger and shared Demeter’s vengeful plan."
+   },
+   {
+    "start": 146,
+    "end": 152,
+    "text": "Hunger usually kept to her lair— but she relished this gruesome mission."
+   },
+   {
+    "start": 152,
+    "end": 161,
+    "text": "Under the cover of night, she crept into the palace and released her famished breath into the sleeping king."
+   },
+   {
+    "start": 161,
+    "end": 170,
+    "text": "Erysichthon immediately began to dream of a lavish feast, gulping air and grinding his teeth."
+   },
+   {
+    "start": 170,
+    "end": 176,
+    "text": "He awoke to a ravenous hunger, which only seemed to increase as he ate."
+   },
+   {
+    "start": 176,
+    "end": 187,
+    "text": "As Mestra looked on in horror, her father devoured all the food in the palace, before calling for the city’s crops and goods."
+   },
+   {
+    "start": 187,
+    "end": 192,
+    "text": "But no matter how many feasts he devoured, he felt empty and weak."
+   },
+   {
+    "start": 192,
+    "end": 200,
+    "text": "Before long, Erysichthon had sold his entire estate for food— with only Mestra left by his side."
+   },
+   {
+    "start": 200,
+    "end": 208,
+    "text": "But not even his loyal daughter could escape the depths of his greed, and he shamelessly sold her into slavery."
+   },
+   {
+    "start": 208,
+    "end": 213,
+    "text": "As she set sail with her captor, Mestra stared at the sea."
+   },
+   {
+    "start": 213,
+    "end": 224,
+    "text": "This wasn’t the first time she’d suffered at the hands of men— years before, she’d been violently pursued and assaulted by the god Poseidon."
+   },
+   {
+    "start": 224,
+    "end": 227,
+    "text": "Now, she demanded his help."
+   },
+   {
+    "start": 227,
+    "end": 234,
+    "text": "As an act of repentance, Poseidon granted her the power to change her shape at will."
+   },
+   {
+    "start": 234,
+    "end": 243,
+    "text": "With this, Mestra immediately transformed into a fisherman. And distracting her captor with a bounty of fish, she escaped."
+   },
+   {
+    "start": 243,
+    "end": 252,
+    "text": "For the first time, Mestra was in control, able to freely adapt and slip away from any situation."
+   },
+   {
+    "start": 252,
+    "end": 257,
+    "text": "But she felt compelled to return to her tortured father."
+   },
+   {
+    "start": 257,
+    "end": 266,
+    "text": "However, when Erysichthon discovered Mestra’s new powers, he only saw an opportunity for himself."
+   },
+   {
+    "start": 266,
+    "end": 272,
+    "text": "He exploited his talented daughter, selling her again and again for food."
+   },
+   {
+    "start": 272,
+    "end": 286,
+    "text": "Each time, she gracefully transformed herself— morphing into a swift-footed mare, a soaring bird, or an elusive deer to steal more meals while evading capture."
+   },
+   {
+    "start": 286,
+    "end": 294,
+    "text": "But as her father continued to sell her at higher and higher prices, Mestra was left with little hope."
+   },
+   {
+    "start": 294,
+    "end": 304,
+    "text": "One day, when arriving home in one of her many forms, Mestra entered the hollow palace only to discover the king’s lifeless body—"
+   },
+   {
+    "start": 304,
+    "end": 311,
+    "text": "Erysichthon’s hunger had grown so great that he had consumed his own limbs."
+   },
+   {
+    "start": 311,
+    "end": 317,
+    "text": "Gazing upon her wasted father, Mestra’s hope returned."
+   },
+   {
+    "start": 317,
+    "end": 324,
+    "text": "She was no longer unfairly burdened with the wrath of the gods that the king had courted."
+   },
+   {
+    "start": 324,
+    "end": 336,
+    "text": "Untethered from her father’s selfish agenda and buoyed by her ability to transform herself at will, Mestra was finally free."
    }
   ]
  },
@@ -4992,6 +5752,211 @@ export const BUILT_IN_VIDEOS = [
     "start": 309,
     "end": 322,
     "text": "And with this mindset, your fridge might feel a little less frightening and a lot more... alive."
+   }
+  ]
+ },
+ {
+  "id": "builtin-zarll9bx6fi",
+  "builtin": true,
+  "youtubeId": "zarll9bx6FI",
+  "title": "What happens if you cut down all of a city's trees? — Stefan Al",
+  "channel": "TED-Ed",
+  "level": "B2",
+  "cues": [
+   {
+    "start": 7,
+    "end": 14,
+    "text": "This is the tale of two ancient cities and the trees that determined their destinies."
+   },
+   {
+    "start": 14,
+    "end": 19,
+    "text": "In 3,000 BC Uruk was more densely populated than modern day New York City."
+   },
+   {
+    "start": 19,
+    "end": 26,
+    "text": "This crowded capital had to continually expand their irrigation system to feed its growing population."
+   },
+   {
+    "start": 26,
+    "end": 33,
+    "text": "2,500 years later in Sri Lanka, the city of Anuradhapura had a similar problem."
+   },
+   {
+    "start": 33,
+    "end": 42,
+    "text": "They were also growing constantly, and like Uruk, their city relied heavily on an elaborate irrigation system."
+   },
+   {
+    "start": 42,
+    "end": 51,
+    "text": "As Uruk grew, its farmers began chopping down trees to make space for more crops. In Anuradhapura, however, trees were sacred."
+   },
+   {
+    "start": 51,
+    "end": 59,
+    "text": "Their city housed an offshoot of the Bodhi tree under which Buddha himself was said to have attained enlightenment."
+   },
+   {
+    "start": 59,
+    "end": 66,
+    "text": "Religious reverence slowed farmer’s axes and even led the city to plant additional trees in urban parks."
+   },
+   {
+    "start": 66,
+    "end": 70,
+    "text": "Initially, Uruk’s expansion worked well."
+   },
+   {
+    "start": 70,
+    "end": 76,
+    "text": "But without trees to filter their water supply, Uruk’s irrigation system became contaminated."
+   },
+   {
+    "start": 76,
+    "end": 83,
+    "text": "Evaporating water left mineral deposits, which rendered the soil too salty for agriculture."
+   },
+   {
+    "start": 83,
+    "end": 89,
+    "text": "Conversely, Anuradhapura’s irrigation system was designed to work in concert with the surrounding forest."
+   },
+   {
+    "start": 89,
+    "end": 100,
+    "text": "Their city eventually grew to more than twice Uruk’s population, and today, Anuradhapura still cares for a tree planted over 2,000 years ago."
+   },
+   {
+    "start": 100,
+    "end": 109,
+    "text": "We may think of nature as being unconnected to our urban spaces, but trees have always been an essential part of successful cities."
+   },
+   {
+    "start": 109,
+    "end": 116,
+    "text": "Trees act like a natural sponge, absorbing storm water runoff before releasing it back into the atmosphere."
+   },
+   {
+    "start": 116,
+    "end": 123,
+    "text": "The webs of their roots protect against mudslides while allowing soil to retain water and filter out toxins."
+   },
+   {
+    "start": 123,
+    "end": 129,
+    "text": "Roots help prevent floods, while reducing the need for storm drains and water treatment plants."
+   },
+   {
+    "start": 129,
+    "end": 138,
+    "text": "Their porous leaves purify the air by trapping carbon and other pollutants, making them essential in the fight against climate change."
+   },
+   {
+    "start": 138,
+    "end": 143,
+    "text": "Humanity has been uncovering these arboreal benefits for centuries."
+   },
+   {
+    "start": 143,
+    "end": 150,
+    "text": "But trees aren’t just crucial to the health of a city’s infrastructure; they play a vital role in the health of its citizens as well."
+   },
+   {
+    "start": 150,
+    "end": 156,
+    "text": "In the 1870’s, Manhattan had few trees outside the island’s parks."
+   },
+   {
+    "start": 156,
+    "end": 164,
+    "text": "Without trees to provide shade, buildings absorbed up to nine times more solar radiation during deadly summer heat waves."
+   },
+   {
+    "start": 164,
+    "end": 173,
+    "text": "Combined with the period’s poor sanitation standards, the oppressive heat made the city a breeding ground for bacteria like cholera."
+   },
+   {
+    "start": 173,
+    "end": 180,
+    "text": "In modern day Hong Kong, tall skyscrapers and underground infrastructure make it difficult for trees to grow."
+   },
+   {
+    "start": 180,
+    "end": 187,
+    "text": "This contributes to the city’s dangerously poor air quality, which can cause bronchitis and diminished lung function."
+   },
+   {
+    "start": 187,
+    "end": 197,
+    "text": "Trees affect our mental health as well. Research indicates that the presence of green foliage increases attention spans and decreases stress levels."
+   },
+   {
+    "start": 197,
+    "end": 206,
+    "text": "It’s even been shown that hospital patients with views of brick walls recover more slowly than those with views of trees."
+   },
+   {
+    "start": 206,
+    "end": 210,
+    "text": "Fortunately, many cities are full of views like this— and that’s no accident."
+   },
+   {
+    "start": 210,
+    "end": 217,
+    "text": "As early as the 18th century, city planners began to embrace the importance of urban trees."
+   },
+   {
+    "start": 217,
+    "end": 228,
+    "text": "In 1733, Colonel James Oglethorpe planned the city of Savannah, Georgia to ensure that no neighborhood was more than a 2-minute walk from a park."
+   },
+   {
+    "start": 228,
+    "end": 236,
+    "text": "After World War II, Copenhagen directed all new development along five arteries— each sandwiched between a park."
+   },
+   {
+    "start": 236,
+    "end": 244,
+    "text": "This layout increased the city’s resilience to pollution and natural disasters. And urban trees don’t just benefit people."
+   },
+   {
+    "start": 244,
+    "end": 256,
+    "text": "Portland’s Forest Park preserves the region’s natural biodiversity, making the city home to various local plants, 112 bird species, and 62 species of mammals."
+   },
+   {
+    "start": 256,
+    "end": 260,
+    "text": "No city is more committed to trees than Singapore."
+   },
+   {
+    "start": 260,
+    "end": 272,
+    "text": "Since 1967, Singapore’s government has planted over 1.2 million trees, including those within 50-meter tall vertical gardens called supertrees."
+   },
+   {
+    "start": 272,
+    "end": 279,
+    "text": "These structures sustain themselves and nearby conservatories with solar energy and collected rainwater."
+   },
+   {
+    "start": 279,
+    "end": 289,
+    "text": "Trees and vegetation currently cover over 50% of Singapore’s landmass, reducing the need for air conditioning and encouraging low-pollution transportation."
+   },
+   {
+    "start": 289,
+    "end": 295,
+    "text": "By 2050, it’s estimated that over 65% of the world will be living in cities."
+   },
+   {
+    "start": 295,
+    "end": 306,
+    "text": "City planners can lay an eco-friendly foundation, but it’s up to the people who live in these urban forests to make them homes for more than humans."
    }
   ]
  },
@@ -5566,6 +6531,236 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-hecsba8w57a",
+  "builtin": true,
+  "youtubeId": "heCSbA8w57A",
+  "title": "Should you trust unanimous decisions? — Derek Abbott",
+  "channel": "TED-Ed",
+  "level": "C1",
+  "cues": [
+   {
+    "start": 6,
+    "end": 15,
+    "text": "Imagine a police lineup where ten witnesses are asked to identify a bank robber they glimpsed fleeing the crime scene."
+   },
+   {
+    "start": 15,
+    "end": 23,
+    "text": "If six of them pick out the same person, there's a good chance that's the real culprit, and if all ten make the same choice,"
+   },
+   {
+    "start": 23,
+    "end": 29,
+    "text": "you might think the case is rock solid, but you'd be wrong. For most of us, this sounds pretty strange."
+   },
+   {
+    "start": 29,
+    "end": 37,
+    "text": "After all, much of our society relies on majority vote and consensus, whether it's politics, business, or entertainment."
+   },
+   {
+    "start": 37,
+    "end": 44,
+    "text": "So it's natural to think that more consensus is a good thing. And up until a certain point, it usually is."
+   },
+   {
+    "start": 44,
+    "end": 52,
+    "text": "But sometimes, the closer you start to get to total agreement, the less reliable the result becomes."
+   },
+   {
+    "start": 52,
+    "end": 56,
+    "text": "This is called the paradox of unanimity."
+   },
+   {
+    "start": 56,
+    "end": 65,
+    "text": "The key to understanding this apparent paradox is in considering the overall level of uncertainty involved in the type of situation you're dealing with."
+   },
+   {
+    "start": 65,
+    "end": 73,
+    "text": "If we asked witnesses to identify the apple in this lineup, for example, we shouldn't be surprised by a unanimous verdict."
+   },
+   {
+    "start": 73,
+    "end": 81,
+    "text": "But in cases where we have reason to expect some natural variance, we should also expect varied distribution."
+   },
+   {
+    "start": 81,
+    "end": 88,
+    "text": "If you toss a coin one hundred times, you would expect to get heads somewhere around 50% of the time."
+   },
+   {
+    "start": 88,
+    "end": 99,
+    "text": "But if your results started to approach 100% heads, you'd suspect that something was wrong, not with your individual flips, but with the coin itself."
+   },
+   {
+    "start": 99,
+    "end": 108,
+    "text": "Of course, suspect identifications aren't as random as coin tosses, but they're not as clear cut as telling apples from bananas, either."
+   },
+   {
+    "start": 108,
+    "end": 120,
+    "text": "In fact, a 1994 study found that up to 48% of witnesses tend to pick the wrong person out of a lineup, even when many are confident in their choice."
+   },
+   {
+    "start": 120,
+    "end": 127,
+    "text": "Memory based on short glimpses can be unreliable, and we often overestimate our own accuracy."
+   },
+   {
+    "start": 127,
+    "end": 137,
+    "text": "Knowing all this, a unanimous identification starts to seem less like certain guilt, and more like a systemic error, or bias in the lineup."
+   },
+   {
+    "start": 137,
+    "end": 141,
+    "text": "And systemic errors don't just appear in matters of human judgement."
+   },
+   {
+    "start": 141,
+    "end": 148,
+    "text": "From 1993-2008, the same female DNA was found in multiple crime scenes around Europe,"
+   },
+   {
+    "start": 148,
+    "end": 154,
+    "text": "incriminating an elusive killer dubbed the Phantom of Heilbronn."
+   },
+   {
+    "start": 154,
+    "end": 160,
+    "text": "But the DNA evidence was so consistent precisely because it was wrong."
+   },
+   {
+    "start": 160,
+    "end": 170,
+    "text": "It turned out that the cotton swabs used to collect the DNA samples had all been accidentally contaminated by a woman working in the swab factory."
+   },
+   {
+    "start": 170,
+    "end": 179,
+    "text": "In other cases, systematic errors arise through deliberate fraud, like the presidential referendum held by Saddam Hussein in 2002,"
+   },
+   {
+    "start": 179,
+    "end": 189,
+    "text": "which claimed a turnout of 100% of voters with all 100% supposedly voting in favor of another seven-year term."
+   },
+   {
+    "start": 189,
+    "end": 195,
+    "text": "When you look at it this way, the paradox of unanimity isn't actually all that paradoxical."
+   },
+   {
+    "start": 195,
+    "end": 203,
+    "text": "Unanimous agreement is still theoretically ideal, especially in cases when you'd expect very low odds of variability and uncertainty,"
+   },
+   {
+    "start": 203,
+    "end": 214,
+    "text": "but in practice, achieving it in situations where perfect agreement is highly unlikely should tell us that there's probably some hidden factor affecting the system."
+   },
+   {
+    "start": 214,
+    "end": 222,
+    "text": "Although we may strive for harmony and consensus, in many situations, error and disagreement should be naturally expected."
+   },
+   {
+    "start": 222,
+    "end": 232,
+    "text": "And if a perfect result seems too good to be true, it probably is."
+   }
+  ]
+ },
+ {
+  "id": "builtin-u88jj6psd7w",
+  "builtin": true,
+  "youtubeId": "U88jj6PSD7w",
+  "title": "Slavoj Žižek — Why Be Happy When You Could Be Interesting?",
+  "channel": "Big Think",
+  "level": "C1",
+  "cues": [
+   {
+    "start": 0,
+    "end": 7,
+    "text": "Slavoj Zizek: You know, happiness is for me a very conformist category. It doesn't enter the frame."
+   },
+   {
+    "start": 7,
+    "end": 17,
+    "text": "You have a serious ideological deviation at the very beginning of a famous proclamation of independence -- you know, pursuit of happiness."
+   },
+   {
+    "start": 17,
+    "end": 27,
+    "text": "If there is a point in psychoanalysis, it is that people do not really want or desire happiness, and I think it’s good that it is like that."
+   },
+   {
+    "start": 27,
+    "end": 37,
+    "text": "For example, let’s be serious: when you are in a creative endeavor, in that wonderful fever--“My God, I’m onto something!” and so on--, happiness doesn't enter it."
+   },
+   {
+    "start": 37,
+    "end": 39,
+    "text": "You are ready to suffer."
+   },
+   {
+    "start": 39,
+    "end": 50,
+    "text": "Sometimes scientists--I read history of quantum physics or earlier of radiation--were even ready to take into account the possibility that they will die because of some radiation and so on."
+   },
+   {
+    "start": 50,
+    "end": 61,
+    "text": "Happiness is, for me, an unethical category. And also, we don't really want to get what we think that we want."
+   },
+   {
+    "start": 61,
+    "end": 66,
+    "text": "The classical story that I like, the traditional male chauvinist scenario: I am married to"
+   },
+   {
+    "start": 66,
+    "end": 75,
+    "text": "a wife, relations with her are cold, and I have a mistress, and all the time I dream, “Oh my God, if my wife were to disappear . . . ,” I’m not a murderer, but let us"
+   },
+   {
+    "start": 75,
+    "end": 84,
+    "text": "say, “it would open up new life for me with the mistress.” You know what every psychoanalyst will tell you quite often happens?"
+   },
+   {
+    "start": 84,
+    "end": 91,
+    "text": "That then, for some reason, wife goes away, you lose the mistress, also. You thought this is all I want."
+   },
+   {
+    "start": 91,
+    "end": 97,
+    "text": "When you had it there, you found out that it was a much more complex situation, where"
+   },
+   {
+    "start": 97,
+    "end": 106,
+    "text": "what you want is not really to live with the mistress but to keep her at a distance as an object of desire about which you dream."
+   },
+   {
+    "start": 106,
+    "end": 120,
+    "text": "And this is not just an excessive situation. I claim that this is how things function. We don't really want what we think we desire."
+   }
+  ]
+ },
+ {
   "id": "builtin-a0edkgl9egm",
   "builtin": true,
   "youtubeId": "A0edKgL9EgM",
@@ -5801,6 +6996,266 @@ export const BUILT_IN_VIDEOS = [
   ]
  },
  {
+  "id": "builtin-h6fck_fryai",
+  "builtin": true,
+  "youtubeId": "h6fcK_fRYaI",
+  "title": "The Egg — A Short Story",
+  "channel": "Kurzgesagt – In a Nutshell",
+  "level": "C1",
+  "cues": [
+   {
+    "start": 3,
+    "end": 11,
+    "text": "You were on your way home, when you died. It was a car accident. Nothing particularly remarkable."
+   },
+   {
+    "start": 11,
+    "end": 19,
+    "text": "But fatal, none the less. It was a painless death. The medics tried their best to save you... but to no avail."
+   },
+   {
+    "start": 19,
+    "end": 28,
+    "text": "Your body was so utterly shattered, you were better off. Trust me. And that's when you met me."
+   },
+   {
+    "start": 28,
+    "end": 37,
+    "text": "What happened? Where am I? You died. I said, matter of factly. No point in mincing words."
+   },
+   {
+    "start": 37,
+    "end": 47,
+    "text": "There was... there was a truck. And it was skidding. Yes. I... I died?"
+   },
+   {
+    "start": 47,
+    "end": 56,
+    "text": "Yes. But don't feel bad about it. Everyone dies. You looked around. There was... nothingness."
+   },
+   {
+    "start": 56,
+    "end": 64,
+    "text": "Just you, and me. What is this place? Is this, the afterlife?"
+   },
+   {
+    "start": 64,
+    "end": 73,
+    "text": "More or less. Are you... God? Yes. I'm God. My kids..."
+   },
+   {
+    "start": 73,
+    "end": 83,
+    "text": "My wife... What about them? Will they be alright? \"That's what I like to see,\" I said."
+   },
+   {
+    "start": 83,
+    "end": 92,
+    "text": "You just died, and your main concern is for your family. That's good stuff right there. You looked at me with fascination."
+   },
+   {
+    "start": 92,
+    "end": 103,
+    "text": "To you, I didn't look like God. I just looked like some man, or possibly a woman. Some vague authority figure maybe."
+   },
+   {
+    "start": 103,
+    "end": 114,
+    "text": "\"Don't worry,\" I said. They'll be fine. Your kids will remember you as perfect in every way. They didn't have time to grow contemptuous of you."
+   },
+   {
+    "start": 114,
+    "end": 123,
+    "text": "Your wife will cry on the outside. But will be secretly relieved. To be fair, your marriage was falling apart."
+   },
+   {
+    "start": 123,
+    "end": 133,
+    "text": "If it's any consolation, she'll feel very guilty for feeling relieved. Oh... So what happens now?"
+   },
+   {
+    "start": 133,
+    "end": 142,
+    "text": "Do I go to Heaven? Or Hell or something? Neither. You'll be reincarnated. Ah..."
+   },
+   {
+    "start": 142,
+    "end": 151,
+    "text": "So the Hindus were right! All religions are right in their own way. Walk with me."
+   },
+   {
+    "start": 151,
+    "end": 158,
+    "text": "You followed along as we strolled through the void. Where are we going? No where in particular."
+   },
+   {
+    "start": 158,
+    "end": 169,
+    "text": "It's just nice to walk while we talk. So, what's the point then? When I get reborn, I'll just be a blank slate right?"
+   },
+   {
+    "start": 169,
+    "end": 179,
+    "text": "A baby? So, all my experiences and everything... everything I did in this life... Won't matter... Not so."
+   },
+   {
+    "start": 179,
+    "end": 188,
+    "text": "You have within you, all the knowledge and experiences of all your past lives. You just don't remember them right now."
+   },
+   {
+    "start": 188,
+    "end": 198,
+    "text": "I stopped walking, and took you by the shoulders. Your soul is more magnificent, beautiful, and gigantic than you can possibly imagine."
+   },
+   {
+    "start": 198,
+    "end": 206,
+    "text": "A human mind can only contain a tiny fraction of what you are. It's like sticking your finger in a glass of water."
+   },
+   {
+    "start": 206,
+    "end": 216,
+    "text": "To see if it's hot or cold. You put a tiny part of yourself into the vessel, and when you bring it back out, you've gained all the experiences it had."
+   },
+   {
+    "start": 216,
+    "end": 225,
+    "text": "You've been in a human for the last 48 years. So you haven't stretched out yet and felt the rest of your immense consciousness."
+   },
+   {
+    "start": 225,
+    "end": 234,
+    "text": "If we hung out here for long enough, you'd start remembering everything. But there's not point to doing that between each life."
+   },
+   {
+    "start": 234,
+    "end": 242,
+    "text": "How many times have I been reincarnated then? Oh, lots! Lots and lots! And into lots of different lives."
+   },
+   {
+    "start": 242,
+    "end": 251,
+    "text": "This time around, you'll be a Chinese peasant girl in 540 A.D. Wait... what?!"
+   },
+   {
+    "start": 251,
+    "end": 260,
+    "text": "You're sending me back in time? Well I guess technically. Time as you know it, only exists in your universe."
+   },
+   {
+    "start": 260,
+    "end": 270,
+    "text": "Things are different where I come from. Where... where you come from? Oh sure, I come from somewhere. Somewhere else."
+   },
+   {
+    "start": 270,
+    "end": 278,
+    "text": "And there are others like me. I know you'll want to know what it's like there but honestly you wouldn't understand."
+   },
+   {
+    "start": 278,
+    "end": 291,
+    "text": "\"Oh...\" You said, a little let down. But wait... If I get reincarnated to other places in time, I could have interacted with myself at some point."
+   },
+   {
+    "start": 291,
+    "end": 300,
+    "text": "Sure, happens all the time. And with both lives only aware of their own lifespans, you don't even know it's happening."
+   },
+   {
+    "start": 300,
+    "end": 305,
+    "text": "So... what's the point of it all? I looked you in the eye."
+   },
+   {
+    "start": 305,
+    "end": 313,
+    "text": "The meaning of life, the reason I made this whole universe, is for you to mature. You mean... mankind?"
+   },
+   {
+    "start": 313,
+    "end": 321,
+    "text": "You want to us to mature? No, just you. I made this whole universe for you."
+   },
+   {
+    "start": 321,
+    "end": 329,
+    "text": "With each new life you grow and mature, and become a larger and greater intellect. Just me?"
+   },
+   {
+    "start": 329,
+    "end": 337,
+    "text": "What about everyone else? There is no one else. In this universe, there's just you and me."
+   },
+   {
+    "start": 337,
+    "end": 346,
+    "text": "You stared blankly at me. But all the people on Earth... All you. Different incarnations of you."
+   },
+   {
+    "start": 346,
+    "end": 356,
+    "text": "Wait... I'm... everyone? Now you're getting it. I'm every human being who ever lived?"
+   },
+   {
+    "start": 356,
+    "end": 364,
+    "text": "Or who will ever live, yes. I'm Abraham Lincoln? And you're John Wilkes Booth too."
+   },
+   {
+    "start": 364,
+    "end": 373,
+    "text": "I'm Hitler?! You said appalled. And you're the millions he killed. I'm Jesus?!"
+   },
+   {
+    "start": 373,
+    "end": 382,
+    "text": "And you're everyone who followed Him. You fell silent. Every time you victimized someone, you were victimizing yourself."
+   },
+   {
+    "start": 382,
+    "end": 387,
+    "text": "Every act of kindness you have done, you have done to yourself."
+   },
+   {
+    "start": 387,
+    "end": 396,
+    "text": "Every happy and sad moment ever experienced by any human was or will be experienced by you."
+   },
+   {
+    "start": 396,
+    "end": 405,
+    "text": "You thought for a long time. Why? Why do all this? Because someday you will become like me."
+   },
+   {
+    "start": 405,
+    "end": 415,
+    "text": "Because that's what you are! You're one of my kind. You're my child! Wow!! You said incredulous."
+   },
+   {
+    "start": 415,
+    "end": 423,
+    "text": "You mean I'm a God? No, not yet, you're a fetus. You're still growing."
+   },
+   {
+    "start": 423,
+    "end": 430,
+    "text": "Once you've lived every human life throughout all time, you will have grown enough to be born."
+   },
+   {
+    "start": 430,
+    "end": 436,
+    "text": "So the whole universe... it's just... an egg!"
+   },
+   {
+    "start": 436,
+    "end": 450,
+    "text": "I answered: now it's time for you to move on to your next life. And I sent you on your way."
+   }
+  ]
+ },
+ {
   "id": "builtin-r9oca6ufe-0",
   "builtin": true,
   "youtubeId": "R9OCA6UFE-0",
@@ -6017,6 +7472,111 @@ export const BUILT_IN_VIDEOS = [
     "start": 302,
     "end": 313,
     "text": "lives with meaning even in the bleakest situations"
+   }
+  ]
+ },
+ {
+  "id": "builtin-jawnk4qru_e",
+  "builtin": true,
+  "youtubeId": "jaWnk4qru_E",
+  "title": "Three tips to improve your memory",
+  "channel": "BBC Ideas",
+  "level": "C1",
+  "cues": [
+   {
+    "start": 0,
+    "end": 9,
+    "text": "For memories to form, three functions have to take place. Acquiring - learning or experiencing something new."
+   },
+   {
+    "start": 9,
+    "end": 14,
+    "text": "Consolidating - this is where the memories become stable."
+   },
+   {
+    "start": 14,
+    "end": 31,
+    "text": "And finally, recall - the ability to recall that information in the future."
+   },
+   {
+    "start": 31,
+    "end": 44,
+    "text": "Can juggling really increase brain activity? German researchers divided 24 non-jugglers into two groups and asked one group to practise juggling for three months."
+   },
+   {
+    "start": 44,
+    "end": 51,
+    "text": "They found that those who didn’t juggle showed no difference in brain activity over the test period."
+   },
+   {
+    "start": 51,
+    "end": 60,
+    "text": "But those who juggled, had an increase in grey matter in two areas of the hippocampus and neocortex,"
+   },
+   {
+    "start": 60,
+    "end": 70,
+    "text": "parts of the brain involved in memory, visual and motor activity. The brain is like a muscle and needs exercise."
+   },
+   {
+    "start": 70,
+    "end": 77,
+    "text": "To exercise your memory you don’t necessarily have to learn a new physical skill like juggling."
+   },
+   {
+    "start": 91,
+    "end": 96,
+    "text": "A memory palace is where you imagine a place where you can store information."
+   },
+   {
+    "start": 96,
+    "end": 106,
+    "text": "Memory experts use this trick a lot to remember number sequences or even a whole deck of cards. Let's say you have a simple list of things you want to buy."
+   },
+   {
+    "start": 106,
+    "end": 115,
+    "text": "Step one: Start at your door and go anticlockwise around your room, labelling each item one to seven in order."
+   },
+   {
+    "start": 115,
+    "end": 120,
+    "text": "Step two: In my room, my bed is the first object."
+   },
+   {
+    "start": 120,
+    "end": 126,
+    "text": "So I would place the first item I want to remember - buying an apple, for example - on my bed."
+   },
+   {
+    "start": 126,
+    "end": 141,
+    "text": "Step three: Create a visual image and exaggerate it in some way to make it more memorable. If the first item is an apple, picture a big purple apple crushing your bed."
+   },
+   {
+    "start": 141,
+    "end": 153,
+    "text": "Repeat the process until every piece of information is associated to an item in your memory palace."
+   },
+   {
+    "start": 153,
+    "end": 173,
+    "text": "During sleep, your body rests, although your brain is busily processing information from the day to form memories."
+   },
+   {
+    "start": 173,
+    "end": 183,
+    "text": "People who recall their dreams improve their memory and are more creative. Try keeping a dream diary of some sort."
+   },
+   {
+    "start": 183,
+    "end": 192,
+    "text": "Just a notebook and pen, so you can write down or sketch as much as you can remember as soon as you wake up."
+   },
+   {
+    "start": 192,
+    "end": 202,
+    "text": "So there you have it. Acquiring, consolidating, and finally recall. Simple tips to improve your memory."
    }
   ]
  },
@@ -6242,6 +7802,4146 @@ export const BUILT_IN_VIDEOS = [
     "start": 346,
     "end": 353,
     "text": "And it's very precious because of that."
+   }
+  ]
+ },
+ {
+  "id": "builtin-yykijy8some",
+  "builtin": true,
+  "youtubeId": "YYkIjy8sOmE",
+  "title": "Why your first memory is probably wrong",
+  "channel": "BBC Ideas",
+  "level": "C1",
+  "cues": [
+   {
+    "start": 0,
+    "end": 5,
+    "text": "What's your first memory? Whatever it is, you're bound to cherish it."
+   },
+   {
+    "start": 5,
+    "end": 12,
+    "text": "The Greek philosopher Aristotle once called memory, \"The scribe of the soul,\" meaning that our memories are integral to our sense of self."
+   },
+   {
+    "start": 12,
+    "end": 21,
+    "text": "But can we actually trust them? Nothing about memory is simple. For starters, where are memories stored?"
+   },
+   {
+    "start": 21,
+    "end": 23,
+    "text": "In which part of the brain?"
+   },
+   {
+    "start": 23,
+    "end": 28,
+    "text": "Hundreds of studies have come to the same conclusion - there isn't one."
+   },
+   {
+    "start": 28,
+    "end": 36,
+    "text": "They're stored, processed, and moved around the brain, creating complex connections across neural networks that we still don’t fully understand."
+   },
+   {
+    "start": 36,
+    "end": 40,
+    "text": "The potential storage capacity of the human brain is vast."
+   },
+   {
+    "start": 40,
+    "end": 48,
+    "text": "It's not possible to quantify exactly, but estimates put it in the multi-millions of gigabytes. But memory is malleable."
+   },
+   {
+    "start": 48,
+    "end": 53,
+    "text": "What we remember is not necessarily what happened. A memory is not a recording."
+   },
+   {
+    "start": 53,
+    "end": 62,
+    "text": "It's more like a dramatic reconstruction and one that we can keep changing without realising it. For any experience to be remembered, it has to be encoded."
+   },
+   {
+    "start": 62,
+    "end": 70,
+    "text": "This encoding though is not any kind of direct translation. It's a rich and complex process that creates associations and meanings."
+   },
+   {
+    "start": 70,
+    "end": 78,
+    "text": "As sensory information is encoded, and also whenever it's retrieved, it's interpreted in a way that can change it, and introduce errors."
+   },
+   {
+    "start": 78,
+    "end": 86,
+    "text": "Memory is a creative process, because unlike computers, we need to be able to make sense of the information we store."
+   },
+   {
+    "start": 86,
+    "end": 89,
+    "text": "That means we're never remembering things exactly the way they occurred."
+   },
+   {
+    "start": 89,
+    "end": 96,
+    "text": "We might be remembering something very similar, but subtly modified and coloured by our own sets of associations."
+   },
+   {
+    "start": 96,
+    "end": 104,
+    "text": "Two people who see the same thing won't necessarily remember the same thing. And in certain situations that's very problematic."
+   },
+   {
+    "start": 104,
+    "end": 109,
+    "text": "Psychologist Elizabeth Loftus produced groundbreaking research on eyewitness testimony."
+   },
+   {
+    "start": 109,
+    "end": 115,
+    "text": "Her work showed that memories can easily be influenced, even after they've been created."
+   },
+   {
+    "start": 115,
+    "end": 126,
+    "text": "For example, if investigators ask witnesses a leading question about a crime, such as, \"What colour coat was he wearing?\" their memories may adapt to incorporate the suggestions."
+   },
+   {
+    "start": 126,
+    "end": 138,
+    "text": "Similarly, if two eyewitnesses confer with each other, their memories of events often change, incorporating what they've heard from the other one - but they won't realise this has happened."
+   },
+   {
+    "start": 138,
+    "end": 151,
+    "text": "And witnesses who are shown an image of a someone after a crime, even if it's one of an innocent person, can sometimes paste it on to their memory of the actual event - a process known as unconscious transference."
+   },
+   {
+    "start": 151,
+    "end": 161,
+    "text": "The Innocence Project estimates that around 70% of wrongful convictions, later overturned by DNA evidence, are due to mistaken eyewitness testimony."
+   },
+   {
+    "start": 161,
+    "end": 166,
+    "text": "In some cases, memories can even be deliberately created and implanted."
+   },
+   {
+    "start": 166,
+    "end": 178,
+    "text": "The Lost in the Mall experiment took a test group of subjects and talked to them in depth about key childhood memories while also adding an invented one - the experience of having been lost in a shopping centre."
+   },
+   {
+    "start": 178,
+    "end": 186,
+    "text": "It was found that between a quarter and a third of subjects not only accepted this new memory as genuine, but enriched it with specific details."
+   },
+   {
+    "start": 186,
+    "end": 194,
+    "text": "They'd created a new memory indistinguishable from memories of events that had actually happened."
+   },
+   {
+    "start": 194,
+    "end": 201,
+    "text": "We've all possibly done the same thing. Most of us have certain key memories of being a very young child."
+   },
+   {
+    "start": 201,
+    "end": 208,
+    "text": "But research suggests that they're highly unlikely to be actual memories due to the way memory is stored in the infant brain."
+   },
+   {
+    "start": 208,
+    "end": 215,
+    "text": "In many cases, we probably imagined certain scenes at a later age, when shown photos or told stories about certain events."
+   },
+   {
+    "start": 215,
+    "end": 221,
+    "text": "The subjective experience of these memories is no different to remembering childhood events that actually happened."
+   },
+   {
+    "start": 221,
+    "end": 233,
+    "text": "Your precious first memory may well not be a real memory, and we're all perhaps living in our imaginations more than we realise."
+   }
+  ]
+ },
+ {
+  "id": "builtin-39-b_qstfju",
+  "builtin": true,
+  "youtubeId": "39-b_QsTfjU",
+  "title": "Can You Spot the Lies in Your News Feed? — Laura Smythe (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 4,
+    "end": 12,
+    "text": "Come back with me a moment to 2017. You're having a great time because none of us know what a pandemic is."
+   },
+   {
+    "start": 12,
+    "end": 18,
+    "text": "Comfy mom jeans are back in style, and the Bitcoin you bought back in 2008, it's finally taking off."
+   },
+   {
+    "start": 18,
+    "end": 25,
+    "text": "(Laughter) You're scrolling on Instagram, and that's pretty cool because they only just started with their algorithmic feed,"
+   },
+   {
+    "start": 25,
+    "end": 30,
+    "text": "so you're still kind of seeing memes and photo dumps from people you actually know."
+   },
+   {
+    "start": 30,
+    "end": 34,
+    "text": "(Laughter) What's up with all these orange squares?"
+   },
+   {
+    "start": 34,
+    "end": 46,
+    "text": "Influencers and famous faces from Kendall Jenner and Hailey Baldwin, Emily Ratajkowski and Ja Rule are posting about this high-end music festival coming to the Bahamas."
+   },
+   {
+    "start": 46,
+    "end": 58,
+    "text": "(Laughter) White-sand beaches, luxury accommodations, Migos, Major Lazer, the cultural experience of a decade."
+   },
+   {
+    "start": 58,
+    "end": 64,
+    "text": "Influencer and celebrity-driven marketing sells out 95 percent of tickets in 48 hours."
+   },
+   {
+    "start": 64,
+    "end": 71,
+    "text": "Some folks are shelling out up to $100,000 for a spot, and college students are also going for spring break."
+   },
+   {
+    "start": 71,
+    "end": 79,
+    "text": "Not a bad way to unwind for finals, right? Except it never took place."
+   },
+   {
+    "start": 79,
+    "end": 87,
+    "text": "Fyre Festival has gone down in history as the greatest party that never happened."
+   },
+   {
+    "start": 87,
+    "end": 94,
+    "text": "Ticket holders expecting five-star service showed up to bread and cheese sandwiches and FEMA tents."
+   },
+   {
+    "start": 94,
+    "end": 100,
+    "text": "None of the promised artists performed, and the main organizer ended up in federal prison."
+   },
+   {
+    "start": 100,
+    "end": 112,
+    "text": "(Laughter) While so much of this was shocking, what really resonated with me was how this was really a story about trust."
+   },
+   {
+    "start": 112,
+    "end": 119,
+    "text": "A lot of people here were left disappointed. Netflix and Hulu, they got some great fodder."
+   },
+   {
+    "start": 119,
+    "end": 129,
+    "text": "But hundreds -- no no, thousands of smart, well-off people saw this glamorous, curated content online"
+   },
+   {
+    "start": 129,
+    "end": 138,
+    "text": "and collectively decided this is real, and it’s worth the cost. Humans gravitate to people that we like."
+   },
+   {
+    "start": 138,
+    "end": 149,
+    "text": "When someone feels relatable, we instinctively trust them more. But relatability and credibility are two very different things."
+   },
+   {
+    "start": 149,
+    "end": 157,
+    "text": "After years working in legacy newsrooms, I thought I understood how people interact with news to inform our worldviews."
+   },
+   {
+    "start": 157,
+    "end": 170,
+    "text": "And it wasn't until I later started working also with new-media creators, that I realized just to what extent we are not all dissecting information using the same framework."
+   },
+   {
+    "start": 170,
+    "end": 179,
+    "text": "Throughout my career in communications, I’ve had this front-row seat to the ways that our evolving media landscape is shaping our democracy,"
+   },
+   {
+    "start": 179,
+    "end": 185,
+    "text": "and the habits journalists use to verify information shouldn't be trade secrets."
+   },
+   {
+    "start": 185,
+    "end": 192,
+    "text": "They're not difficult or unattainable, but they're not taught outside of newsrooms or journalism schools."
+   },
+   {
+    "start": 192,
+    "end": 204,
+    "text": "And in today's social media, AI-powered information environment, that skill gap might be the biggest civic problem we have."
+   },
+   {
+    "start": 204,
+    "end": 212,
+    "text": "Journalists spend years learning a professional discipline of interrogating information in pursuit of the truth."
+   },
+   {
+    "start": 212,
+    "end": 217,
+    "text": "It's a craft rooted in ethics and moral reasoning."
+   },
+   {
+    "start": 217,
+    "end": 227,
+    "text": "There's so much that happens inside of a newsroom to ensure accuracy that not everybody realizes, simply because we've never been in that environment."
+   },
+   {
+    "start": 227,
+    "end": 229,
+    "text": "Facts don't just materialize."
+   },
+   {
+    "start": 229,
+    "end": 237,
+    "text": "Reporters, editors, fact-checkers and legal teams are all working together to parse out truth."
+   },
+   {
+    "start": 237,
+    "end": 250,
+    "text": "That looks like gathering information, verifying facts, vetting sources, checking for bias and overall maintaining objectivity to ensure trustworthiness."
+   },
+   {
+    "start": 250,
+    "end": 261,
+    "text": "We have more access to information than any generation in history. Yet in so many cases, we're thinking less independently than ever before."
+   },
+   {
+    "start": 261,
+    "end": 265,
+    "text": "Social media and AI algorithms push trending content to the top."
+   },
+   {
+    "start": 265,
+    "end": 276,
+    "text": "But that doesn't guarantee accuracy, or that we're getting all of the relevant facts that we need to make our own informed opinions."
+   },
+   {
+    "start": 276,
+    "end": 285,
+    "text": "That disconnect is affecting our media literacy. And it’s happening right when democracy needs most."
+   },
+   {
+    "start": 285,
+    "end": 294,
+    "text": "The backbone of a strong democracy is in equal parts a free press and an informed, engaged public."
+   },
+   {
+    "start": 294,
+    "end": 301,
+    "text": "But in the US right now, there are no national media literacy education standards."
+   },
+   {
+    "start": 301,
+    "end": 310,
+    "text": "It's almost like our media ecosystem has evolved faster than our civic education system."
+   },
+   {
+    "start": 310,
+    "end": 318,
+    "text": "A kid that's born today won't default to thinking in terms of “The New York Times,” Fox News or PBS."
+   },
+   {
+    "start": 318,
+    "end": 327,
+    "text": "But they're thinking in terms of Instagram and TikTok and YouTube. 86 percent of Gen Z are turning to social media to get their news."
+   },
+   {
+    "start": 327,
+    "end": 334,
+    "text": "So when we're living with information bombarding us from the moment we open our eyeballs in the morning,"
+   },
+   {
+    "start": 334,
+    "end": 342,
+    "text": "we all deserve access to the knowledge and techniques journalists use to interpret the world."
+   },
+   {
+    "start": 342,
+    "end": 350,
+    "text": "Media literacy is what enables us to identify AI, deepfakes and unverified news."
+   },
+   {
+    "start": 350,
+    "end": 358,
+    "text": "It's also recognizing bias in articles or influencer content that could affect story framing."
+   },
+   {
+    "start": 358,
+    "end": 367,
+    "text": "It's understanding the role that entertainment plays in broadcast news, and it's unpacking the reasoning behind headlines and visuals."
+   },
+   {
+    "start": 367,
+    "end": 375,
+    "text": "It's thinking critically about tone and word choice and asking, “How does funding influence this information?”"
+   },
+   {
+    "start": 375,
+    "end": 384,
+    "text": "as well as, \"What's missing from the story and why?\" I'm not saying that journalism is perfect."
+   },
+   {
+    "start": 384,
+    "end": 394,
+    "text": "Journalists, like all humans, make mistakes, and I'm not saying that AI and social media and influencers should all be left in the dust."
+   },
+   {
+    "start": 394,
+    "end": 410,
+    "text": "I actually think that traditional newsrooms and new media should learn from one another to ultimately build a faster, more accurate news infrastructure that better meets the needs of today's audience."
+   },
+   {
+    "start": 410,
+    "end": 416,
+    "text": "The good news is, people all over the world are working on solutions to all of this."
+   },
+   {
+    "start": 416,
+    "end": 423,
+    "text": "Australia banned social media for kids 16 and under, and Denmark is following their lead."
+   },
+   {
+    "start": 423,
+    "end": 428,
+    "text": "Germany begins media literacy education in primary school."
+   },
+   {
+    "start": 428,
+    "end": 436,
+    "text": "Some classrooms will even invite journalists into the class to help teach students how to vet sources,"
+   },
+   {
+    "start": 436,
+    "end": 447,
+    "text": "recognize state-backed disinformation, and also just to pause and take a beat whenever news stokes an emotional reaction before sharing it out."
+   },
+   {
+    "start": 447,
+    "end": 453,
+    "text": "Finland is another incredible example of standardized media literacy education."
+   },
+   {
+    "start": 453,
+    "end": 463,
+    "text": "Identifying propaganda and questioning information have been part of Finnish culture ever since the country gained independence from Russia more than a century ago."
+   },
+   {
+    "start": 463,
+    "end": 474,
+    "text": "So today, media literacy is a core pillar of the national curriculum, beginning K through 12 and carrying through college and adult learning."
+   },
+   {
+    "start": 474,
+    "end": 483,
+    "text": "Educators in Helsinki have been on CBS and Al Jazeera, describing how media literacy is integrated across all subjects."
+   },
+   {
+    "start": 483,
+    "end": 492,
+    "text": "So in literature classes, students will learn the basics of verifying news, vetting sources and critiquing media."
+   },
+   {
+    "start": 492,
+    "end": 501,
+    "text": "Then in math, they'll focus more on algorithms and statistics. In art, they'll take a look at images and learn how they can be edited."
+   },
+   {
+    "start": 501,
+    "end": 516,
+    "text": "And then in history, it might be taking a look at an air raid that happened during World War II, and considering how it could be taught differently depending which side of the war a country fought on."
+   },
+   {
+    "start": 516,
+    "end": 524,
+    "text": "Some Finnish students have even played this computer game “Troll Factory,” where they spend a week on this platform,"
+   },
+   {
+    "start": 524,
+    "end": 535,
+    "text": "intentionally acting as an internet troll to spread as much disinformation as they can, with the goal of gaining as much visibility for the account as possible."
+   },
+   {
+    "start": 535,
+    "end": 544,
+    "text": "One student summed this up as: \"You gain a lot of followers when you spread a lot of unpleasant things.\""
+   },
+   {
+    "start": 544,
+    "end": 558,
+    "text": "Finnish education officials say that the curriculum helps protect democracy, that if we can't tell what's true from what isn't, then we can be deceived and we're left vulnerable."
+   },
+   {
+    "start": 558,
+    "end": 570,
+    "text": "It roots back to this popular saying, “You have the right to your own opinion, but you do not have the right to your own facts.”"
+   },
+   {
+    "start": 570,
+    "end": 574,
+    "text": "Data shows this standardized approach works."
+   },
+   {
+    "start": 574,
+    "end": 583,
+    "text": "Finland has ranked at the top of Open Society Foundations' annual Media Literacy Index every year since it started in 2017,"
+   },
+   {
+    "start": 583,
+    "end": 590,
+    "text": "which we all can now recognize as the Orange Square Era here in the US."
+   },
+   {
+    "start": 590,
+    "end": 596,
+    "text": "I can't help thinking a little bit more about Fyre Festival and wondering how things could have been different"
+   },
+   {
+    "start": 596,
+    "end": 606,
+    "text": "if the folks on those social media teams were asking the same questions that Finnish elementary schoolers ask every day."
+   },
+   {
+    "start": 606,
+    "end": 608,
+    "text": "And that's where we come in."
+   },
+   {
+    "start": 608,
+    "end": 616,
+    "text": "We have the power to ask our elected officials to enact national media literacy education standards."
+   },
+   {
+    "start": 616,
+    "end": 625,
+    "text": "We can practice thinking journalistically in our day-to-day and call out misinformation when we see it -- whether that’s pushing back on something that our friend said"
+   },
+   {
+    "start": 625,
+    "end": 633,
+    "text": "or posting the link to a verified news article on a social media post that is inaccurate."
+   },
+   {
+    "start": 633,
+    "end": 645,
+    "text": "We can subscribe to our local newspapers, and when we do get our information from social media, we can make sure it's coming from creators who are trained in a journalistic process."
+   },
+   {
+    "start": 645,
+    "end": 650,
+    "text": "We can share this toolkit with our children and the others in our lives."
+   },
+   {
+    "start": 650,
+    "end": 659,
+    "text": "So when we leave here today, let’s remember to ask questions -- even with people we tend to agree with."
+   },
+   {
+    "start": 659,
+    "end": 668,
+    "text": "Let's stay curious, check our sources and speak up in the name of truth, even when it's hard."
+   },
+   {
+    "start": 668,
+    "end": 677,
+    "text": "Because that ability to think for ourselves might just be the most important civic skill we have left."
+   },
+   {
+    "start": 677,
+    "end": 678,
+    "text": "Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin--kv_5eujgae",
+  "builtin": true,
+  "youtubeId": "-Kv_5EUjGaE",
+  "title": "How Fossil Fuel Companies Keep Your Energy Costs High — Jon Powers (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 7,
+    "end": 10,
+    "text": "When I started in the clean-energy industry, the public loved us."
+   },
+   {
+    "start": 10,
+    "end": 16,
+    "text": "Over 10 years ago, I cofounded a company, we build solar and storage projects across the country."
+   },
+   {
+    "start": 16,
+    "end": 24,
+    "text": "And when we began, clean energy was very popular. But today, it's harder to build than ever before. Why?"
+   },
+   {
+    "start": 24,
+    "end": 33,
+    "text": "Because the fossil-fuel industry has launched an all-out attack of disinformation, and they've taken that fight hyper-local, into communities."
+   },
+   {
+    "start": 33,
+    "end": 41,
+    "text": "That hyper-local campaign is changing the hearts and minds of everyday Americans who no longer believe in the benefits of clean energy:"
+   },
+   {
+    "start": 41,
+    "end": 46,
+    "text": "energy security, lower utility bills, more economic opportunity."
+   },
+   {
+    "start": 46,
+    "end": 54,
+    "text": "So now when we go to build a project, we're being stopped by tactics like these lawn signs."
+   },
+   {
+    "start": 54,
+    "end": 62,
+    "text": "So if we're going to get building again, we need to get in the fight. We need to get coordinated and we need to get hyper-local."
+   },
+   {
+    "start": 62,
+    "end": 67,
+    "text": "To do that, we need a war room because this is combat, and I’ve been in combat before."
+   },
+   {
+    "start": 67,
+    "end": 73,
+    "text": "I spent 15 months in Iraq as a captain in the US Army in the most hostile sector of Baghdad."
+   },
+   {
+    "start": 73,
+    "end": 81,
+    "text": "I later on went to serve as the first special adviser on energy to the Army and then as President Obama's federal chief sustainability officer."
+   },
+   {
+    "start": 81,
+    "end": 87,
+    "text": "If I learned anything from my time in the military it’s that if we’re going to win this battle, we need to fight smarter."
+   },
+   {
+    "start": 87,
+    "end": 94,
+    "text": "We recently met with a town supervisor in upstate New York where we’re building a solar plant -- we're trying to build a solar project."
+   },
+   {
+    "start": 94,
+    "end": 105,
+    "text": "He said, \"We don't build these here because it drives up our utility bills.\" Another town supervisor said, \"These will poison our water and kill our wildlife.\" We know none of this is true."
+   },
+   {
+    "start": 105,
+    "end": 110,
+    "text": "And these town supervisors, they're not the enemy. They're just trying to protect their community."
+   },
+   {
+    "start": 110,
+    "end": 120,
+    "text": "And their community's being bombarded with disinformation, online by anti-clean-energy influencers, pictures of battery storage systems on fire."
+   },
+   {
+    "start": 120,
+    "end": 128,
+    "text": "You can literally go online and order an anti-solar lawn sign and have it delivered to your house, mostly funded by the fossil-fuel industry."
+   },
+   {
+    "start": 128,
+    "end": 130,
+    "text": "So why are they doing this?"
+   },
+   {
+    "start": 130,
+    "end": 137,
+    "text": "Because they understand the risk to their bottom line, and they're using every tactic they can to stop us."
+   },
+   {
+    "start": 137,
+    "end": 142,
+    "text": "Clean energy employs three times as many Americans as the fossil-fuel industry."
+   },
+   {
+    "start": 142,
+    "end": 152,
+    "text": "So why don't we have a stronger voice in Washington or in the hometowns where we live and work? Because fossil fuel's outspending us 27 to 1 politically."
+   },
+   {
+    "start": 152,
+    "end": 155,
+    "text": "And that's just the money that's being tracked publicly."
+   },
+   {
+    "start": 155,
+    "end": 163,
+    "text": "And when they're spending it hyper-locally, they're literally creating the boots on the ground to stop us from building projects, and it's working."
+   },
+   {
+    "start": 163,
+    "end": 170,
+    "text": "One in four counties in the US now have some restrictions on solar or wind construction."
+   },
+   {
+    "start": 170,
+    "end": 179,
+    "text": "And that hyper-local activity is spreading in Georgia and Illinois and many other states. And the next frontier is battery storage."
+   },
+   {
+    "start": 179,
+    "end": 185,
+    "text": "So in my home state of New York, 120 towns have passed moratoriums or bans on energy storage."
+   },
+   {
+    "start": 185,
+    "end": 195,
+    "text": "Let me take you into a recent town hall where a mother stood up, a mother of three, and she talked about the fact that she was concerned terrorists would attack the energy storage system."
+   },
+   {
+    "start": 195,
+    "end": 199,
+    "text": "That's the level of disinformation that we're facing."
+   },
+   {
+    "start": 199,
+    "end": 204,
+    "text": "And this is a time when data centers are driving up electricity costs and driving up demand."
+   },
+   {
+    "start": 204,
+    "end": 210,
+    "text": "This is a time when we need to be building every type of supply of electricity we can."
+   },
+   {
+    "start": 210,
+    "end": 218,
+    "text": "And the fastest, cheapest, cleanest way for us to do that is solar and storage. The economics are simple."
+   },
+   {
+    "start": 218,
+    "end": 227,
+    "text": "More supply is going to bring down costs. And we have a great story to tell. Look at the growth of the solar industry over the last ten years."
+   },
+   {
+    "start": 227,
+    "end": 236,
+    "text": "And last year alone, 70 percent of new electrons that came on the grid were from solar and storage. So here's the opportunity."
+   },
+   {
+    "start": 236,
+    "end": 242,
+    "text": "When a town passes a moratorium, they're not saying they're anti-renewable. They're just pressing a pause button."
+   },
+   {
+    "start": 242,
+    "end": 247,
+    "text": "They're trying to understand this new technology, they're trying to understand how to get it right."
+   },
+   {
+    "start": 247,
+    "end": 253,
+    "text": "You usually have about 180 days, so a limited window where we, as the industry, need to lean in."
+   },
+   {
+    "start": 253,
+    "end": 261,
+    "text": "So we need a coordinated, rapid response to get them the support they need to answer their questions. To do that, we need a war room."
+   },
+   {
+    "start": 261,
+    "end": 267,
+    "text": "It brings together folks like developers, clean-energy advocates, pro-development environmental groups."
+   },
+   {
+    "start": 267,
+    "end": 277,
+    "text": "In this war room, we detect, coordinate and deploy to get the right people into the fight. So I want to take you into Baghdad."
+   },
+   {
+    "start": 277,
+    "end": 287,
+    "text": "We lived in Uday Hussein’s bombed-out palace on the Tigris River. Our war room was a dining room table. We had combat commanders, intel officers, logistics experts."
+   },
+   {
+    "start": 287,
+    "end": 291,
+    "text": "We took incoming information or active activities."
+   },
+   {
+    "start": 291,
+    "end": 297,
+    "text": "We then would coordinate a rapid response and a plan, and then we would deploy our soldiers into the fight."
+   },
+   {
+    "start": 297,
+    "end": 302,
+    "text": "One morning, we received intel that someone from the infamous deck of cards was living in our community."
+   },
+   {
+    "start": 302,
+    "end": 310,
+    "text": "So in the war room, we planned a strategy to cordon off his neighborhood, raid the house we thought he was in, and capture him."
+   },
+   {
+    "start": 310,
+    "end": 319,
+    "text": "Funny enough, also in the war room, we learned his name later that afternoon, and it turns out he was coming over for lunch at the base that next day."
+   },
+   {
+    "start": 319,
+    "end": 325,
+    "text": "So in the war room, we changed the plan and we were able to capture him without a shot being fired."
+   },
+   {
+    "start": 325,
+    "end": 332,
+    "text": "I know this sounds like an extreme example, but it mirrors the current situation because we have a playbook for success if we can execute on that playbook."
+   },
+   {
+    "start": 332,
+    "end": 335,
+    "text": "And we’re doing this right now in New York."
+   },
+   {
+    "start": 335,
+    "end": 342,
+    "text": "We’ve launched something called the Energy Resilience Coalition, which is a war room funded by developers and philanthropy."
+   },
+   {
+    "start": 342,
+    "end": 353,
+    "text": "And before the war room, if a developer who's on the front line meeting with a town supervisor learned that a moratorium might be coming, they wouldn't know what to do with that information."
+   },
+   {
+    "start": 353,
+    "end": 359,
+    "text": "Now they can bring it to the war room. So one town, we learned, was very worried about fires in battery storage."
+   },
+   {
+    "start": 359,
+    "end": 364,
+    "text": "So they usually, in this situation, turn to the town supervisor or the volunteer fire chief."
+   },
+   {
+    "start": 364,
+    "end": 373,
+    "text": "We then need to get the right information to those folks to answer their questions. So we coordinate amongst the local organizations in New York."
+   },
+   {
+    "start": 373,
+    "end": 378,
+    "text": "Many of them have tools to help address the situation, but none of them have them all."
+   },
+   {
+    "start": 378,
+    "end": 384,
+    "text": "And then we deploy the right folks into those conversations, the right messengers, the right tactics."
+   },
+   {
+    "start": 384,
+    "end": 396,
+    "text": "One organization has trained a fireman to go in and meet with a volunteer fire chief in his department, train them on this new technology, and then help them put together a fire response plan."
+   },
+   {
+    "start": 396,
+    "end": 401,
+    "text": "This has worked so well, we're trying to raise funds right now to get several more trained firemen out there."
+   },
+   {
+    "start": 401,
+    "end": 410,
+    "text": "Another organization has deep technical skills, and they help the town permitting team understand best practices that permit battery storage and get more built."
+   },
+   {
+    "start": 410,
+    "end": 412,
+    "text": "But we also need to change the narrative."
+   },
+   {
+    "start": 412,
+    "end": 417,
+    "text": "We need to create the political space for town leaders to make the right decisions."
+   },
+   {
+    "start": 417,
+    "end": 426,
+    "text": "And we have to do that by empowering our champions and giving them the tools that they need to fight back. So this is a message I received from my mother-in-law."
+   },
+   {
+    "start": 426,
+    "end": 431,
+    "text": "It's a Facebook post from the rural town that she lives in where they're trying to build a solar project."
+   },
+   {
+    "start": 431,
+    "end": 441,
+    "text": "This echoes the anti-clean-energy influencers that say solar is anti-American, anti-human, anti-environment."
+   },
+   {
+    "start": 441,
+    "end": 445,
+    "text": "We know none of that is true, but that's the conversation that's happening locally."
+   },
+   {
+    "start": 445,
+    "end": 453,
+    "text": "So in the war room, we're developing messages to empower champions like her to fight back because we have an incredible story to tell."
+   },
+   {
+    "start": 453,
+    "end": 461,
+    "text": "Over the last few years, America has gone from 14th in the world to third in terms of solar manufacturing for modules. Solar is made in America."
+   },
+   {
+    "start": 461,
+    "end": 471,
+    "text": "Over 50 million homes are powered by solar energy, and we now have the right way to permit and build battery systems to make them safe."
+   },
+   {
+    "start": 471,
+    "end": 479,
+    "text": "And not only is solar great to address climate change, it can be a really critical enhancement to an ecosystem when done correctly."
+   },
+   {
+    "start": 479,
+    "end": 484,
+    "text": "So I want to sum it up with an example of a recent situation in upstate New York."
+   },
+   {
+    "start": 484,
+    "end": 491,
+    "text": "We found out there was a rural community having a music festival, and this is a community that had a lot of anti-solar signs."
+   },
+   {
+    "start": 491,
+    "end": 497,
+    "text": "So we found a farmer who had solar on his property, and I literally interviewed him on stage at this music festival."
+   },
+   {
+    "start": 497,
+    "end": 504,
+    "text": "He talked about how solar is allowing him to keep his farm in the family for the next generation."
+   },
+   {
+    "start": 504,
+    "end": 513,
+    "text": "Solar is literally powering 25 percent of the residents in his town, and they're growing crops under the panels"
+   },
+   {
+    "start": 513,
+    "end": 517,
+    "text": "that they're selling locally, including things like pumpkins."
+   },
+   {
+    "start": 517,
+    "end": 526,
+    "text": "People came up to us afterwards because he was the right messenger, and they trusted him, and they asked questions. And this fight we're seeing is happening all across the country."
+   },
+   {
+    "start": 526,
+    "end": 534,
+    "text": "We're being asked to consider bringing the war room into places like Illinois and Massachusetts. Every state's different, different partners, different tactics."
+   },
+   {
+    "start": 534,
+    "end": 540,
+    "text": "But the war-room model remains the same. We can coordinate to bring the right voices into the fight."
+   },
+   {
+    "start": 540,
+    "end": 548,
+    "text": "We are in an incredibly decisive moment that will determine if the future involves clean, affordable energy."
+   },
+   {
+    "start": 548,
+    "end": 551,
+    "text": "This fight will happen one town at a time."
+   },
+   {
+    "start": 551,
+    "end": 558,
+    "text": "It's up to all of us to get in the fight, so I look forward to working with you to win back some hearts and minds. Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-1ylg1feoqoq",
+  "builtin": true,
+  "youtubeId": "1YlG1FeOqoQ",
+  "title": "How to Make Friends (and Keep Them) — Sheridan Voysey (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 6,
+    "text": "Who could you call at 2am when everything has gone wrong?"
+   },
+   {
+    "start": 6,
+    "end": 16,
+    "text": "Not 2pm, when everything's fine, 2am, when you're at your most vulnerable and they're at their most inconvenienced."
+   },
+   {
+    "start": 16,
+    "end": 21,
+    "text": "In 2008, my wife and I found ourselves sitting in a drab seminar room."
+   },
+   {
+    "start": 21,
+    "end": 28,
+    "text": "We were eight years into what would become a 10-year journey trying to start a family. And on this day, we gathered with others to find out about adoption."
+   },
+   {
+    "start": 28,
+    "end": 35,
+    "text": "And seeing the hope in all of our eyes that an adopted child would fulfill the deepest longings of our soul to be parents,"
+   },
+   {
+    "start": 35,
+    "end": 45,
+    "text": "which, of course, until this point in time had not happened, our facilitator got serious. She said, \"Yes, being an adoptive parent is going to be great."
+   },
+   {
+    "start": 45,
+    "end": 49,
+    "text": "There's going to be great joy involved, but also it could be difficult."
+   },
+   {
+    "start": 49,
+    "end": 57,
+    "text": "You're going to need a support group around you.\" And then she asked a question that burrowed under my skin and never left."
+   },
+   {
+    "start": 57,
+    "end": 64,
+    "text": "She said, \"Who could you call at 2am when everything has gone wrong?\" And, you know, I found myself sitting there"
+   },
+   {
+    "start": 64,
+    "end": 72,
+    "text": "with my pen hovering over the workbook because I couldn't think of whose name to write down. What about you?"
+   },
+   {
+    "start": 72,
+    "end": 78,
+    "text": "Who's your 2am friend? You've seen the headlines."
+   },
+   {
+    "start": 78,
+    "end": 84,
+    "text": "Call it a loneliness crisis or a friendship recession -- something is drastically wrong."
+   },
+   {
+    "start": 84,
+    "end": 91,
+    "text": "Look around your workplace, your neighborhood, your train carriage. Every fourth person you see is regularly lonely."
+   },
+   {
+    "start": 91,
+    "end": 100,
+    "text": "Now if that is you -- and there will be some of us here in the room -- do not worry, you're not alone for a start. The problem comes when we stay there."
+   },
+   {
+    "start": 100,
+    "end": 109,
+    "text": "Decades of research now confirm what we intuitively know to be true -- that loneliness doesn’t just hurt us emotionally. It increases anxiety and depression."
+   },
+   {
+    "start": 109,
+    "end": 117,
+    "text": "It drains us of meaning and happiness. It weakens our heart. It even shortens our lifespan. But here's the good news. Friendship reverses all of this."
+   },
+   {
+    "start": 117,
+    "end": 132,
+    "text": "People with close friends are happier, healthier -- and they live longer. Friendship is a superpower. And the most overlooked relationship of our time."
+   },
+   {
+    "start": 132,
+    "end": 138,
+    "text": "Decades of research tell us what we now know to be true. But here's the thing."
+   },
+   {
+    "start": 138,
+    "end": 147,
+    "text": "When I was sitting in that seminar room that day, I didn't really take on the picture of somebody needing friends."
+   },
+   {
+    "start": 147,
+    "end": 155,
+    "text": "I've spent years as a presenter. I don’t have any trouble talking to strangers. In general, I’ve got fairly high social confidence."
+   },
+   {
+    "start": 155,
+    "end": 159,
+    "text": "I wasn't your typical picture of somebody who needs friends."
+   },
+   {
+    "start": 159,
+    "end": 168,
+    "text": "But as I sat in the seminar room that day, I was facing three of the biggest barriers that adults face in their friendships today. First barrier, mobility."
+   },
+   {
+    "start": 168,
+    "end": 176,
+    "text": "Hands up, how many of you are living in a town or city different from where you were born? Keep your hands up if you've moved two times since then."
+   },
+   {
+    "start": 176,
+    "end": 181,
+    "text": "Three times, four times, five times. We could keep on going on. That was me."
+   },
+   {
+    "start": 181,
+    "end": 189,
+    "text": "I'd recently moved cities, I had friends in other places, but I wasn't keeping in touch with them. Second barrier, busyness."
+   },
+   {
+    "start": 189,
+    "end": 191,
+    "text": "Be honest with me."
+   },
+   {
+    "start": 191,
+    "end": 200,
+    "text": "How many of you have had times in your life where you've been too busy to keep in touch with your friends? Thank you for your honesty. That, too, was me."
+   },
+   {
+    "start": 200,
+    "end": 208,
+    "text": "But did you know that it takes 50 hours of meaningful contact to move a relationship from an acquaintance to a casual friend, let alone a good friend or a 2am friend?"
+   },
+   {
+    "start": 208,
+    "end": 216,
+    "text": "Fifty hours. Simply put, I wasn't putting the hours in. And thirdly, there's neglect."
+   },
+   {
+    "start": 216,
+    "end": 226,
+    "text": "Because for decades now, our culture has pushed friendship off into the shadows while we've shone the spotlight on its prettiest sibling: romance."
+   },
+   {
+    "start": 226,
+    "end": 232,
+    "text": "(Laughter) If there's anybody who doesn't believe me, all you have to do is take out your Spotify playlists."
+   },
+   {
+    "start": 232,
+    "end": 240,
+    "text": "When you get home this afternoon, I ask you, I challenge you to find one song in your playlist, one song about friendship."
+   },
+   {
+    "start": 240,
+    "end": 252,
+    "text": "And I'm not just talking about that cutesy song from \"Toy Story.\" (Laughter) If you find that one song about friendship, you will find that it is a mere drop in an ocean of love songs."
+   },
+   {
+    "start": 252,
+    "end": 261,
+    "text": "Everybody knows the date of Valentine's Day. How many of you know the date of International Friendship Day? Our schools have sex ed, but little friendship ed."
+   },
+   {
+    "start": 261,
+    "end": 267,
+    "text": "We have books and apps and courses and whole organizations to help us date and marry and raise kids."
+   },
+   {
+    "start": 267,
+    "end": 279,
+    "text": "And I'm grateful for all of those resources, but up until recently, we have had next to nothing to help adults form and maintain deep, good-quality, wonderful, life-giving friendships."
+   },
+   {
+    "start": 279,
+    "end": 287,
+    "text": "And because of this neglect, we don't even know what a friend is anymore. Are my workmates my friends?"
+   },
+   {
+    "start": 287,
+    "end": 294,
+    "text": "Is the person I help through my local charity a friend? Is it your barista who knows your order better than your spouse does?"
+   },
+   {
+    "start": 294,
+    "end": 305,
+    "text": "(Laughter) Is it your hairdresser who knows all of your family dramas and even a few you didn't even realize you had?"
+   },
+   {
+    "start": 305,
+    "end": 313,
+    "text": "Comedians have tried to step into the breach and kind of provide us with a definition of friendship. Jim Hayes said, “A friend is someone who helps you move house."
+   },
+   {
+    "start": 313,
+    "end": 321,
+    "text": "A best friend is someone who helps you move a body.\" (Laughter) Or, to paraphrase Groucho Marx,"
+   },
+   {
+    "start": 321,
+    "end": 329,
+    "text": "“A friend is someone who visits you in jail, a good friend is someone who bails you out, and a best friend is someone who turns to you in the cell and says, ‘That was fun!’”"
+   },
+   {
+    "start": 329,
+    "end": 336,
+    "text": "(Laughter) At Friendship Lab, the organization that I lead,"
+   },
+   {
+    "start": 336,
+    "end": 344,
+    "text": "we define a friend as someone you can talk to, depend on, grow with and enjoy. And all four elements are important."
+   },
+   {
+    "start": 344,
+    "end": 348,
+    "text": "Talk to about the little things and the large."
+   },
+   {
+    "start": 348,
+    "end": 358,
+    "text": "From football scores and holiday plans to our deepest hopes and fears. Depend on. They're the 2am friends we can call when everything has gone wrong."
+   },
+   {
+    "start": 358,
+    "end": 359,
+    "text": "Grow with."
+   },
+   {
+    "start": 359,
+    "end": 365,
+    "text": "Friends help us rise to meet life’s challenges, become the people we're supposed to be. And enjoy."
+   },
+   {
+    "start": 365,
+    "end": 376,
+    "text": "There is little friendship without enjoyment, whether that's just because we laugh together or you play a great game of squash, or perhaps because you, like me, enjoy moody European films with subtitles."
+   },
+   {
+    "start": 376,
+    "end": 381,
+    "text": "(Laughter) You know, the kind where everybody dies in the end, but they die so meaningfully."
+   },
+   {
+    "start": 381,
+    "end": 386,
+    "text": "(Laughter) Pursuing this kind of friendship does more than just quell our loneliness."
+   },
+   {
+    "start": 386,
+    "end": 394,
+    "text": "According to Oxford University's resident expert in this, Robin Dunbar, friendship is not just a factor. No, no, no."
+   },
+   {
+    "start": 394,
+    "end": 403,
+    "text": "Friendship is the factor influencing our health, well-being and happiness. We need to change the story on this one. We need to build a world of 2am friends."
+   },
+   {
+    "start": 403,
+    "end": 413,
+    "text": "Instead of a friendship recession, we need a friendship revolution. Want to start one together?"
+   },
+   {
+    "start": 413,
+    "end": 421,
+    "text": "A revolution requires a manifesto, and a manifesto requires commitments. Here are three."
+   },
+   {
+    "start": 421,
+    "end": 426,
+    "text": "The revolution will begin when we treat friendship as a vocation."
+   },
+   {
+    "start": 426,
+    "end": 435,
+    "text": "What if you and I were to treat being a friend as just as important as being a parent, a poet, or a professional?"
+   },
+   {
+    "start": 435,
+    "end": 443,
+    "text": "Because it is. Being a friend is a sacred calling. Having a friend is a sacred trust."
+   },
+   {
+    "start": 443,
+    "end": 454,
+    "text": "And just as we read books to become better parents and we practice to become better poets, and we take courses to progress our professions, treating friendship as a vocation means getting skilled."
+   },
+   {
+    "start": 454,
+    "end": 464,
+    "text": "People, it is time that we rediscovered, maybe even discovered for the very first time, the forgotten, the unspoken rules of friendship."
+   },
+   {
+    "start": 464,
+    "end": 469,
+    "text": "The revolution will begin when we put friends before screens."
+   },
+   {
+    "start": 469,
+    "end": 478,
+    "text": "One of the romances that continually puts friendship into the shadows is the romance we have with our devices."
+   },
+   {
+    "start": 478,
+    "end": 484,
+    "text": "Hour upon hour we gaze lovingly into its eyes, (Laughter) caressing, caressing, caressing."
+   },
+   {
+    "start": 484,
+    "end": 492,
+    "text": "(Laughter) Yes, we're all busy, but when the average person spends five hours a day"
+   },
+   {
+    "start": 492,
+    "end": 500,
+    "text": "watching streaming video alone, that's the ONS figures, five hours a day, the problem is not so much time. It's priority."
+   },
+   {
+    "start": 500,
+    "end": 507,
+    "text": "A check-in text to your friend will take you 10 seconds. A catch-up call will take you about 10 minutes."
+   },
+   {
+    "start": 507,
+    "end": 510,
+    "text": "A meet-up will take just one hour out of your week."
+   },
+   {
+    "start": 510,
+    "end": 515,
+    "text": "Do that, and you’ll still have time to watch people renovate homes you'll never afford."
+   },
+   {
+    "start": 515,
+    "end": 518,
+    "text": "(Laughter) Or get voted off an island."
+   },
+   {
+    "start": 518,
+    "end": 526,
+    "text": "(Laughter) We need to return our gaze to where it's most important, to where it's most valued, where it's most needed."
+   },
+   {
+    "start": 526,
+    "end": 535,
+    "text": "Putting people before pixels and friends before screens. And the revolution will begin when we embrace the risk of mutuality."
+   },
+   {
+    "start": 535,
+    "end": 547,
+    "text": "If you are always the giver, that is not friendship. That is charity. And if you are always the receiver, that is not friendship."
+   },
+   {
+    "start": 547,
+    "end": 554,
+    "text": "That's dependence. Friendship is a dance of giving and taking,"
+   },
+   {
+    "start": 554,
+    "end": 557,
+    "text": "seeing and being seen, hearing and being heard, knowing and being known."
+   },
+   {
+    "start": 557,
+    "end": 565,
+    "text": "And funnily enough, it's this mutuality that actually makes it risky. It can be easy always being the giver."
+   },
+   {
+    "start": 565,
+    "end": 570,
+    "text": "It saves you from being vulnerable about your own needs. And it's sure easy always being the receiver."
+   },
+   {
+    "start": 570,
+    "end": 578,
+    "text": "When everybody kind of surrounds you and focuses on you and listens to you and does what you want to do. It saves us from the sacrifices that friendship requires."
+   },
+   {
+    "start": 578,
+    "end": 589,
+    "text": "Cooking meals when they're sick, giving up weekends when they need to leave, move house, giving up sleep when they call at 2am."
+   },
+   {
+    "start": 589,
+    "end": 601,
+    "text": "But there is no friendship without this mutual vulnerability and sacrifice. And when we taste it for real, it can bring a tear to our eyes."
+   },
+   {
+    "start": 601,
+    "end": 609,
+    "text": "In 2018, my father was diagnosed with cancer. To complicate matters, he was also my mother's carer."
+   },
+   {
+    "start": 609,
+    "end": 617,
+    "text": "And they lived in Australia, so there were a few stressful days as we tried to work out what to do."
+   },
+   {
+    "start": 617,
+    "end": 625,
+    "text": "That’s when a man from Dad’s church stepped into our lives. His name was Helmut. He didn't know us, we didn't know him."
+   },
+   {
+    "start": 625,
+    "end": 633,
+    "text": "But he'd heard about our situation and he wanted to help. Two days later, he appears on the front doorstep with a notepad. He comes in, he sits down."
+   },
+   {
+    "start": 633,
+    "end": 636,
+    "text": "He starts making his way through a list that he's made up."
+   },
+   {
+    "start": 636,
+    "end": 644,
+    "text": "He says, \"OK, when the chemotherapy starts, you're going to need somebody to deliver meals to you. I'll arrange a cooking roster."
+   },
+   {
+    "start": 644,
+    "end": 649,
+    "text": "Lawns. Who does your lawns? Nobody does your lawns? OK, I'll organize that as well."
+   },
+   {
+    "start": 649,
+    "end": 655,
+    "text": "Bins. What day do your bins go out?\" Down the list he went, sorting everything."
+   },
+   {
+    "start": 655,
+    "end": 659,
+    "text": "For two years, Helmut drove my dad to chemotherapy every Tuesday and Thursday."
+   },
+   {
+    "start": 659,
+    "end": 668,
+    "text": "For two years, the fridge was full of meals, the lawns were mown, the bins went out on time. It felt like we'd been visited by an angel."
+   },
+   {
+    "start": 668,
+    "end": 674,
+    "text": "But as beautiful as that was, what Helmut and my parents had in that moment wasn't yet friendship."
+   },
+   {
+    "start": 674,
+    "end": 686,
+    "text": "Instead, it was beautiful, sacrificial, life-changing charity. Let's all be like Helmut."
+   },
+   {
+    "start": 686,
+    "end": 690,
+    "text": "But as time went on, something shifted."
+   },
+   {
+    "start": 690,
+    "end": 699,
+    "text": "As those Tuesdays and Thursdays racked up, Helmut found that in my parents, he had somebody that he could talk to about the little things and the large"
+   },
+   {
+    "start": 699,
+    "end": 706,
+    "text": "and depend on to work through his own problems and to grow with as they encouraged each other, and to enjoy."
+   },
+   {
+    "start": 706,
+    "end": 717,
+    "text": "In fact, Tuesdays and Thursdays became his favorite days of the week. My father's battle with cancer ended in September 2021."
+   },
+   {
+    "start": 717,
+    "end": 722,
+    "text": "Helmut was there, carrying the coffin."
+   },
+   {
+    "start": 722,
+    "end": 734,
+    "text": "Not all relationships of charity can or indeed should become friendship, but this one did. Equal, mutual and fulfilling."
+   },
+   {
+    "start": 734,
+    "end": 742,
+    "text": "Friendship gives us the change we need in times of stagnation and the continuity we need in times of crisis."
+   },
+   {
+    "start": 742,
+    "end": 750,
+    "text": "I dream of the day when songs about friendship populate our playlists, and when International Friendship Day is celebrated as much as Valentine's Day."
+   },
+   {
+    "start": 750,
+    "end": 762,
+    "text": "(Laughter) That day will come when we treat friendship as a vocation, when we put friends before screens and when we embrace the risk of mutuality."
+   },
+   {
+    "start": 762,
+    "end": 771,
+    "text": "This is how we'll change the story. This is how we'll build a world of 2am friends. This, my friends, is where the revolution begins."
+   },
+   {
+    "start": 771,
+    "end": 774,
+    "text": "Let's go. Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-cthwser_l-8",
+  "builtin": true,
+  "youtubeId": "cTHwSER_l-8",
+  "title": "How to Stop Homelessness Before It Starts — Jen Loving (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 4,
+    "end": 13,
+    "text": "About 20 years ago, I was working the front desk of the largest homeless shelter in Silicon Valley. And that's when Tanya walked in."
+   },
+   {
+    "start": 13,
+    "end": 22,
+    "text": "She looked exhausted, the kind of weary that comes from having no place to go and no idea what to do."
+   },
+   {
+    "start": 22,
+    "end": 33,
+    "text": "She was clutching a satchel tightly to her chest like it was all she had left. And then all of a sudden, the satchel started to cry."
+   },
+   {
+    "start": 33,
+    "end": 42,
+    "text": "Inside was her newborn baby. She shared that she had been assaulted, which led to her pregnancy."
+   },
+   {
+    "start": 42,
+    "end": 47,
+    "text": "Prior to that, she’d been working a minimum-wage job and renting a room in San Jose."
+   },
+   {
+    "start": 47,
+    "end": 56,
+    "text": "But when complications from her pregnancy arose, she had to stop working. So she lost her job and then her home."
+   },
+   {
+    "start": 56,
+    "end": 67,
+    "text": "So when she was discharged from the hospital, she had no place to go, no home to go back to, no savings, no family to call."
+   },
+   {
+    "start": 67,
+    "end": 72,
+    "text": "She was discharged from the hospital with a list of shelters and a bus token."
+   },
+   {
+    "start": 72,
+    "end": 77,
+    "text": "So Tanya did what too many people in our community do when they're in crisis."
+   },
+   {
+    "start": 77,
+    "end": 87,
+    "text": "She rode Hotel 22, our only 24-hour bus line that doubles as a moving homeless shelter for those with nowhere else to go."
+   },
+   {
+    "start": 87,
+    "end": 98,
+    "text": "And she rode that bus for two days with her baby in her arms. Tanya's story is heartbreaking, but what's worse is it's not rare."
+   },
+   {
+    "start": 98,
+    "end": 106,
+    "text": "It's not exceptional. This kind of thing happens in America every single day."
+   },
+   {
+    "start": 106,
+    "end": 112,
+    "text": "In 2024, homelessness in America reached the highest levels ever recorded."
+   },
+   {
+    "start": 112,
+    "end": 123,
+    "text": "There were over 771,000 people without homes in our country, and that was an 18 percent increase in just one year."
+   },
+   {
+    "start": 123,
+    "end": 138,
+    "text": "And for every one person on the streets, there are thousands more on the edge, living paycheck to paycheck, one unexpected bill or crisis away from losing it all."
+   },
+   {
+    "start": 138,
+    "end": 148,
+    "text": "We've been conditioned to believe that homelessness isn't solvable, that it's too complex, that it's too expensive."
+   },
+   {
+    "start": 148,
+    "end": 154,
+    "text": "But the truth is, it's a lot easier to solve than you may think."
+   },
+   {
+    "start": 154,
+    "end": 160,
+    "text": "Prevention is the key to having less people on our streets over time."
+   },
+   {
+    "start": 160,
+    "end": 170,
+    "text": "(Applause) In almost every other area of public policy, we understand the value of prevention."
+   },
+   {
+    "start": 170,
+    "end": 178,
+    "text": "We screen for cancer early because it saves lives and money. We reinforce bridges before the hurricanes hit."
+   },
+   {
+    "start": 178,
+    "end": 185,
+    "text": "And every single day, every single one of us puts our seat belts on when we get in the car, just in case we're in an accident."
+   },
+   {
+    "start": 185,
+    "end": 194,
+    "text": "But when it comes to housing insecurity, we like to do the opposite. We prefer to wait until the crisis has already happened."
+   },
+   {
+    "start": 194,
+    "end": 200,
+    "text": "But just like diseases and natural disasters have warning signs, homelessness does too:"
+   },
+   {
+    "start": 200,
+    "end": 208,
+    "text": "a missed job, a death in the family, a medical emergency -- just to name a few."
+   },
+   {
+    "start": 208,
+    "end": 215,
+    "text": "And because these patterns are predictable, it means we can and must intervene sooner."
+   },
+   {
+    "start": 215,
+    "end": 225,
+    "text": "Because homelessness doesn't have to be inevitable. And if we continue to act like it is, we will never solve it."
+   },
+   {
+    "start": 225,
+    "end": 231,
+    "text": "In 2017, in Silicon Valley, one of the highest-cost-of-living regions in the world,"
+   },
+   {
+    "start": 231,
+    "end": 239,
+    "text": "my organization, Destination: Home, alongside a core set of partners, launched a homelessness prevention system."
+   },
+   {
+    "start": 239,
+    "end": 245,
+    "text": "Since that time, we've helped over 44,000 people remain in their homes."
+   },
+   {
+    "start": 245,
+    "end": 254,
+    "text": "(Cheers and Applause) Not with complicated programs and endless steps,"
+   },
+   {
+    "start": 254,
+    "end": 260,
+    "text": "but with fast, targeted, flexible support -- right when it's needed the most."
+   },
+   {
+    "start": 260,
+    "end": 269,
+    "text": "You see, we stopped waiting for someone to show up at a shelter, and we created a new option, a system to pull people back from the brink."
+   },
+   {
+    "start": 269,
+    "end": 279,
+    "text": "Let me explain how it works. Take Rose, a single mom who, due to an unexpected layoff, has been unable to pay her rent."
+   },
+   {
+    "start": 279,
+    "end": 287,
+    "text": "So now she owes back rent, and she’s facing eviction. So we meet with her and we complete a vulnerability assessment."
+   },
+   {
+    "start": 287,
+    "end": 289,
+    "text": "We're not just looking at her finances."
+   },
+   {
+    "start": 289,
+    "end": 293,
+    "text": "We're looking at any other conditions that are contributing to her housing insecurity."
+   },
+   {
+    "start": 293,
+    "end": 304,
+    "text": "And through this assessment, we learn that Rose is at severe risk of homelessness, but also likely to be able to stay housed with just a little bit of support."
+   },
+   {
+    "start": 304,
+    "end": 311,
+    "text": "So then we act fast: getting Rose what she needs in as short of a time frame as possible."
+   },
+   {
+    "start": 311,
+    "end": 319,
+    "text": "In her case, that meant paying off her back rent, working with her landlord and helping her avoid the eviction."
+   },
+   {
+    "start": 319,
+    "end": 328,
+    "text": "And with that little bit of help, Rose and her son were able to stay stably housed. And she's not alone in figuring this out."
+   },
+   {
+    "start": 328,
+    "end": 336,
+    "text": "She gets a caseworker, someone who sticks with her, helping her navigate her new job, her new benefits, her new childcare."
+   },
+   {
+    "start": 336,
+    "end": 339,
+    "text": "We're not just a check. We're a partner in rebuilding."
+   },
+   {
+    "start": 339,
+    "end": 346,
+    "text": "(Applause) And this isn't just anecdotal."
+   },
+   {
+    "start": 346,
+    "end": 352,
+    "text": "It's been rigorously evaluated. The University of Notre Dame's research is clear."
+   },
+   {
+    "start": 352,
+    "end": 360,
+    "text": "Not only is our approach statistically significant at keeping people housed in both the short and longer term,"
+   },
+   {
+    "start": 360,
+    "end": 367,
+    "text": "but for every dollar we invested in prevention, we saved the public $2.47."
+   },
+   {
+    "start": 367,
+    "end": 376,
+    "text": "(Applause) But the most important number? One."
+   },
+   {
+    "start": 376,
+    "end": 383,
+    "text": "One mom, one child, one family who didn't have to fall through the cracks."
+   },
+   {
+    "start": 383,
+    "end": 393,
+    "text": "And that's what this is really about. Not abstract statistics, but real people with real lives and real futures."
+   },
+   {
+    "start": 393,
+    "end": 396,
+    "text": "Through this work, families will remain in their homes."
+   },
+   {
+    "start": 396,
+    "end": 404,
+    "text": "Their children will be able to remain in school, and public costs drop dramatically because shelter stays,"
+   },
+   {
+    "start": 404,
+    "end": 411,
+    "text": "emergency-room visits and arresting people simply for being poor are far more expensive."
+   },
+   {
+    "start": 411,
+    "end": 421,
+    "text": "(Applause) My family has been running a homeless shelter out of a church since I was a child."
+   },
+   {
+    "start": 421,
+    "end": 435,
+    "text": "That means I have witnessed a lot of suffering, and I have done this work professionally ever since, in every type of setting you can imagine -- shelters, streets, camps, housing programs."
+   },
+   {
+    "start": 435,
+    "end": 440,
+    "text": "And prevention has always been the missing piece."
+   },
+   {
+    "start": 440,
+    "end": 451,
+    "text": "So that's why, with generous support from the Audacious community, we've launched Right at Home, a national movement to stop homelessness before it starts."
+   },
+   {
+    "start": 451,
+    "end": 462,
+    "text": "(Applause) We're doing this because we believe in the value of creating a system"
+   },
+   {
+    "start": 462,
+    "end": 470,
+    "text": "that actually works for people before they are in the worst moments of their lives."
+   },
+   {
+    "start": 470,
+    "end": 485,
+    "text": "So now we're replicating our model across 10 diverse communities: rural, urban and tribal -- all across America -- to prove that preventing homelessness is possible everywhere."
+   },
+   {
+    "start": 485,
+    "end": 491,
+    "text": "Imagine if you didn't know where you were going to sleep tonight."
+   },
+   {
+    "start": 491,
+    "end": 503,
+    "text": "How productive would you be able to be today, when in just a few hours, you know you'll be putting your children to sleep in the back of your car?"
+   },
+   {
+    "start": 503,
+    "end": 512,
+    "text": "How much work would you get done if you didn't know how your family was going to survive the night?"
+   },
+   {
+    "start": 512,
+    "end": 520,
+    "text": "The single most obvious answer to our homelessness crisis is to stop it from ever happening in the first place."
+   },
+   {
+    "start": 520,
+    "end": 532,
+    "text": "(Applause) Together, we can stop homelessness before it starts."
+   },
+   {
+    "start": 532,
+    "end": 537,
+    "text": "And together, we can keep people right at home. Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-f5rqyhd2cbq",
+  "builtin": true,
+  "youtubeId": "f5RqYHd2cBQ",
+  "title": "How Would You Design Your Dream City? — James Rojas (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 3,
+    "end": 7,
+    "text": "Today we're going to learn about how to build your ideal city through play."
+   },
+   {
+    "start": 7,
+    "end": 14,
+    "text": "I wanted a dollhouse growing up, but in those days, boys didn't play with dolls. And my parents couldn't afford to buy me building blocks."
+   },
+   {
+    "start": 14,
+    "end": 21,
+    "text": "So I started collecting small popsicle sticks, and my grandmother gave me a shoebox, and I built my first mini house."
+   },
+   {
+    "start": 21,
+    "end": 29,
+    "text": "I was so motivated by it that I kept on building streets, neighborhoods and eventually cities. So that led me to a career in city planning."
+   },
+   {
+    "start": 29,
+    "end": 34,
+    "text": "But over the years, as a city planner, I realized that we take our work way too seriously."
+   },
+   {
+    "start": 34,
+    "end": 42,
+    "text": "We use the city as a deadline, as a measurement, as data, or a problem to be solved by a really fancy presentation."
+   },
+   {
+    "start": 42,
+    "end": 50,
+    "text": "We use words people don't understand, maps people can't read, you know, numbers that confuse people and surveys that people don't fill out."
+   },
+   {
+    "start": 50,
+    "end": 56,
+    "text": "And community meetings are dreaded both by the planner that has to facilitate them and the public who has to attend them."
+   },
+   {
+    "start": 56,
+    "end": 66,
+    "text": "It's either an empty room where nobody cares about the issue, or it's a combat zone where a few aggressive people with very strong opinions will dominate the conversation and everybody else stays silent."
+   },
+   {
+    "start": 66,
+    "end": 71,
+    "text": "But like most people, I hate public speaking. And myself, I communicate better with my hands."
+   },
+   {
+    "start": 71,
+    "end": 79,
+    "text": "And for a lot of community members, the city is a place of memories and sensory experiences."
+   },
+   {
+    "start": 79,
+    "end": 83,
+    "text": "Planners have very few tools to capture these kinds of intangible qualities."
+   },
+   {
+    "start": 83,
+    "end": 90,
+    "text": "So for planners, we get the land use right, but the feeling wrong. We can design streets for cars, but not for humans."
+   },
+   {
+    "start": 90,
+    "end": 98,
+    "text": "And we know what it's like to walk down the street like this. So I thought, what if we designed cities like we did as children through play? Or at least how I did."
+   },
+   {
+    "start": 98,
+    "end": 107,
+    "text": "Because as children, our brain's command center, or prefrontal cortex, is not fully developed. So we use our senses and imagination to explore the world."
+   },
+   {
+    "start": 107,
+    "end": 112,
+    "text": "And we played and we shared without any kind of agenda."
+   },
+   {
+    "start": 112,
+    "end": 118,
+    "text": "So I went back to my childhood and developed a play set where people use objects to build their urban planning solutions."
+   },
+   {
+    "start": 118,
+    "end": 124,
+    "text": "I introduced this approach to planners at that time, and a lot of them were hesitant because it wasn't based on a measurement or data."
+   },
+   {
+    "start": 124,
+    "end": 131,
+    "text": "And plus they were worried that people would build things that the city can't deliver on, such as a launching pad to the moon."
+   },
+   {
+    "start": 131,
+    "end": 134,
+    "text": "But instead of embedding this idea, I took a different path."
+   },
+   {
+    "start": 134,
+    "end": 139,
+    "text": "With friends, I opened up an art gallery where I could put my method into practice."
+   },
+   {
+    "start": 139,
+    "end": 147,
+    "text": "I would lay out thousands of small recycled objects on a table and have people just build their ideal city from them. And it was a hit."
+   },
+   {
+    "start": 147,
+    "end": 155,
+    "text": "People were creative and they were social, and they would stay for five minutes or a few hours. I saw a side people that I would not see at community meetings."
+   },
+   {
+    "start": 155,
+    "end": 163,
+    "text": "So after facilitating hundreds of hands-on art installations, I cowrote a book to understand why this process worked."
+   },
+   {
+    "start": 163,
+    "end": 171,
+    "text": "And how many of you here are under the age of 26? Raise your hands. Well, your brains aren't fully formed yet."
+   },
+   {
+    "start": 171,
+    "end": 179,
+    "text": "(Laughter) So you have capacity to think big and think creatively. After 26, your prefrontal cortex is formed."
+   },
+   {
+    "start": 179,
+    "end": 183,
+    "text": "And now you worry more about survival."
+   },
+   {
+    "start": 183,
+    "end": 187,
+    "text": "So people would think more about parking than their imagination."
+   },
+   {
+    "start": 187,
+    "end": 193,
+    "text": "So through play, we could figure out survival mode and think about the city with imagination and creativity."
+   },
+   {
+    "start": 193,
+    "end": 196,
+    "text": "So eventually city planners took notice and embraced my method."
+   },
+   {
+    "start": 196,
+    "end": 202,
+    "text": "My city workshops or play dates are accessible to people of all ages, backgrounds and languages."
+   },
+   {
+    "start": 202,
+    "end": 209,
+    "text": "They go with a very simple prompt: build your favorite childhood memory in five minutes using objects. Don't talk about it, build it."
+   },
+   {
+    "start": 209,
+    "end": 215,
+    "text": "Because once you build that memory again, it becomes real and it inspires you to build cities of the future."
+   },
+   {
+    "start": 215,
+    "end": 223,
+    "text": "As people sort through the objects they let go of analytical thinking and enter a creative flow state. It's like art therapy. They start thinking differently."
+   },
+   {
+    "start": 223,
+    "end": 228,
+    "text": "The colors and the shapes of the objects remind people of activities and places that they love."
+   },
+   {
+    "start": 228,
+    "end": 238,
+    "text": "For example, hair rollers will remind African American women of the importance of doing hair with their elders, while an orange maple leaf will remind people from New England about fall."
+   },
+   {
+    "start": 238,
+    "end": 241,
+    "text": "Everybody builds and everybody shares their memory."
+   },
+   {
+    "start": 241,
+    "end": 249,
+    "text": "And these stories vary, from attending summer camp, creating make-believe games, you know, hanging out with friends, or learning how to ride a bike."
+   },
+   {
+    "start": 249,
+    "end": 255,
+    "text": "After they shared a story, I ask, “What do some of these memories have in common?” Most of them are social with family and friends."
+   },
+   {
+    "start": 255,
+    "end": 263,
+    "text": "They are also multisensory and often take place outdoors in nature. Children are physically active. They never build passive activities like watching TV or screen time."
+   },
+   {
+    "start": 263,
+    "end": 268,
+    "text": "And no one builds ownership or wealth and having a lot of toys."
+   },
+   {
+    "start": 268,
+    "end": 271,
+    "text": "And most importantly, no one ever builds getting to school on time."
+   },
+   {
+    "start": 271,
+    "end": 281,
+    "text": "(Laughter) So people then realized at that moment that across age income, race and geography they have more in common than they thought."
+   },
+   {
+    "start": 281,
+    "end": 289,
+    "text": "So suddenly the room transforms from a place of individual opinions into one of listening, empathy and shared values."
+   },
+   {
+    "start": 289,
+    "end": 298,
+    "text": "So before we start to plan or lay out the brick and mortar, we have to begin our meetings with these feelings of belonging."
+   },
+   {
+    "start": 298,
+    "end": 300,
+    "text": "So now people are ready to play and plan."
+   },
+   {
+    "start": 300,
+    "end": 310,
+    "text": "So we ask people to work in teams to create their ideal communities in 10 minutes using the same objects or more because they can collaborate, negotiate and compromise."
+   },
+   {
+    "start": 310,
+    "end": 317,
+    "text": "So their ideas begin to intersect with each other as they place objects on the table, and they move them around on their imagined landscapes."
+   },
+   {
+    "start": 317,
+    "end": 325,
+    "text": "Individual ideas become collective with the help of others, and new possibilities emerge. And this would be difficult to do through words, languages or maps."
+   },
+   {
+    "start": 325,
+    "end": 335,
+    "text": "So once time is up, all the teams share their values, share their visions, and from the hundreds of visions I witnessed over the years, no matter who they are, people want the same kind of city."
+   },
+   {
+    "start": 335,
+    "end": 338,
+    "text": "They want a city of relationships with nature and other people."
+   },
+   {
+    "start": 338,
+    "end": 345,
+    "text": "So to illustrate this, the teams build walkable and bikeable communities that are focused on family and friends."
+   },
+   {
+    "start": 345,
+    "end": 351,
+    "text": "They build public spaces, plazas and public transportation and gardens that dominate the city centers, not skyscrapers."
+   },
+   {
+    "start": 351,
+    "end": 359,
+    "text": "And like the childhood memories, they are multisensory places filled with parks, nature, trees, water and a range of physical activities."
+   },
+   {
+    "start": 359,
+    "end": 361,
+    "text": "They turn freeways into gardens."
+   },
+   {
+    "start": 361,
+    "end": 367,
+    "text": "The teams don't build transactional cities with office parks, freeways, parking lots."
+   },
+   {
+    "start": 367,
+    "end": 376,
+    "text": "No one builds a giant house in the suburbs and the commute to work and no build gated communities or jails, because they're planning from joy."
+   },
+   {
+    "start": 376,
+    "end": 384,
+    "text": "That makes a big difference. So here are two of my favorite projects. Camino Verde and Casa de Las Ideas in Tijuana, Mexico."
+   },
+   {
+    "start": 384,
+    "end": 392,
+    "text": "most informal settlements in Tijuana, The Camino Verde was built very quickly and it lacked basic infrastructure and especially public spaces."
+   },
+   {
+    "start": 392,
+    "end": 401,
+    "text": "So I was invited to facilitate a grassroots community meeting to design a community center down there. It was a big success. We gave the city 10 pages of notes -- ideas from the community."
+   },
+   {
+    "start": 401,
+    "end": 407,
+    "text": "Camino Verde got a community center, but they also got Casa de Las Ideas, which translates to House of Ideas."
+   },
+   {
+    "start": 407,
+    "end": 417,
+    "text": "It's an integrated public space or a library where people can read and give talks. The second project is the 50th Street light rail station in Phoenix, Arizona."
+   },
+   {
+    "start": 417,
+    "end": 424,
+    "text": "In 2008, the city of Phoenix helped fund the Ability360 center, which is a state-of-the-art recreation center and community center."
+   },
+   {
+    "start": 424,
+    "end": 433,
+    "text": "And it's used daily by hundreds of people with disabilities. But across the street is a light rail station. At that time, the closest stations were a mile apart in either direction."
+   },
+   {
+    "start": 433,
+    "end": 438,
+    "text": "And under the hot Phoenix sun, a mile walk for persons with disabilities can be life-threatening."
+   },
+   {
+    "start": 438,
+    "end": 445,
+    "text": "So we did a workshop where I had individuals build their ideal station based on their disability -- what worked for them."
+   },
+   {
+    "start": 445,
+    "end": 452,
+    "text": "So after they did that, they worked in teams and merged their ideas to create their ultimate rail station designs."
+   },
+   {
+    "start": 452,
+    "end": 460,
+    "text": "So these solutions they created kind of helped solve their mobility challenges. So they became the advocates for this potential infill station."
+   },
+   {
+    "start": 460,
+    "end": 472,
+    "text": "So for many years they made phone calls, wrote letters, sent emails to the mayor and the councilperson until 2019, when they finally got a station built, which gives them a lot more independence to get to the center."
+   },
+   {
+    "start": 472,
+    "end": 482,
+    "text": "Plus, they saw their designs in the stations: painted crosswalks, low grade, low sidewalks, artwork, twinkly shade and landscape buffers to protect them from the street."
+   },
+   {
+    "start": 482,
+    "end": 484,
+    "text": "So through play, city planning becomes human again."
+   },
+   {
+    "start": 484,
+    "end": 492,
+    "text": "People don’t just describe it -- they show it, they feel it, and they own it. And in that moment, something shifts."
+   },
+   {
+    "start": 492,
+    "end": 499,
+    "text": "They stop being passive participants and they start being active designers, the visionaries of their own communities."
+   },
+   {
+    "start": 499,
+    "end": 506,
+    "text": "And this gives planners and the public a new way of shaping cities, not just repeating what we already have, but imagining something better."
+   },
+   {
+    "start": 506,
+    "end": 512,
+    "text": "And sometimes the most powerful tool we have to do this is to play. Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-j11fpnke5my",
+  "builtin": true,
+  "youtubeId": "j11fPNKe5mY",
+  "title": "Inside the “Play Labs” Helping Refugee Kids Heal — Erum Mariam (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 4,
+    "end": 14,
+    "text": "In August 2017, the genocide in Myanmar had exploded overnight. The military were killing Rohingya people, setting their villages on fire."
+   },
+   {
+    "start": 14,
+    "end": 18,
+    "text": "This was part of the ethnic cleansing of the Rohingya people."
+   },
+   {
+    "start": 18,
+    "end": 26,
+    "text": "The women and men who had escaped were now flooding across the border, carrying infants and young children on their backs."
+   },
+   {
+    "start": 26,
+    "end": 34,
+    "text": "Within four months, over 850,000 people crammed into refugee camps in Bangladesh, in a town called Cox's Bazar."
+   },
+   {
+    "start": 34,
+    "end": 46,
+    "text": "I am Bangladeshi, and I live in Dhaka. I have spent my career working to make sure children have access to play when everything else in their lives has been in chaos."
+   },
+   {
+    "start": 46,
+    "end": 52,
+    "text": "I have worked with children for over three decades now through BRAC, the world's largest NGO."
+   },
+   {
+    "start": 52,
+    "end": 59,
+    "text": "While the Rohingya refugees were arriving by the thousands in Bangladesh, I got an urgent call from my BRAC colleague."
+   },
+   {
+    "start": 59,
+    "end": 67,
+    "text": "He told me I had to go visit the refugee camps in Cox's Bazar and see how the children were doing."
+   },
+   {
+    "start": 67,
+    "end": 74,
+    "text": "I thought about how much those kids had been through. They saw things that no child should ever see."
+   },
+   {
+    "start": 74,
+    "end": 78,
+    "text": "I wondered how would they ever recover."
+   },
+   {
+    "start": 78,
+    "end": 85,
+    "text": "I believed play might help them reconnect with what they lost: their culture and their sense of home."
+   },
+   {
+    "start": 85,
+    "end": 95,
+    "text": "I believed play might heal them. And what we discovered over time was that it was not just any kind of play that would help them heal."
+   },
+   {
+    "start": 95,
+    "end": 107,
+    "text": "It was specifically play from their own Rohingya culture that helped them feel pride, gain confidence and experience joy after being violently forced to leave behind their home."
+   },
+   {
+    "start": 107,
+    "end": 115,
+    "text": "So I'll go back to the beginning. After that phone call in 2017, I traveled to the camps in Cox's Bazar."
+   },
+   {
+    "start": 115,
+    "end": 122,
+    "text": "Aid workers had set up safe spaces for the children. I found children drawing guns in their art."
+   },
+   {
+    "start": 122,
+    "end": 131,
+    "text": "That was not unusual, but I saw something that surprised me. Someone had donated Scrabble sets and Uno cards for the children."
+   },
+   {
+    "start": 131,
+    "end": 139,
+    "text": "It was a generous gesture, but the children had never seen these games before. They didn’t know the rules. They didn’t speak the language."
+   },
+   {
+    "start": 139,
+    "end": 142,
+    "text": "Even the adult facilitators didn't know how to play."
+   },
+   {
+    "start": 142,
+    "end": 152,
+    "text": "They were arranging the Scrabble tiles into patterns because that's what made sense to them. Standing there, I thought, there's got to be a better way."
+   },
+   {
+    "start": 152,
+    "end": 161,
+    "text": "These kids were used to wide-open spaces with trees and flowers, and now they were crammed into a refugee camp with a million other people."
+   },
+   {
+    "start": 161,
+    "end": 170,
+    "text": "Every shelter was a copy-paste of the next: bamboo frames, tin roof, blue and black plastic tarp held back the monsoon rain."
+   },
+   {
+    "start": 170,
+    "end": 179,
+    "text": "The air smelled like still water and human waste. But none of the kids ever complained. And there were no signs of frustration."
+   },
+   {
+    "start": 179,
+    "end": 187,
+    "text": "Instead, some kids were just withdrawn. Others were restless. Some wouldn't engage with kids or with adults."
+   },
+   {
+    "start": 187,
+    "end": 192,
+    "text": "This was painful to watch, but typical of kids who have gone through such extreme conditions."
+   },
+   {
+    "start": 192,
+    "end": 202,
+    "text": "But even the kids who were withdrawn would come alive and express more joy when they were playing in a certain way: the Rohingya way."
+   },
+   {
+    "start": 202,
+    "end": 210,
+    "text": "So for the next few months, we watched them and we asked lots of questions. What did you play in Myanmar?"
+   },
+   {
+    "start": 210,
+    "end": 215,
+    "text": "How did you play it? How did you decorate your home? Why? What does it mean?"
+   },
+   {
+    "start": 215,
+    "end": 220,
+    "text": "Children, parents, grandparents and siblings would show and tell us."
+   },
+   {
+    "start": 220,
+    "end": 227,
+    "text": "From the kids, we heard the stories their grandparents told. We heard rhymes that their siblings knew by heart."
+   },
+   {
+    "start": 227,
+    "end": 239,
+    "text": "We watched physical games that their parents did when they were little, and we watched them make traditional Rohingya art, the kind of art that would be hanging in every household back home."
+   },
+   {
+    "start": 239,
+    "end": 247,
+    "text": "And from that, we built what we now call the “Humanitarian Play Lab:” small welcoming spaces for kids three to five,"
+   },
+   {
+    "start": 247,
+    "end": 257,
+    "text": "decorated by the Rohingya community itself, with hand-embroidered cloth hanging from the ceiling and artwork of flowers and homes and animals,"
+   },
+   {
+    "start": 257,
+    "end": 262,
+    "text": "images that the children recognize from a life they were forced to leave behind."
+   },
+   {
+    "start": 262,
+    "end": 271,
+    "text": "Each Play Lab is facilitated by young Rohingya women, who spend up to five hours simply playing with the kids."
+   },
+   {
+    "start": 271,
+    "end": 279,
+    "text": "Each Play Lab is also supported by other women trained in psychosocial support to help kids manage their emotions."
+   },
+   {
+    "start": 279,
+    "end": 285,
+    "text": "At 9am, those kids leave their home to walk to the Play Lab through narrow passageways."
+   },
+   {
+    "start": 285,
+    "end": 291,
+    "text": "It takes them only three minutes to step into a different world while still in the camp."
+   },
+   {
+    "start": 291,
+    "end": 300,
+    "text": "A Rohingya woman, their play facilitator, greets 30 young children. She asks, \"How are we today? Are we all OK?"
+   },
+   {
+    "start": 300,
+    "end": 302,
+    "text": "Here we are, like friends and siblings."
+   },
+   {
+    "start": 302,
+    "end": 312,
+    "text": "At home, respect those who are older and love those younger.\" Then she asks, \"Who wants to lead the rhyme?\" One child steps forward to lead."
+   },
+   {
+    "start": 312,
+    "end": 314,
+    "text": "Hands are up, bodies move."
+   },
+   {
+    "start": 314,
+    "end": 323,
+    "text": "They chant, they play, they jump, they giggle, they listen to stories, they draw. One of the girls is Noor."
+   },
+   {
+    "start": 323,
+    "end": 332,
+    "text": "Noor is just eight years old. Five years ago, Noor was undernourished, withdrawn and shy. She was physically weak with continuous diarrhea."
+   },
+   {
+    "start": 332,
+    "end": 341,
+    "text": "When Noor started coming to the Play Lab at the age of three, she sat quietly. She watched. Then she learned the rope game from the facilitator."
+   },
+   {
+    "start": 341,
+    "end": 345,
+    "text": "The game she plays is a traditional Rohingya one."
+   },
+   {
+    "start": 345,
+    "end": 354,
+    "text": "Two kids hold a long rope, flipping it back and forth, while Noor leaps over it without touching it, reciting a rhyme while she's jumping."
+   },
+   {
+    "start": 354,
+    "end": 363,
+    "text": "She's tracking the rope, she's controlling her feet and she keeps the words coming, all at once. Noor kept playing."
+   },
+   {
+    "start": 363,
+    "end": 365,
+    "text": "As she played, she became stronger."
+   },
+   {
+    "start": 365,
+    "end": 377,
+    "text": "Her mother noticed that Noor became less shy and confident, and once Noor learned it, her mother encouraged her, telling her to jump higher, go further, be bolder."
+   },
+   {
+    "start": 377,
+    "end": 385,
+    "text": "When you watch her jump rope, you forget for a moment where you are. She doesn't just jump. She flies."
+   },
+   {
+    "start": 385,
+    "end": 391,
+    "text": "Now Noor walks around the camp with a rope in her hand, just in case she finds a space to jump."
+   },
+   {
+    "start": 391,
+    "end": 401,
+    "text": "She may still be shy to speak to strangers, but she will jump in front of any audience. That's not a small thing for a kid who used to fade into the background."
+   },
+   {
+    "start": 401,
+    "end": 407,
+    "text": "Noor's mother played this game as a girl. \"This is not a Bangladeshi game,\" she says."
+   },
+   {
+    "start": 407,
+    "end": 414,
+    "text": "\"We Rohingya call this 'Rosi Fal Doní.' This has made my daughter stronger. She's not scared anymore."
+   },
+   {
+    "start": 414,
+    "end": 421,
+    "text": "She has courage.\" Then there is Muhammad. Muhammad is about seven years old."
+   },
+   {
+    "start": 421,
+    "end": 430,
+    "text": "He lives with his parents and four siblings, and he is known as the seesaw boy in his neighborhood. This game is not the seesaw that we imagine."
+   },
+   {
+    "start": 430,
+    "end": 439,
+    "text": "The Rohingya seesaw is where two kids wrap their legs around each other like acrobats and swing together, going up and down."
+   },
+   {
+    "start": 439,
+    "end": 447,
+    "text": "At the Play Lab, he learned something that was even more important than the skill to balance during the game."
+   },
+   {
+    "start": 447,
+    "end": 456,
+    "text": "Muhammad learned that he needs to be careful while playing the seesaw game. One wrong move and the other kid will get hurt."
+   },
+   {
+    "start": 456,
+    "end": 460,
+    "text": "Children learn to pay attention to someone else's body before their own."
+   },
+   {
+    "start": 460,
+    "end": 471,
+    "text": "So he prefers not to play with the younger kids, not because he doesn't want to, but because he is concerned that he might hurt them because of his strength."
+   },
+   {
+    "start": 471,
+    "end": 479,
+    "text": "Playing taught him to pay attention to how others might feel. He became more thoughtful of his mother and his younger siblings."
+   },
+   {
+    "start": 479,
+    "end": 491,
+    "text": "When he gets biscuits in school, he chooses to bring for his younger siblings instead, and he cleans the house and washes the pots so that his mother can get some rest."
+   },
+   {
+    "start": 491,
+    "end": 498,
+    "text": "He hopes to be a teacher someday. Now let's talk about Tuhinur. Tuhinur is four years old."
+   },
+   {
+    "start": 498,
+    "end": 506,
+    "text": "As a two-year-old, she was shy and quiet. Other children teased her and called her Fuli, meaning fat. She never responded."
+   },
+   {
+    "start": 506,
+    "end": 509,
+    "text": "She cried silently to her mother."
+   },
+   {
+    "start": 509,
+    "end": 514,
+    "text": "Her mother, Yasmin, worried how she would raise her daughter to be more assertive."
+   },
+   {
+    "start": 514,
+    "end": 519,
+    "text": "When Yasmin became a facilitator at the Play Lab, she brought Tuhinur with her."
+   },
+   {
+    "start": 519,
+    "end": 530,
+    "text": "Soon, Yasmin noticed that Tuhinur would be the first to raise her hand to lead the Kabia, a traditional Rohingya rhyme with hand movements and body gestures."
+   },
+   {
+    "start": 530,
+    "end": 538,
+    "text": "Tuhinur learned the entire rhyme and when and how to move her body and when and how to add hand movements."
+   },
+   {
+    "start": 538,
+    "end": 541,
+    "text": "She now leads the Kabia."
+   },
+   {
+    "start": 541,
+    "end": 551,
+    "text": "She stands at the front, reciting the words in a clear, loud voice and moving her hand and body in a way that the other kids follow."
+   },
+   {
+    "start": 551,
+    "end": 556,
+    "text": "Some of those following her are older. She doesn't seem to notice."
+   },
+   {
+    "start": 556,
+    "end": 564,
+    "text": "Leading the Kabia meant doing this perfectly so that others could learn and follow. She became the lead at age three."
+   },
+   {
+    "start": 564,
+    "end": 572,
+    "text": "Tuhinur loves leading the rhyme so much that she will practice at night with her shadow on the bamboo wall and dance with it."
+   },
+   {
+    "start": 572,
+    "end": 580,
+    "text": "Yasmin says Tuhinur is bold and no one can tease her anymore."
+   },
+   {
+    "start": 580,
+    "end": 590,
+    "text": "These are just a few examples, and we've been running the Play Lab since 2017, reaching 50,000 children across 350 humanitarian Play Labs in Cox's Bazar."
+   },
+   {
+    "start": 590,
+    "end": 594,
+    "text": "We've also used this approach in the Rhino refugee camp in Uganda."
+   },
+   {
+    "start": 594,
+    "end": 605,
+    "text": "We've been working on it for the last five years and will be scaling and setting up 150 Play Labs, reaching 63,000 children in Uganda."
+   },
+   {
+    "start": 605,
+    "end": 608,
+    "text": "I believe this work really matters."
+   },
+   {
+    "start": 608,
+    "end": 615,
+    "text": "The Play Lab helps children to get ready to enter school feeling confident and proud."
+   },
+   {
+    "start": 615,
+    "end": 622,
+    "text": "When I visit the camp now, parents say “Shukriya,” or thank you, for recognizing Rohingya play."
+   },
+   {
+    "start": 622,
+    "end": 628,
+    "text": "The children here didn't choose to be refugees. They didn't choose to leave behind their home and where they belonged."
+   },
+   {
+    "start": 628,
+    "end": 635,
+    "text": "But through play, we’ve helped them rediscover their own culture -- the Rohingya culture."
+   },
+   {
+    "start": 635,
+    "end": 646,
+    "text": "And in doing so, they showed us something extraordinary: their ability to find confidence, joy and pride, even when a place is so unfamiliar."
+   },
+   {
+    "start": 646,
+    "end": 656,
+    "text": "And that is something that every child deserves, not just the children in Cox's Bazar. Every child everywhere deserves the right to play their own play."
+   },
+   {
+    "start": 656,
+    "end": 662,
+    "text": "Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-wv9wtfgidxq",
+  "builtin": true,
+  "youtubeId": "Wv9wTfGidXQ",
+  "title": "The Art of Disagreeing with Dignity — Tami Pyfer (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 10,
+    "text": "When I was working as the education policy advisor for the governor of Utah, I was approached by a group of elementary school students who reached out asking for my help."
+   },
+   {
+    "start": 10,
+    "end": 18,
+    "text": "These young entrepreneurs were learning how to create their own businesses, and they had decided to create a portrait business."
+   },
+   {
+    "start": 18,
+    "end": 24,
+    "text": "If you sent them a photo and $6, they would sketch your portrait."
+   },
+   {
+    "start": 24,
+    "end": 32,
+    "text": "Well I was eager to support these students, and so I sent this photo of my oldest son. He's a musician."
+   },
+   {
+    "start": 32,
+    "end": 41,
+    "text": "And I've always thought that this picture really captured his personality. So I sent in my $6 and waited. This is what I got back."
+   },
+   {
+    "start": 41,
+    "end": 50,
+    "text": "(Laughter and applause) How fantastic is this, right?"
+   },
+   {
+    "start": 50,
+    "end": 56,
+    "text": "The blue beard, the whole vibe. My son loved this so much that it's hanging in his studio."
+   },
+   {
+    "start": 56,
+    "end": 65,
+    "text": "(Laughter) I loved it so much, I wanted them to draw me. So I sent this photo of my husband and me."
+   },
+   {
+    "start": 65,
+    "end": 71,
+    "text": "We were out to dinner for my birthday. It's one of my favorite photos. For $6, this is what I got back."
+   },
+   {
+    "start": 71,
+    "end": 83,
+    "text": "(Laughter) Ouch."
+   },
+   {
+    "start": 83,
+    "end": 92,
+    "text": "(Laughter) It can be a little painful when you realize that the way you see yourself is dramatically --"
+   },
+   {
+    "start": 92,
+    "end": 96,
+    "text": "(Laughter) Dramatically different from how other people see you."
+   },
+   {
+    "start": 96,
+    "end": 101,
+    "text": "But that gap, that difference in perspective, can also be powerful."
+   },
+   {
+    "start": 101,
+    "end": 110,
+    "text": "Because when we learn to see ourselves through a new lens, it can open a path to growth. And it just might be the key to strengthening democracy."
+   },
+   {
+    "start": 110,
+    "end": 117,
+    "text": "A few years ago, my family was struggling, not because we didn't love each other, but because like a lot of families,"
+   },
+   {
+    "start": 117,
+    "end": 125,
+    "text": "our political differences had started to impact the way we interacted with each other. We're a politically diverse family."
+   },
+   {
+    "start": 125,
+    "end": 128,
+    "text": "I have five kids who belong to five political parties."
+   },
+   {
+    "start": 128,
+    "end": 139,
+    "text": "(Laughter) I have an independent, a Democrat, a Democratic socialist, a libertarian and a Republican."
+   },
+   {
+    "start": 139,
+    "end": 142,
+    "text": "And my husband and I have different political views as well."
+   },
+   {
+    "start": 142,
+    "end": 149,
+    "text": "He is an unaffiliated conservative, and I am a moderate Republican. We're basically our own focus group."
+   },
+   {
+    "start": 149,
+    "end": 155,
+    "text": "(Laughter) I've always considered raising kids with independent views a parenting win."
+   },
+   {
+    "start": 155,
+    "end": 165,
+    "text": "(Applause) But during this time, it didn't feel like anyone was winning."
+   },
+   {
+    "start": 165,
+    "end": 167,
+    "text": "Conversations got tense."
+   },
+   {
+    "start": 167,
+    "end": 174,
+    "text": "Sometimes we argued, but mostly we just avoided talking about anything that could stir controversy."
+   },
+   {
+    "start": 174,
+    "end": 182,
+    "text": "our Thanksgiving dinners, we implemented the no-politics rule. But even then, an unguarded comment could break the truce."
+   },
+   {
+    "start": 182,
+    "end": 191,
+    "text": "Slowly, I recognized something else coming into our conversations and our interactions. It was more than disagreement."
+   },
+   {
+    "start": 191,
+    "end": 198,
+    "text": "It was more than conflict. It was contempt. Now we’re living in a culture of contempt."
+   },
+   {
+    "start": 198,
+    "end": 206,
+    "text": "You see it everywhere: on social media, on cable news, on talk radio and especially in politics."
+   },
+   {
+    "start": 206,
+    "end": 214,
+    "text": "Contempt is this feeling that you're better than those people, that their views aren't just wrong, but dangerous."
+   },
+   {
+    "start": 214,
+    "end": 218,
+    "text": "And they’re not just mistaken -- they're evil."
+   },
+   {
+    "start": 218,
+    "end": 225,
+    "text": "And when contempt enters a conversation, everything changes. It changes the way we see each other. It erodes trust."
+   },
+   {
+    "start": 225,
+    "end": 234,
+    "text": "It weakens relationships and divides communities. Over time, it damages democracy itself."
+   },
+   {
+    "start": 234,
+    "end": 242,
+    "text": "The antidote to contempt is dignity. Dignity is the inherent worth of every human being."
+   },
+   {
+    "start": 242,
+    "end": 248,
+    "text": "Not because of what we believe, not because of what we achieve, but because we are human."
+   },
+   {
+    "start": 248,
+    "end": 256,
+    "text": "And if contempt says, “I see myself above you,” dignity says, “I see myself in you.”"
+   },
+   {
+    "start": 256,
+    "end": 260,
+    "text": "And when contempt pulls us apart, dignity can bring us back together."
+   },
+   {
+    "start": 260,
+    "end": 265,
+    "text": "In our families, our communities and our country."
+   },
+   {
+    "start": 265,
+    "end": 274,
+    "text": "Now if contempt is so damaging and dignity is so healing, what if we had a way to see both more clearly?"
+   },
+   {
+    "start": 274,
+    "end": 285,
+    "text": "That question led my colleagues and me to create something called “The Dignity Index.” It’s a simple scale that measures how we treat each other, or the language that we use when we disagree."
+   },
+   {
+    "start": 285,
+    "end": 293,
+    "text": "The scale goes from one to eight, and on one side of the scale is contempt. This is where we dismiss others."
+   },
+   {
+    "start": 293,
+    "end": 302,
+    "text": "Maybe we mock them, we dehumanize, and we ultimately condone or even commit acts of violence and feel virtuous about it."
+   },
+   {
+    "start": 302,
+    "end": 310,
+    "text": "On the other side of the scale is dignity. Dignity is where we listen. We seek common ground."
+   },
+   {
+    "start": 310,
+    "end": 312,
+    "text": "We admit mistakes."
+   },
+   {
+    "start": 312,
+    "end": 322,
+    "text": "And we're able to see each other's humanity even in disagreement, even in conflict. Now The Dignity Index scores language, not people."
+   },
+   {
+    "start": 322,
+    "end": 330,
+    "text": "No one is a three, no one is a seven. We all have the ability to move up and down the scale every day."
+   },
+   {
+    "start": 330,
+    "end": 333,
+    "text": "Let's give it a try. Let's score this quote."
+   },
+   {
+    "start": 333,
+    "end": 340,
+    "text": "This is from Senator John McCain in his concession speech to then-Senator Barack Obama in 2008."
+   },
+   {
+    "start": 340,
+    "end": 347,
+    "text": "Senator McCain said, \"I've always believed that America offers opportunity to all who have the industry and will to seize it."
+   },
+   {
+    "start": 347,
+    "end": 351,
+    "text": "Senator Obama believes that, too.\" This score is a six."
+   },
+   {
+    "start": 351,
+    "end": 360,
+    "text": "We're always looking for those things that we have in common, the values and interests that we share, because we have more in common than we think."
+   },
+   {
+    "start": 360,
+    "end": 363,
+    "text": "Let's score this quote. This is from a political fundraising email."
+   },
+   {
+    "start": 363,
+    "end": 371,
+    "text": "\"The American Dream is under attack by the -- woke left, radical right -- fill in the blank. The fight is no longer at our doorstep."
+   },
+   {
+    "start": 371,
+    "end": 381,
+    "text": "It's entered our homes and personal lives.\" This is a two. Those people are evil and they're going to destroy everything if we let them."
+   },
+   {
+    "start": 381,
+    "end": 387,
+    "text": "They're a danger to everything that we value. We're going to score one last quote here."
+   },
+   {
+    "start": 387,
+    "end": 393,
+    "text": "This one is from Benjamin Franklin, and this was on the last night of the Constitutional Convention."
+   },
+   {
+    "start": 393,
+    "end": 401,
+    "text": "He was advocating for approval of the Constitution, even though he disagreed with several points in the Constitution, saying,"
+   },
+   {
+    "start": 401,
+    "end": 411,
+    "text": "\"I've experienced many instances of being obliged by better information or fuller consideration to change opinions, even on important subjects.\""
+   },
+   {
+    "start": 411,
+    "end": 418,
+    "text": "This is a beautiful seven -- where you're going to work with people who think differently than you do."
+   },
+   {
+    "start": 418,
+    "end": 426,
+    "text": "That you’re going to be open to admitting that you might’ve made a mistake, or that you changed your mind. That's how you use the Dignity Index."
+   },
+   {
+    "start": 426,
+    "end": 429,
+    "text": "See how easy it is?"
+   },
+   {
+    "start": 429,
+    "end": 433,
+    "text": "Now when we first created the Dignity Index, we designed it to score political speech."
+   },
+   {
+    "start": 433,
+    "end": 441,
+    "text": "And that's how most people tend to think about it when they start to learn the scale. As a tool for judging others."
+   },
+   {
+    "start": 441,
+    "end": 449,
+    "text": "Their senator, maybe their boss, maybe their spouse. But then something unexpected happens."
+   },
+   {
+    "start": 449,
+    "end": 457,
+    "text": "They remember a conversation they may been dismissed or mocked someone because of their views, or they rolled their eyes."
+   },
+   {
+    "start": 457,
+    "end": 461,
+    "text": "And they think, \"Oh wow, that was contempt."
+   },
+   {
+    "start": 461,
+    "end": 466,
+    "text": "And that was me.\" We call this the mirror effect."
+   },
+   {
+    "start": 466,
+    "end": 476,
+    "text": "It's the moment we see our own role in division and realize we can choose something better. Because when we use contempt, it's hard to see it."
+   },
+   {
+    "start": 476,
+    "end": 483,
+    "text": "But once we see it, it becomes harder to use it. And The Dignity Index helps us see it."
+   },
+   {
+    "start": 483,
+    "end": 491,
+    "text": "That shift can change a political conversation. It can also change a workplace or a community, even a family."
+   },
+   {
+    "start": 491,
+    "end": 499,
+    "text": "Earlier, I introduced my family by their political labels. But those beliefs are just a small part of who they really are."
+   },
+   {
+    "start": 499,
+    "end": 506,
+    "text": "My kids are also thoughtful, loyal,"
+   },
+   {
+    "start": 506,
+    "end": 514,
+    "text": "creative, generous, genuine. My husband is steadfast."
+   },
+   {
+    "start": 514,
+    "end": 525,
+    "text": "And me, I am determined. In the midst of our differences, we have to remind ourselves of these humanizing qualities in each other."
+   },
+   {
+    "start": 525,
+    "end": 534,
+    "text": "And sometimes it's hard work. We still do not agree on politics. But we do agree that we should treat each other with dignity."
+   },
+   {
+    "start": 534,
+    "end": 543,
+    "text": "There was one experience that really brought this home for me. I was invited to speak at a political event in a large metropolitan city."
+   },
+   {
+    "start": 543,
+    "end": 550,
+    "text": "It was my first formal presentation on the Dignity Index, and my husband had come along for support."
+   },
+   {
+    "start": 550,
+    "end": 558,
+    "text": "As we walked into the event, I looked around and realized that I should not be there."
+   },
+   {
+    "start": 558,
+    "end": 566,
+    "text": "The speeches were fiery, and the topics were the exact ones that had caused tensions between my husband and me."
+   },
+   {
+    "start": 566,
+    "end": 568,
+    "text": "I felt like these were his people."
+   },
+   {
+    "start": 568,
+    "end": 576,
+    "text": "(Laughter) And I was about to be attacked. So we sat at the back of the room and waited."
+   },
+   {
+    "start": 576,
+    "end": 585,
+    "text": "I braced myself and leaned over to my husband and said, \"A speech on dignity is not going to land here.\" And he leaned over and said, \"This is the right message."
+   },
+   {
+    "start": 585,
+    "end": 587,
+    "text": "You can do this."
+   },
+   {
+    "start": 587,
+    "end": 599,
+    "text": "Let me help you.\" And he coached me on how to speak to this group, how to connect, how to help them feel understood while not compromising what I believed."
+   },
+   {
+    "start": 599,
+    "end": 608,
+    "text": "That was a breakthrough because we couldn't have done that just a few years earlier. We would not have known how to cross that divide."
+   },
+   {
+    "start": 608,
+    "end": 612,
+    "text": "The divide in the room and the divide between us."
+   },
+   {
+    "start": 612,
+    "end": 621,
+    "text": "But we were doing the work, we were learning how to disagree with dignity. And that changed everything."
+   },
+   {
+    "start": 621,
+    "end": 629,
+    "text": "There is no America without democracy. There is no democracy without healthy debate."
+   },
+   {
+    "start": 629,
+    "end": 639,
+    "text": "And there is no healthy debate unless we treat each other with dignity. And it often begins with something as simple as looking in the mirror."
+   },
+   {
+    "start": 639,
+    "end": 647,
+    "text": "Because when we learn to see ourselves clearly, we begin choosing more dignity and less contempt."
+   },
+   {
+    "start": 647,
+    "end": 656,
+    "text": "And that small shift multiplied across families, communities and our country, is exactly what democracy needs most."
+   },
+   {
+    "start": 656,
+    "end": 665,
+    "text": "Thank you. (Cheers and applause)"
+   }
+  ]
+ },
+ {
+  "id": "builtin-zsc9b3-1kti",
+  "builtin": true,
+  "youtubeId": "Zsc9B3-1kTI",
+  "title": "The Surprising Beauty of Mosquitos — Felix Hol (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 3,
+    "text": "I think a lot of mosquitoes are actually quite pretty."
+   },
+   {
+    "start": 3,
+    "end": 8,
+    "text": "If you put a mosquito under the stereoscope and you get to, like, zoom in, you first see the whole body."
+   },
+   {
+    "start": 8,
+    "end": 15,
+    "text": "And then you zoom in more -- you get to the eyes -- they have all these little facets, and it's just really beautiful how those are arranged."
+   },
+   {
+    "start": 15,
+    "end": 23,
+    "text": "And then, you can zoom in even more on the mouthparts, and you see all the scales and the hair sticking out. I think that just looks amazing."
+   },
+   {
+    "start": 23,
+    "end": 26,
+    "text": "You know, it's a slender, beautiful insect."
+   },
+   {
+    "start": 26,
+    "end": 31,
+    "text": "(Music) My name is Felix Hol, and I’m a mosquito biotechnologist."
+   },
+   {
+    "start": 31,
+    "end": 38,
+    "text": "(Music) Everybody, like, has some relation to mosquitoes, right? Most people hate them. In a way, they are scary and dangerous."
+   },
+   {
+    "start": 38,
+    "end": 45,
+    "text": "Not the animal itself, but when a mosquito takes a blood meal from a person, and that person would be carrying a particular disease,"
+   },
+   {
+    "start": 45,
+    "end": 50,
+    "text": "then a mosquito can get infected by that pathogen, and it could transmit it to another human."
+   },
+   {
+    "start": 50,
+    "end": 55,
+    "text": "So that aspect of the mosquito, yeah, of course can be dangerous, can also be a bit scary."
+   },
+   {
+    "start": 55,
+    "end": 67,
+    "text": "(Ominous music) They have this humongous impact on society, on humans, but while they're omnipresent, there a lot of things that we really don’t understand about them."
+   },
+   {
+    "start": 67,
+    "end": 74,
+    "text": "In order to actually understand the animal well, you cannot just think, like, \"Oh, it's a superannoying animal that I hate,\" right?"
+   },
+   {
+    "start": 74,
+    "end": 79,
+    "text": "You kind of have to crawl inside the skin of the subject that you're trying to understand."
+   },
+   {
+    "start": 79,
+    "end": 90,
+    "text": "I think a certain fascination, or maybe, if you would call it, love, is at least in my case required to really get deeply into understanding how it works."
+   },
+   {
+    "start": 90,
+    "end": 96,
+    "text": "There's about 3,500 species, but only a small subset, around 90, feed on humans."
+   },
+   {
+    "start": 96,
+    "end": 104,
+    "text": "So basically, I'm sitting here, breathing out a bunch of CO2, and mosquitoes can really smell that from far away, like, tens of meters."
+   },
+   {
+    "start": 104,
+    "end": 110,
+    "text": "That activates them. They start flying, and then, they kind of surge and cast through a CO2 plume."
+   },
+   {
+    "start": 110,
+    "end": 116,
+    "text": "When they get closer to me, they switch to more, like, smelling body odors, so basically just my sweaty smell."
+   },
+   {
+    "start": 116,
+    "end": 125,
+    "text": "When get even closer, the body heat that my body radiates, that becomes a much more important cue, and of course also visual cues."
+   },
+   {
+    "start": 125,
+    "end": 132,
+    "text": "They also have taste and smell receptors on their feet, so when they’re walking on your skin, they can taste the surface of your skin."
+   },
+   {
+    "start": 132,
+    "end": 139,
+    "text": "The mosquito will tap the skin with the proboscis, and then it will slide in both a food canal and a salivary duct."
+   },
+   {
+    "start": 139,
+    "end": 146,
+    "text": "And the food canal will then, actually, just, in your skin, search for a blood vessel, and it will start drinking."
+   },
+   {
+    "start": 146,
+    "end": 156,
+    "text": "Mosquitoes feed off of humans for about, the quickest ones would be 20 seconds or so, maybe 30, and then other species may take a bit longer, like a minute or a minute and a half or so."
+   },
+   {
+    "start": 156,
+    "end": 163,
+    "text": "They have an interest this quickly, because we may just notice them, slap them and then it’s over. So that'd be sad for the mosquito."
+   },
+   {
+    "start": 163,
+    "end": 167,
+    "text": "So they're really good at doing this very stealthily and very quickly."
+   },
+   {
+    "start": 167,
+    "end": 174,
+    "text": "Whatever we do that was intended to prevent them from biting us, they will probably find ways around this, right?"
+   },
+   {
+    "start": 174,
+    "end": 180,
+    "text": "Mosquitoes are adapting really rapidly to the pressures that we as humans put on them."
+   },
+   {
+    "start": 180,
+    "end": 187,
+    "text": "I think we really have to keep that in mind when we're trying to, you know, reduce the burden of mosquito-borne diseases."
+   },
+   {
+    "start": 187,
+    "end": 190,
+    "text": "Insecticides, of course, are designed to kill mosquitoes."
+   },
+   {
+    "start": 190,
+    "end": 195,
+    "text": "But given that they've been in the environment so much, mosquitoes are now resistant to them."
+   },
+   {
+    "start": 195,
+    "end": 204,
+    "text": "And we've actually done some recent work where we have preliminary data that suggests that mosquitoes, when they don't die of some of these insecticides, it makes them hyperactive."
+   },
+   {
+    "start": 204,
+    "end": 206,
+    "text": "So they start actually flying more."
+   },
+   {
+    "start": 206,
+    "end": 215,
+    "text": "So we don't know yet if that also translates into the mosquitoes biting more people, but you can imagine that when they're hyperactive, they may fly more and bite more people."
+   },
+   {
+    "start": 215,
+    "end": 223,
+    "text": "So like that, you can see that, sometimes, an intervention that is intended to do one thing may even actually induce another type of behavior"
+   },
+   {
+    "start": 223,
+    "end": 228,
+    "text": "in an insect like a mosquito that is actually counterproductive."
+   },
+   {
+    "start": 228,
+    "end": 233,
+    "text": "The lab is located in Nijmegen, in the Netherlands, at Radboud University Medical Center."
+   },
+   {
+    "start": 233,
+    "end": 242,
+    "text": "We are trying to build new technology to make, like, unknown biology of mosquitoes visible."
+   },
+   {
+    "start": 242,
+    "end": 246,
+    "text": "One of the interesting things we built is the biteOscope."
+   },
+   {
+    "start": 246,
+    "end": 253,
+    "text": "It is a kind of like an imaging setup in which we built a thing we like to think of as a skin mimic."
+   },
+   {
+    "start": 253,
+    "end": 263,
+    "text": "So to you and me, it will just look like a piece of plastic, but for a mosquito, it actually just has all the key components that the mosquito needs to think that it's like real skin."
+   },
+   {
+    "start": 263,
+    "end": 271,
+    "text": "So they can land on this, they can walk around, they can bite it, and then when they bite it, they actually slide their mouthparts into this artificial blood meal."
+   },
+   {
+    "start": 271,
+    "end": 278,
+    "text": "And we can film them while they're doing this. And we can get really high-resolution footage. And then, we can really accurately study their behavior."
+   },
+   {
+    "start": 278,
+    "end": 288,
+    "text": "For instance, how do they bite? How often do they bite? Does that depend on whether they're infected? Does that depend on particular compounds that we can put on this fake skin surface?"
+   },
+   {
+    "start": 288,
+    "end": 292,
+    "text": "In the lab, those mosquitoes are very standardized."
+   },
+   {
+    "start": 292,
+    "end": 302,
+    "text": "We can get lots of them, and we know exactly under what conditions they were, basically, raised. But of course, they're a bit far from what we find in real nature."
+   },
+   {
+    "start": 302,
+    "end": 311,
+    "text": "We really want to address these questions in as many endemic settings as possible. So when we do fieldwork, we collect mosquitoes straight from the field."
+   },
+   {
+    "start": 311,
+    "end": 318,
+    "text": "So what we typically do is visit people's houses, we ask if we’re allowed, to collect mosquitoes at their houses."
+   },
+   {
+    "start": 318,
+    "end": 323,
+    "text": "So you just go into a house early in the morning. Mosquitoes are still kind of like resting on the wall."
+   },
+   {
+    "start": 323,
+    "end": 331,
+    "text": "I come in with my little vacuum, we vacuum the mosquitoes off the wall and then we take them to the field lab. We practice everything in an open-science fashion."
+   },
+   {
+    "start": 331,
+    "end": 339,
+    "text": "All the code, we make all of that available, open source, and we just mainly use as-cheap-as-possible components."
+   },
+   {
+    "start": 339,
+    "end": 343,
+    "text": "It really works best if others just start using our tools."
+   },
+   {
+    "start": 343,
+    "end": 348,
+    "text": "So open source and cheap, that's the main way to get it into people's hands."
+   },
+   {
+    "start": 348,
+    "end": 354,
+    "text": "(Music) About half a million people die of a mosquito-borne disease each year, and the number is actually rising."
+   },
+   {
+    "start": 354,
+    "end": 364,
+    "text": "Since they don't affect people in, for instance, Europe or North America that much, they seem to be getting much less attention than they maybe should."
+   },
+   {
+    "start": 364,
+    "end": 376,
+    "text": "My hope for the future is that we'll be able to use insights about how mosquitoes actually work to reduce the burden of mosquito-borne diseases."
+   },
+   {
+    "start": 376,
+    "end": 384,
+    "text": "So while I find mosquitoes very fascinating and intriguing, I do want them to stop, like, actually making people sick."
+   },
+   {
+    "start": 384,
+    "end": 390,
+    "text": "So it's not just putting out the next insecticide that, in a couple of years, they'll be resistant to again."
+   },
+   {
+    "start": 390,
+    "end": 399,
+    "text": "We can use everything that we've learned about them to come up with strategies that allow us to really, sustainably, curb the spread."
+   },
+   {
+    "start": 399,
+    "end": 409,
+    "text": "We've learned a lot over the past, like, decades or even longer. But with every single thing we learn, that will pull open another 70 questions."
+   },
+   {
+    "start": 409,
+    "end": 418,
+    "text": "So in that sense, yeah, this is a never-ending story."
+   }
+  ]
+ },
+ {
+  "id": "builtin-vgom8nqpld4",
+  "builtin": true,
+  "youtubeId": "VgOm8nqPlD4",
+  "title": "Want Someone to Change? Ask This Question — Philip Jameson (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 0,
+    "end": 5,
+    "text": "A few years ago, I was speaking with a business leader who was frustrated."
+   },
+   {
+    "start": 5,
+    "end": 14,
+    "text": "He was always pitching new ideas to his team on how they could work together better and faster. But his team didn't seem to take up those ideas very often."
+   },
+   {
+    "start": 14,
+    "end": 19,
+    "text": "At the end of our conversation, he said something that stayed with me."
+   },
+   {
+    "start": 19,
+    "end": 29,
+    "text": "\"I don't understand why they won't just change.\" In my work as a consultant, I've watched people ask their colleagues to change in a million different ways."
+   },
+   {
+    "start": 29,
+    "end": 38,
+    "text": "It's \"I want you to change the way you write that report,\" or \"I want you to use these new inputs in your demand forecast.\""
+   },
+   {
+    "start": 38,
+    "end": 46,
+    "text": "Or sometimes, \"I want you to meet with your manager more often.\" They're different in detail, but they're the same in spirit."
+   },
+   {
+    "start": 46,
+    "end": 55,
+    "text": "It's people asking other people to do things differently. Sometimes it works, and sometimes it doesn’t. But why?"
+   },
+   {
+    "start": 55,
+    "end": 64,
+    "text": "Why do some asks succeed when other asks fail? What's the secret to getting the people you work with to change?"
+   },
+   {
+    "start": 64,
+    "end": 71,
+    "text": "After years of interacting with business leaders, behavioral scientists, thousands of employees, here's what I found."
+   },
+   {
+    "start": 71,
+    "end": 79,
+    "text": "There are two types of people who want their coworkers to change, and I call them the dreamers and the detectives."
+   },
+   {
+    "start": 79,
+    "end": 84,
+    "text": "The dreamers mostly ask one question: Why wouldn’t people do it?"
+   },
+   {
+    "start": 84,
+    "end": 91,
+    "text": "Dreamers have a passionate belief that the new way of doing things is smarter, faster, fairer than the old way."
+   },
+   {
+    "start": 91,
+    "end": 99,
+    "text": "They think the benefits are self-evident, and they struggle to comprehend that anyone else would see it differently."
+   },
+   {
+    "start": 99,
+    "end": 102,
+    "text": "But often, the dreamers don't get their wish."
+   },
+   {
+    "start": 102,
+    "end": 109,
+    "text": "People don't change because there are too many barriers in their way. The detectives ask a different question."
+   },
+   {
+    "start": 109,
+    "end": 121,
+    "text": "Not “Why wouldn’t people do it?” but instead, “Why won’t people do it?” Detectives don't get caught up in their own feelings about why the new way of doing things is good or important."
+   },
+   {
+    "start": 121,
+    "end": 129,
+    "text": "Instead, they investigate the frictions, the disincentives that will prevent people from changing."
+   },
+   {
+    "start": 129,
+    "end": 134,
+    "text": "And consistently, it's the detectives who get better results. Here's one example."
+   },
+   {
+    "start": 134,
+    "end": 143,
+    "text": "A hotel chain wanted its staff members to use a more modern, sophisticated tool to set room prices, one that relied more on automation and machine learning."
+   },
+   {
+    "start": 143,
+    "end": 148,
+    "text": "But through good investigation, leaders learned that staff members were skeptical."
+   },
+   {
+    "start": 148,
+    "end": 155,
+    "text": "They weren't convinced that the new tool could improve on their own pricing instincts."
+   },
+   {
+    "start": 155,
+    "end": 163,
+    "text": "So they pulled together the chain's most skilled, experienced staff members and put them into an early user group for the new tool"
+   },
+   {
+    "start": 163,
+    "end": 169,
+    "text": "to signal to the organization it really was valuable. And it worked."
+   },
+   {
+    "start": 169,
+    "end": 175,
+    "text": "Before long, the vast majority of staff members who had access to the tool were using it every week."
+   },
+   {
+    "start": 175,
+    "end": 180,
+    "text": "In your own life, I'm sure there are things that you want other people to do differently."
+   },
+   {
+    "start": 180,
+    "end": 188,
+    "text": "As a detective, you can ask, “Why won’t they do it?” in a few different ways. Here's a simple one."
+   },
+   {
+    "start": 188,
+    "end": 191,
+    "text": "What knowledge and skills are people missing?"
+   },
+   {
+    "start": 191,
+    "end": 198,
+    "text": "This question roots out gaps in the information people have about the change and gaps in their own ability to play their part."
+   },
+   {
+    "start": 198,
+    "end": 207,
+    "text": "If this is the barrier, you need to give people the information and tools that they need. Here's another variant. What frictions will get in people's way?"
+   },
+   {
+    "start": 207,
+    "end": 212,
+    "text": "Sometimes people feel they don't have the time or resources to do things differently."
+   },
+   {
+    "start": 212,
+    "end": 218,
+    "text": "Sometimes other people are quietly encouraging them not to change at all."
+   },
+   {
+    "start": 218,
+    "end": 228,
+    "text": "In these cases, you have to remove the frictions, provide time, provide resources, have hard conversations with those other influential people."
+   },
+   {
+    "start": 228,
+    "end": 234,
+    "text": "One more for you to consider. Why won't people want to change?"
+   },
+   {
+    "start": 234,
+    "end": 247,
+    "text": "When people feel they don't gain anything by changing, or worse, when they feel that they have something to lose, we shouldn't be surprised when they don't change at all."
+   },
+   {
+    "start": 247,
+    "end": 256,
+    "text": "When this happens, you have to help people see things differently, alleviate their unfounded fears or show how you will personally help prevent the worst of them."
+   },
+   {
+    "start": 256,
+    "end": 260,
+    "text": "When you ask these questions, you learn a lot."
+   },
+   {
+    "start": 260,
+    "end": 267,
+    "text": "You learn that the person you're asking to run the new risk assessment is the very same person who designed the old one."
+   },
+   {
+    "start": 267,
+    "end": 276,
+    "text": "To them, the change represents a loss of status. You learn that your operations manager loves scheduling truck deliveries."
+   },
+   {
+    "start": 276,
+    "end": 284,
+    "text": "To them, the change to an automated system represents the loss of a treasured creative activity."
+   },
+   {
+    "start": 284,
+    "end": 291,
+    "text": "And once you've learned, you can act. As you get started, here are a few tips to keep in mind."
+   },
+   {
+    "start": 291,
+    "end": 294,
+    "text": "First, ask out loud."
+   },
+   {
+    "start": 294,
+    "end": 304,
+    "text": "It's good to imagine why people won't change, but it's much better to sit them down in a meeting or over coffee and actually ask them."
+   },
+   {
+    "start": 304,
+    "end": 307,
+    "text": "Second, ask more than once."
+   },
+   {
+    "start": 307,
+    "end": 318,
+    "text": "Often you won't find the complex barriers to change, like deep personal fears, until you've addressed the simple ones, like not having enough time."
+   },
+   {
+    "start": 318,
+    "end": 320,
+    "text": "Finally, never moralize."
+   },
+   {
+    "start": 320,
+    "end": 332,
+    "text": "When people aren't behaving the way you expect, it's tempting to say that they're lazy or resistant, but moralizing doesn’t help you get the thing that you want: a successful, sustained change."
+   },
+   {
+    "start": 332,
+    "end": 336,
+    "text": "By the way, you can be a detective outside the workplace as well."
+   },
+   {
+    "start": 336,
+    "end": 345,
+    "text": "Maybe you want your sister to start using the family's shared calendar, or an old friend to send more life updates. The same principles apply."
+   },
+   {
+    "start": 345,
+    "end": 351,
+    "text": "So the next time you want someone to do something differently, remember the magic question."
+   },
+   {
+    "start": 351,
+    "end": 362,
+    "text": "Don’t ask, “Why wouldn’t they do it?” Ask instead, “Why won’t they do it?” You'll be surprised how changing the question can change everything."
+   },
+   {
+    "start": 362,
+    "end": 364,
+    "text": "Thank you."
+   }
+  ]
+ },
+ {
+  "id": "builtin-pba4ozjn3cy",
+  "builtin": true,
+  "youtubeId": "Pba4OZjn3cY",
+  "title": "Why It’s So Hard to Listen When You Disagree — Emily Kasriel (TED)",
+  "channel": "TED",
+  "level": "C2",
+  "cues": [
+   {
+    "start": 4,
+    "end": 11,
+    "text": "You know, there's something quite strange going on, because most of us believe we should be better listeners,"
+   },
+   {
+    "start": 11,
+    "end": 18,
+    "text": "but, as I found in my research, we find it so hard, especially when we disagree."
+   },
+   {
+    "start": 18,
+    "end": 22,
+    "text": "There's a kind of psychological bug that gets in the way."
+   },
+   {
+    "start": 22,
+    "end": 31,
+    "text": "We fear that if we listen to people whose ideas we find unpalatable, we'll be contaminated without realizing it."
+   },
+   {
+    "start": 31,
+    "end": 39,
+    "text": "We've bought into a dangerous myth -- listening means agreeing. Listening means agreeing."
+   },
+   {
+    "start": 39,
+    "end": 46,
+    "text": "So we avoid it, and instead, we fixate on trying to explain ourselves more loudly, more fiercely, more insistently."
+   },
+   {
+    "start": 46,
+    "end": 56,
+    "text": "\"If only they'd understand.\" You know, I should know, because I threw away a once-in-a-lifetime opportunity"
+   },
+   {
+    "start": 56,
+    "end": 64,
+    "text": "to understand one of Africa's most intriguing and powerful leaders, because I wasn't ready to listen."
+   },
+   {
+    "start": 64,
+    "end": 70,
+    "text": "So let me tell you about a time when I was in Ethiopia, reporting for the BBC at the start of my career."
+   },
+   {
+    "start": 70,
+    "end": 80,
+    "text": "I landed an interview with its president and later prime minister, Meles Zenawi. I was so proud. This was my big scoop."
+   },
+   {
+    "start": 80,
+    "end": 84,
+    "text": "But it was also a time when his opponents were tortured or disappeared."
+   },
+   {
+    "start": 84,
+    "end": 94,
+    "text": "So the president, he was keen to talk about his record crop production of maize, of sorghum and barley, critical in a country with a history of famine."
+   },
+   {
+    "start": 94,
+    "end": 100,
+    "text": "But I refused to listen, incessantly circling back to human rights."
+   },
+   {
+    "start": 100,
+    "end": 107,
+    "text": "To be honest, my questions, they were masks for my desire to confront the president. And what did he do?"
+   },
+   {
+    "start": 107,
+    "end": 116,
+    "text": "He edged further and further away from me, behind his vast wooden desk, and then cut the interview early."
+   },
+   {
+    "start": 116,
+    "end": 120,
+    "text": "You know, it wasn't so much that I was wrong to hold the president to account."
+   },
+   {
+    "start": 120,
+    "end": 133,
+    "text": "That was essential, but my lack of curiosity and my inability to listen caused him to put up his defenses, and so I walked away empty-handed."
+   },
+   {
+    "start": 133,
+    "end": 139,
+    "text": "And over the years, I've learned from my mistakes as a journalist and my work as an executive coach,"
+   },
+   {
+    "start": 139,
+    "end": 150,
+    "text": "and I've drawn on scholars and psychologists and peacebuilders, and I've woven these ideas together into a book and an approach I call Deep Listening."
+   },
+   {
+    "start": 150,
+    "end": 158,
+    "text": "Because the standard way we so often perform listening, it starves us of real connections."
+   },
+   {
+    "start": 158,
+    "end": 166,
+    "text": "We struggle to engage with our coworkers, with our family -- just ask my own --"
+   },
+   {
+    "start": 166,
+    "end": 172,
+    "text": "anyone from a different background or generation, anyone whose ideas conflict with our own."
+   },
+   {
+    "start": 172,
+    "end": 181,
+    "text": "Now you see, I think I’m rational, and my sense is that you think you're rational, but we're all driven by our judgments,"
+   },
+   {
+    "start": 181,
+    "end": 187,
+    "text": "by our emotions and our past, clinging onto the moral high ground."
+   },
+   {
+    "start": 187,
+    "end": 196,
+    "text": "The problem is that, from an early age, we've been brought up to believe that listening means agreement, that listening signals obedience."
+   },
+   {
+    "start": 196,
+    "end": 202,
+    "text": "You know, I remember my first teacher yelling at me, \"Listen to me.\" What she meant , “Obey me."
+   },
+   {
+    "start": 202,
+    "end": 209,
+    "text": "Keep quiet. Put those crayons away.\" wasn’t really an invitation to listen -- it was a command to comply."
+   },
+   {
+    "start": 209,
+    "end": 219,
+    "text": "And this muddling up of listening and agreement means that now, as adults, we fear listening to people whose ideas might disturb us."
+   },
+   {
+    "start": 219,
+    "end": 227,
+    "text": "\"Will I lose myself?\" \"Will I be forced to change my mind?\" \"Will I be changed?\""
+   },
+   {
+    "start": 227,
+    "end": 235,
+    "text": "At a primal level, it can feel scary to open ourselves up to ideas which clash with our values. And the result?"
+   },
+   {
+    "start": 235,
+    "end": 243,
+    "text": "A world in which we think it's better, even more moral, to sidestep any encounters across divides."
+   },
+   {
+    "start": 243,
+    "end": 255,
+    "text": "But in avoiding these exchanges, we only help deepen the fault lines of polarization that are tearing our families, our communities and, of course, our nations apart."
+   },
+   {
+    "start": 255,
+    "end": 256,
+    "text": "So let me give you an example."
+   },
+   {
+    "start": 256,
+    "end": 263,
+    "text": "Take the Baltic state of Latvia, which has a traumatic history of decades under Soviet rule."
+   },
+   {
+    "start": 263,
+    "end": 272,
+    "text": "And not long after the Russian full-scale invasion of Ukraine, feelings there were running deep and high, threats of reinvasion were real,"
+   },
+   {
+    "start": 272,
+    "end": 279,
+    "text": "and suspicion was falling on the one in three Latvians who spoke Russian at home."
+   },
+   {
+    "start": 279,
+    "end": 289,
+    "text": "So I was invited to train people from both communities together -- that's the Latvians and the Russian speakers -- so they could practice Deep Listening to someone from the other side."
+   },
+   {
+    "start": 289,
+    "end": 297,
+    "text": "But how can you listen when your feelings are so strong, and when there's so much at stake? So can I tell you about Ilona?"
+   },
+   {
+    "start": 297,
+    "end": 299,
+    "text": "She's a Russian-speaking Latvian."
+   },
+   {
+    "start": 299,
+    "end": 305,
+    "text": "And to be honest, at the start, when she started using the Deep Listening steps, it felt pretty unnatural."
+   },
+   {
+    "start": 305,
+    "end": 312,
+    "text": "It was hard for her to stay curious and accept she didn't yet know what her neighbor might be thinking."
+   },
+   {
+    "start": 312,
+    "end": 325,
+    "text": "But cautiously, she began putting the eight steps to work -- taking time out, for example, to listen to herself first, and notice what her neighbor might provoke in her."
+   },
+   {
+    "start": 325,
+    "end": 333,
+    "text": "Maybe they reminded her of a bullying older sister, so she felt eight again, powerless and trapped."
+   },
+   {
+    "start": 333,
+    "end": 337,
+    "text": "Or she might notice how judgmental she was feeling."
+   },
+   {
+    "start": 337,
+    "end": 345,
+    "text": "\"That neighbor. She's selfish, for sure.\" Or she might realize that she'd projected,"
+   },
+   {
+    "start": 345,
+    "end": 352,
+    "text": "like most of us, the parts of herself she found hardest to accept onto her neighbor."
+   },
+   {
+    "start": 352,
+    "end": 358,
+    "text": "Because after all, we see the world not as it is, but as we are."
+   },
+   {
+    "start": 358,
+    "end": 369,
+    "text": "Slowly, Ilona learns to put her own stuff aside so she could be more present with whatever unfolded, whatever her neighbor wanted to share."
+   },
+   {
+    "start": 369,
+    "end": 379,
+    "text": "She didn't manage it every time, mind -- some conversationsstill left her tight-jawed and defensive, but she began to notice that in the moment."
+   },
+   {
+    "start": 379,
+    "end": 382,
+    "text": "And then, she experimented with something simple."
+   },
+   {
+    "start": 382,
+    "end": 387,
+    "text": "(Silence) I meant to do that. Silence."
+   },
+   {
+    "start": 387,
+    "end": 396,
+    "text": "The warm, empathetic kind, to allow her neighbor to reflect more, and give Ilona a chance to make more sense of their perspective."
+   },
+   {
+    "start": 396,
+    "end": 405,
+    "text": "Ilona found out that she could tap into something called your “Third Ear,” which is about tuning into what's important but unspoken."
+   },
+   {
+    "start": 405,
+    "end": 417,
+    "text": "And I like to think the Third Ear is located just next to our heart, and our Third Ear can be more insightful than our conscious intelligence, which relies on the two ears either side of our brain."
+   },
+   {
+    "start": 417,
+    "end": 427,
+    "text": "Afterwards, Ilona reflected that maybe she could enable her neighbor to feel safe so they started to trust her and shared more of their deeper story."
+   },
+   {
+    "start": 427,
+    "end": 431,
+    "text": "What Ilona discovered isn't unique to her."
+   },
+   {
+    "start": 431,
+    "end": 443,
+    "text": "We ran a big global research project with the BBC and the British Council, recruiting over 1,000 people across 100 countries to train in Deep Listening."
+   },
+   {
+    "start": 443,
+    "end": 445,
+    "text": "Something remarkable happened."
+   },
+   {
+    "start": 445,
+    "end": 455,
+    "text": "People didn’t just feel safer to expressing themselves and more connected -- they also started to question their own attitudes."
+   },
+   {
+    "start": 455,
+    "end": 463,
+    "text": "And I've seen other research that shows that when people feel truly heard, they actually soften their beliefs."
+   },
+   {
+    "start": 463,
+    "end": 472,
+    "text": "Now that’s a powerful incentive for all of us to deeply listen to others. So there's this woman, Hawraa."
+   },
+   {
+    "start": 472,
+    "end": 476,
+    "text": "She's a Lebanese Muslim, and she wanted to learn how to listen more deeply."
+   },
+   {
+    "start": 476,
+    "end": 484,
+    "text": "Now her father was determined that she restrict her friendships to those with a similar upbringing, and she carried those judgments into adulthood,"
+   },
+   {
+    "start": 484,
+    "end": 498,
+    "text": "telling me that she used to be against Syrian refugees in Lebanon, staying clear of them because some allowed their girls to get married at 11 or 13, \"not living a proper Lebanese life,\" she said."
+   },
+   {
+    "start": 498,
+    "end": 507,
+    "text": "I got to know her while training communities from Lebanon, and her breakthrough moment came when she understood, not just intellectually but emotionally,"
+   },
+   {
+    "start": 507,
+    "end": 515,
+    "text": "that listening to someone with different perspectives is not a surrender or a betrayal of your values."
+   },
+   {
+    "start": 515,
+    "end": 520,
+    "text": "Today, Hawraa has become something of a poster child for Deep Listening."
+   },
+   {
+    "start": 520,
+    "end": 526,
+    "text": "Every Tuesday, she now works with teenagers at a school for Syrian refugees."
+   },
+   {
+    "start": 526,
+    "end": 534,
+    "text": "And by listening in this new way to her students, she’s come to understand more than one perspective is possible."
+   },
+   {
+    "start": 534,
+    "end": 542,
+    "text": "\"It felt like a glimpse of light,\" she told me, though it still takes strength, patience and an open heart."
+   },
+   {
+    "start": 542,
+    "end": 550,
+    "text": "Hawraa is aware of the tensions which still exist between her ideas and those of others, she's still passionately against child marriages,"
+   },
+   {
+    "start": 550,
+    "end": 560,
+    "text": "but she's finding ways to try harder to open and deepen her understanding, while keeping true to her values."
+   },
+   {
+    "start": 560,
+    "end": 563,
+    "text": "Now I have a piece of good news for you."
+   },
+   {
+    "start": 563,
+    "end": 569,
+    "text": "You don't need to live in a conflict zone to practice Deep Listening while disagreeing."
+   },
+   {
+    "start": 569,
+    "end": 578,
+    "text": "So I'd like to offer you a small, slightly risky experiment. I'd like you to think of someone you know who sees the world differently."
+   },
+   {
+    "start": 578,
+    "end": 591,
+    "text": "Not the most extreme case, but someone the disagreement really stings, and then take time out to deeply listen to them with as much curiosity and openness as you can manage."
+   },
+   {
+    "start": 591,
+    "end": 597,
+    "text": "Notice your discomfort. Notice your resistance."
+   },
+   {
+    "start": 597,
+    "end": 604,
+    "text": "And notice, too, if you have the courage to move past both, even if it feels a little awkward."
+   },
+   {
+    "start": 604,
+    "end": 613,
+    "text": "I’ve found that, over time, these experiences make me feel more alive as I open myself up to profoundly connecting with another person,"
+   },
+   {
+    "start": 613,
+    "end": 619,
+    "text": "whatever their beliefs, and giving them the gift of feeling truly heard."
+   },
+   {
+    "start": 619,
+    "end": 628,
+    "text": "So Deep Listening, it's about respect for the other person's dignity and the fullness of their humanity, whatever they stand for."
+   },
+   {
+    "start": 628,
+    "end": 643,
+    "text": "And now, with the stakes quite so high in our polarized times, just think what might be possible if we firmly and permanently separated listening from agreement."
+   },
+   {
+    "start": 643,
+    "end": 644,
+    "text": "Thank you."
+   },
+   {
+    "start": 644,
+    "end": 648,
+    "text": "(Cheers and applause) Thank you."
    }
   ]
  }
