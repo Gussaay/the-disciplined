@@ -15,7 +15,7 @@ import { dailyTargets } from '../lib/nutrition';
 import { exportAll, importAll } from '../lib/store';
 import { downloadText, isNative, openUrl } from '../lib/native';
 import { askAI } from '../lib/ai';
-import { clearReminders, lastReminderDiag, notificationPermission, remindersSupported, sendTestAlarm } from '../lib/notify';
+import { clearReminders, exactAlarmStatus, lastReminderDiag, notificationPermission, openExactAlarmSettings, remindersSupported, sendTestAlarm } from '../lib/notify';
 import { dayKey } from '../lib/dates';
 
 const NONE = {};
@@ -331,10 +331,25 @@ export default function Settings() {
   };
 
   const [permState, setPermState] = useState('');
+  const [exactState, setExactState] = useState('');
   useEffect(() => {
-    if (reminders.enabled === true) notificationPermission().then(setPermState).catch(() => {});
+    if (reminders.enabled === true) {
+      notificationPermission().then(setPermState).catch(() => {});
+      exactAlarmStatus().then(setExactState).catch(() => {});
+    }
   }, [reminders.enabled]);
   const diag = reminders.enabled === true ? lastReminderDiag() : null;
+
+  const openExact = async () => {
+    const s = await openExactAlarmSettings();
+    setExactState(s);
+    toast(
+      s === 'granted'
+        ? L('Exact alarms are allowed now. Reopen the app once so every reminder is re-set exactly, then try the test alarm.', 'أصبحت المنبّهات الدقيقة مسموحاً بها الآن. أعد فتح التطبيق مرة ليعاد ضبط كل التذكيرات بدقة، ثم جرّب المنبّه التجريبي.')
+        : L('Exact alarms are still off — Android may delay your alarms.', 'المنبّهات الدقيقة ما زالت مغلقة — قد يؤخّر أندرويد منبّهاتك.'),
+      s === 'granted' ? undefined : 'error',
+    );
+  };
 
   const testAlarm = async () => {
     try {
@@ -491,6 +506,19 @@ export default function Settings() {
                       ? L('⚠ The last attempt was refused — notifications are blocked for the app.', '⚠ رُفضت آخر محاولة — الإشعارات محظورة للتطبيق.')
                       : L('Reminders get set when the app opens.', 'تُضبط التذكيرات عند فتح التطبيق.')}
               </p>
+              {exactState === 'denied' && (
+                <>
+                  <p className="text-sm font-bold">
+                    {L('⚠ Exact alarms are not allowed yet — this is the usual reason alarms arrive late or not at all. Android keeps this switch outside the app:', '⚠ المنبّهات الدقيقة غير مسموح بها بعد — وهذا هو السبب المعتاد لتأخّر المنبّهات أو عدم وصولها. أندرويد يضع هذا المفتاح خارج التطبيق:')}
+                  </p>
+                  <button className="btn-primary w-full" onClick={openExact}>
+                    {L('Allow exact alarms — open the setting', 'اسمح بالمنبّهات الدقيقة — افتح الإعداد')}
+                  </button>
+                </>
+              )}
+              {exactState === 'granted' && (
+                <p className="text-sm font-bold">{L('✓ Exact alarms are allowed — alarms can ring at their exact moment.', '✓ المنبّهات الدقيقة مسموح بها — يمكن للمنبّهات أن ترن في لحظتها تماماً.')}</p>
+              )}
               <button className="btn-soft w-full" onClick={testAlarm}>
                 {L('Send a test alarm', 'أرسل منبّهاً تجريبياً')}
               </button>

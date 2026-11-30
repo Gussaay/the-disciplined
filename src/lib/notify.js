@@ -132,6 +132,34 @@ export async function clearReminders() {
   return setReminders([]);
 }
 
+/**
+ * Android's exact-alarms permission ('granted' | 'denied' | 'web' |
+ * 'unknown'). Without it the system may delay an alarm well past its
+ * moment — on Android 12+ it is NOT granted to a new app by default,
+ * and no amount of scheduling inside the app can change that; the
+ * owner grants it on the system's "Alarms & reminders" page.
+ */
+export async function exactAlarmStatus() {
+  if (!isNative) return 'web';
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    if (!LocalNotifications.checkExactNotificationSetting) return 'unknown';
+    const s = await LocalNotifications.checkExactNotificationSetting();
+    return s?.exact_alarm || 'unknown';
+  } catch { return 'unknown'; }
+}
+
+/** Opens the system's "Alarms & reminders" page for this app, directly. */
+export async function openExactAlarmSettings() {
+  if (!isNative) return 'web';
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    if (!LocalNotifications.changeExactNotificationSetting) return 'unknown';
+    const s = await LocalNotifications.changeExactNotificationSetting();
+    return s?.exact_alarm || 'unknown';
+  } catch { return 'unknown'; }
+}
+
 /** Task reminders live in their own range, so they never replace prayer reminders. */
 export const TASK_RANGE = { from: 3000, to: 3999 };
 /** Logging reminders (prayer + food entry) live in their own range too. */

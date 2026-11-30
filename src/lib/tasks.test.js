@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bucket, icsDate, mergeCalendar, parseIcs, readTasks, sortTasks, taskMessage, tasksFromTextPrompt, whatsappShare } from './tasks.js';
+import { bucket, calendarAddUrl, icsDate, mailtoShare, mergeCalendar, parseIcs, readTasks, sortTasks, taskMessage, tasksDigest, tasksFromTextPrompt, whatsappShare } from './tasks.js';
 
 test('tasks fall into overdue, today, tomorrow, later, someday and done', () => {
   const today = '2026-11-17';
@@ -75,4 +75,21 @@ test('WhatsApp messages and links', () => {
   assert.match(text, /📌 Call the bank\n🗓️ Wednesday 18 November 09:00\n✅ a\n▫️ b/);
   assert.equal(whatsappShare('hi there', '+249 91'), 'https://wa.me/24991?text=hi%20there');
   assert.equal(whatsappShare('x'), 'https://wa.me/?text=x');
+});
+
+test('email, calendar links and the digest', () => {
+  const L = (en) => en;
+  const date = () => 'Wed 18 Nov';
+  assert.equal(mailtoShare('Call the bank', 'line 1\nline 2'), 'mailto:?subject=Call%20the%20bank&body=line%201%0Aline%202');
+  // Timed task: a one-hour event at the due time.
+  const timed = calendarAddUrl({ title: 'Call the bank', due: '2026-11-18', time: '09:30', notes: 'Ask about fees', steps: ['a'] }, '2026-11-30');
+  assert.match(timed, /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Call%20the%20bank&dates=20261118T093000\/20261118T103000&details=Ask%20about%20fees%0Aa$/);
+  // No time: an all-day event on the due day; no due day: today.
+  const allDay = calendarAddUrl({ title: 'Buy tickets', due: '2026-12-01' }, '2026-11-30');
+  assert.match(allDay, /dates=20261201\/20261202/);
+  const noDay = calendarAddUrl({ title: 'Someday thing' }, '2026-11-30');
+  assert.match(noDay, /dates=20261130\/20261201/);
+  // The digest lists each open task once, with its day.
+  const digest = tasksDigest([{ title: 'One', due: '2026-11-18', time: '09:00' }, { title: 'Two' }], { L, date });
+  assert.match(digest, /📌 My tasks \(2\)\n▫️ One — Wed 18 Nov 09:00\n▫️ Two\n— sent from The Disciplined/);
 });

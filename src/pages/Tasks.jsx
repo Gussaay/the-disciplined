@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Bell, CalendarDays, Camera, Check, ChevronRight, Circle, CircleCheck, FileUp, Mic, Plus, RefreshCw, Send, Sparkles, Square, Trash2,
+  Bell, CalendarDays, CalendarPlus, Camera, Check, ChevronRight, Circle, CircleCheck, FileUp, Mail, Mic, Plus, RefreshCw, Send, Sparkles, Square, Trash2,
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -12,7 +12,7 @@ import QuickAddButton from '../components/QuickAdd';
 import { askAI, aiAvailable, transcribe } from '../lib/ai';
 import { recordingSupported, startRecording } from '../lib/voice';
 import {
-  CATEGORIES, PRIORITIES, bucket, keyOf, mergeCalendar, parseIcs, readTasks, sortTasks, taskMessage, tasksFromPhotoPrompt, tasksFromTextPrompt, whatsappShare,
+  CATEGORIES, PRIORITIES, bucket, calendarAddUrl, keyOf, mailtoShare, mergeCalendar, parseIcs, readTasks, sortTasks, taskMessage, tasksDigest, tasksFromPhotoPrompt, tasksFromTextPrompt, whatsappShare,
 } from '../lib/tasks';
 import { dayKey, fromKey, uid } from '../lib/dates';
 import { isNative, openUrl } from '../lib/native';
@@ -83,7 +83,7 @@ function useAppTasks(today) {
 }
 
 export default function Tasks() {
-  const { L, lang } = useLang();
+  const { L, lang, date } = useLang();
   const toast = useToast();
   const aiError = useAiError();
   const names = useNames();
@@ -95,6 +95,7 @@ export default function Tasks() {
   const [draft, setDraft] = useState(null);
   const [editing, setEditing] = useState(null);
   const [calendar, setCalendar] = useState(false);
+  const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(null);
   const today = dayKey();
   const appTasks = useAppTasks(today);
@@ -204,6 +205,9 @@ export default function Tasks() {
       action={
         <div className="flex items-center gap-2">
           <QuickAddButton />
+          <button className="btn-soft !min-h-[40px] !px-3 text-sm" onClick={() => setSending(true)}>
+            <Send size={16} /> {L('Send', 'إرسال')}
+          </button>
           <button className="btn-soft !min-h-[40px] !px-3 text-sm" onClick={() => setCalendar(true)}>
             <CalendarDays size={16} /> {L('Calendar', 'التقويم')}
           </button>
@@ -326,6 +330,29 @@ export default function Tasks() {
       )}
 
       {calendar && <CalendarSheet onClose={() => setCalendar(false)} tasks={tasks} setTasks={setTasks} make={make} />}
+
+      {sending && (() => {
+        const open = [...groups.overdue, ...groups.today];
+        const digest = tasksDigest(open, { L, date });
+        return (
+          <Sheet open onClose={() => setSending(false)} title={L('Send my tasks', 'أرسل مهامي')}>
+            {open.length ? (
+              <div className="space-y-2">
+                <p className="muted text-sm">{L(`${open.length} open tasks for today (including overdue), sent as one message.`, `${open.length} مهمة مفتوحة لليوم (تشمل المتأخرة)، تُرسل في رسالة واحدة.`)}</p>
+                <div className="card whitespace-pre-line !p-3 text-sm" dir="auto">{digest}</div>
+                <button className="btn-soft w-full" onClick={() => openUrl(whatsappShare(digest))}>
+                  <Send size={16} /> {L('WhatsApp — choose the chat', 'واتساب — اختر المحادثة')}
+                </button>
+                <button className="btn-soft w-full" onClick={() => openUrl(mailtoShare(L('My tasks for today', 'مهامي لليوم'), digest))}>
+                  <Mail size={16} /> {L('Email', 'البريد الإلكتروني')}
+                </button>
+              </div>
+            ) : (
+              <p className="muted text-center text-sm">{L('No open tasks for today to send.', 'لا مهام مفتوحة لليوم لإرسالها.')}</p>
+            )}
+          </Sheet>
+        );
+      })()}
     </Page>
   );
 }
@@ -439,9 +466,9 @@ function EditTask({ task, onClose, onSave, onDelete }) {
         </div>
       </div>
       <div className="card space-y-2 !p-3">
-        <p className="text-sm font-bold">{L('Send by WhatsApp', 'أرسل عبر واتساب')}</p>
+        <p className="text-sm font-bold">{L('Send this task', 'أرسل هذه المهمة')}</p>
         <button className="btn-soft w-full" onClick={() => send('')}>
-          <Send size={16} /> {L('Choose the chat in WhatsApp', 'اختر المحادثة في واتساب')}
+          <Send size={16} /> {L('WhatsApp — choose the chat', 'واتساب — اختر المحادثة')}
         </button>
         {withPhone.length > 0 && (
           <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
@@ -450,6 +477,15 @@ function EditTask({ task, onClose, onSave, onDelete }) {
             ))}
           </div>
         )}
+        <button className="btn-soft w-full" onClick={() => openUrl(mailtoShare(t.title, taskMessage(t, { L, date })))}>
+          <Mail size={16} /> {L('Email', 'البريد الإلكتروني')}
+        </button>
+        <button className="btn-soft w-full" onClick={() => openUrl(calendarAddUrl(t, dayKey()))}>
+          <CalendarPlus size={16} /> {L('Add to my calendar', 'أضفها إلى تقويمي')}
+        </button>
+        <p className="muted text-xs">
+          {L('The calendar button opens your own calendar with the event filled in — the other direction (events coming in as tasks) is the Calendar button at the top of the Tasks page.', 'زر التقويم يفتح تقويمك والموعد مُعبّأ فيه — والاتجاه الآخر (المواعيد القادمة كمهام) هو زر التقويم أعلى صفحة المهام.')}
+        </p>
       </div>
     </Sheet>
   );

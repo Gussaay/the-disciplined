@@ -213,3 +213,45 @@ export function whatsappShare(text, phone = '') {
   const digits = String(phone).replace(/\D/g, '').replace(/^00/, '');
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+/** A mailto: link carrying the subject and message, ready to open in the mail app. */
+export function mailtoShare(subject, body) {
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+const stampOf = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+/**
+ * A Google Calendar "create event" link for the task — the outbound
+ * half of the calendar link (the Calendar sheet brings events IN as
+ * tasks; this puts a task INTO the person's own calendar). It opens
+ * their calendar with the event filled in: the title, the due day and
+ * time for one hour, and the notes and steps as the description. With
+ * no time it becomes an all-day event on the due day; with no due day
+ * either, today.
+ */
+export function calendarAddUrl(task, today) {
+  const text = encodeURIComponent(task.title || '');
+  const details = encodeURIComponent([task.notes || '', ...(task.steps || [])].filter(Boolean).join('\n'));
+  let dates;
+  if (task.due && task.time) {
+    const start = new Date(`${task.due}T${task.time}:00`);
+    const end = new Date(start.getTime() + 60 * 60000);
+    dates = `${stampOf(start)}/${stampOf(end)}`;
+  } else {
+    const day = task.due || today;
+    const next = new Date(`${day}T12:00:00`);
+    next.setDate(next.getDate() + 1);
+    dates = `${day.replace(/-/g, '')}/${keyOf(next).replace(/-/g, '')}`;
+  }
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}`;
+}
+
+/** Several open tasks as one message — for sending the day's list at once. */
+export function tasksDigest(list, { L, date }) {
+  const lines = (list || []).map((t) => {
+    const when = [t.due ? date(new Date(`${t.due}T12:00:00`), { weekday: 'short', day: 'numeric', month: 'short' }) : '', t.time].filter(Boolean).join(' ');
+    return `▫️ ${t.title}${when ? ` — ${when}` : ''}`;
+  });
+  return [L(`📌 My tasks (${(list || []).length})`, `📌 مهامي (${(list || []).length})`), ...lines, L('— sent from The Disciplined', '— مرسلة من تطبيق الملتزم')].join('\n');
+}
