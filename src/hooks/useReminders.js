@@ -6,7 +6,8 @@ import { useStore } from './useStore';
 import { useLang } from '../i18n';
 import { PRAYERS, prayerTimes } from '../lib/prayer';
 import { needsContact, sortByDue } from '../lib/social';
-import { remindersSupported, setReminders } from '../lib/notify';
+import { LOG_RANGE, remindersSupported, setReminders } from '../lib/notify';
+import { buildLogReminders } from '../lib/reminderPlan';
 
 const NONE = {};
 const EMPTY = [];
@@ -22,6 +23,9 @@ export function buildReminders({ prayerSettings, contacts, settings, L, pick, no
       PRAYERS.forEach((p, i) => {
         items.push({
           id: offset * 10 + i,
+          // The prayer alarm rides the alarm channel (rings even on
+          // silent) unless the owner turned the alarm sound off.
+          ...(remind.prayerAlarm !== false ? { channelId: 'alarm' } : {}),
           title: L(`Time for ${p.name.en}`, `حان وقت صلاة ${p.name.ar}`),
           body: L('Prayer is better than what you are busy with.', 'حيّ على الصلاة، حيّ على الفلاح.'),
           at: times[p.id],
@@ -62,10 +66,21 @@ export function useReminders() {
   const [settings] = useStore('settings', NONE);
   const [prayerSettings] = useStore('prayerSettings', NONE);
   const [contacts] = useStore('contacts', EMPTY);
+  const [prayerLog] = useStore('prayerLog', NONE);
+  const [foodLog] = useStore('foodLog', NONE);
   const { L, pick, lang } = useLang();
   useEffect(() => {
     if (!remindersSupported || settings.reminders?.enabled !== true) return;
     setReminders(buildReminders({ prayerSettings, contacts, settings, L, pick })).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.reminders, prayerSettings, contacts, lang]);
+
+  // Logging reminders: nudge, then an alarm an hour later, for any prayer
+  // or meal not yet entered. Rebuilt whenever a log changes, so entering
+  // the data cancels what is still pending for it.
+  useEffect(() => {
+    if (!remindersSupported || settings.reminders?.enabled !== true || settings.reminders?.logging === false) return;
+    setReminders(buildLogReminders({ prayerSettings, prayerLog, foodLog, L }), LOG_RANGE).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.reminders, prayerSettings, prayerLog, foodLog, lang]);
 }

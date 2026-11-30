@@ -17,6 +17,7 @@ import {
 import { dayKey, fromKey, uid } from '../lib/dates';
 import { isNative, openUrl } from '../lib/native';
 import { TASK_RANGE, setReminders } from '../lib/notify';
+import { buildMissedTaskItems } from '../lib/reminderPlan';
 import { sessionsThisWeek, trainedOn } from '../lib/gym';
 import { PRAYERS } from '../lib/prayer';
 import { dayProgress } from '../lib/english';
@@ -87,6 +88,7 @@ export default function Tasks() {
   const aiError = useAiError();
   const names = useNames();
   const [tasks, setTasks] = useStore('tasks', EMPTY);
+  const [settings] = useStore('settings', NONE);
   const [view, setView] = useState('today');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState('');
@@ -97,15 +99,20 @@ export default function Tasks() {
   const today = dayKey();
   const appTasks = useAppTasks(today);
 
-  // Reminders on the phone for tasks with a time.
+  // Reminders on the phone for tasks with a time — plus, when phone
+  // reminders are on, an escalation alarm an hour after a timed task and
+  // one combined alarm at 21:00 for anything due and still not done.
   useEffect(() => {
     if (!isNative) return;
     const items = tasks
       .filter((t) => !t.done && t.remind && t.due && t.time)
-      .map((t, i) => ({ id: i, title: t.title, body: L('Task reminder', 'تذكير بمهمة'), at: new Date(`${t.due}T${t.time}:00`) }));
+      .map((t, i) => ({ id: i, channelId: 'alert', title: t.title, body: L('Task reminder', 'تذكير بمهمة'), at: new Date(`${t.due}T${t.time}:00`) }));
+    if (settings.reminders?.enabled === true && settings.reminders?.missedTasks !== false) {
+      items.push(...buildMissedTaskItems({ tasks, L, today }));
+    }
     setReminders(items, TASK_RANGE).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasks]);
+  }, [tasks, settings.reminders]);
 
   const make = (t, source) => ({ id: uid(), created: Date.now(), done: false, source, steps: [], stepsDone: [], priority: 'normal', category: 'personal', notes: '', due: '', time: '', ...t });
   const addAll = (list, source) => {

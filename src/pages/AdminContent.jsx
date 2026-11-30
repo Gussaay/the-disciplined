@@ -152,6 +152,28 @@ export default function AdminContent() {
         <button onClick={publish} disabled={busy} className="btn-primary mt-3 w-full">
           <Upload size={17} /> {busy ? L('Publishing…', 'جارٍ النشر…') : L('Publish the library', 'انشر المكتبة')}
         </button>
+        <button
+          onClick={async () => {
+            setBusy(true);
+            setErr('');
+            try {
+              await publishContent('shadowVideos', { videos: BUILT_IN_VIDEOS, updatedAt: Date.now() });
+              setList(BUILT_IN_VIDEOS.map((v) => ({ ...v })));
+              toast(L(`Built-in library uploaded — ${BUILT_IN_VIDEOS.length} videos are now in Firebase`, `رُفعت المكتبة المدمجة — ${BUILT_IN_VIDEOS.length} فيديو الآن في قاعدة البيانات`));
+            } catch {
+              setErr(L('Upload failed. Only an admin account can publish content.', 'فشل الرفع. حساب المشرف فقط يستطيع نشر المحتوى.'));
+            } finally {
+              setBusy(false);
+            }
+          }}
+          disabled={busy}
+          className="btn-soft mt-2 w-full"
+        >
+          <Database size={17} /> {L(`Upload the built-in library (${BUILT_IN_VIDEOS.length}) to Firebase`, `ارفع المكتبة المدمجة (${BUILT_IN_VIDEOS.length}) إلى قاعدة البيانات`)}
+        </button>
+        <p className="muted mt-2 text-sm leading-relaxed">
+          {L('This pushes the videos bundled inside the app straight into the database. Once published, the app reads the library from the database — a later app update can drop the bundle entirely.', 'هذا يرفع الفيديوهات المدمجة داخل التطبيق مباشرة إلى قاعدة البيانات. بعد النشر يقرأ التطبيق المكتبة من قاعدة البيانات — وتحديث لاحق يستطيع حذف النسخة المدمجة نهائياً.')}
+        </p>
         {err && <p className="mt-2 text-sm font-bold text-red-600">{err}</p>}
       </Section>
 

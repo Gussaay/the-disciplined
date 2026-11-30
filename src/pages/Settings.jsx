@@ -451,6 +451,9 @@ export default function Settings() {
             {reminders.enabled === true && (
               <>
                 <Toggle label={L('Prayer times', 'مواقيت الصلاة')} checked={reminders.prayer !== false} onChange={(prayer) => setReminder({ prayer })} />
+                <Toggle label={L('Prayer alarm — rings even on silent', 'منبّه الصلاة — يرن حتى في الوضع الصامت')} hint={L('Uses the alarm channel. If the phone still silences it, open system Settings → Apps → The Disciplined → Notifications and allow the Alarms channel to override Do Not Disturb.', 'يستخدم قناة المنبّه. إن ظلّ الهاتف صامتاً، افتح إعدادات النظام ← التطبيقات ← الملتزم ← الإشعارات واسمح لقناة المنبّه بتجاوز «عدم الإزعاج».')} checked={reminders.prayerAlarm !== false} onChange={(prayerAlarm) => setReminder({ prayerAlarm })} />
+                <Toggle label={L('Reminders to enter food & prayer', 'تذكيرات إدخال الطعام والصلاة')} hint={L('A reminder first, shown over other apps; if nothing is entered after an hour, an alarm rings.', 'تذكير أولاً يظهر فوق التطبيقات الأخرى؛ وإن لم يُدخل شيء بعد ساعة يرن منبّه.')} checked={reminders.logging !== false} onChange={(logging) => setReminder({ logging })} />
+                <Toggle label={L('Missed task alarm', 'منبّه المهام الفائتة')} hint={L('At 9 pm, for anything due and not done', 'الساعة 9 مساءً، لأي مهمة مستحقة ولم تُنجز')} checked={reminders.missedTasks !== false} onChange={(missedTasks) => setReminder({ missedTasks })} />
                 <Toggle label={L('People who are due a call', 'من حان موعد التواصل معهم')} hint={L('Once a day at 6 pm', 'مرة يومياً الساعة 6 مساءً')} checked={reminders.social !== false} onChange={(social) => setReminder({ social })} />
                 <Toggle label={L('English study', 'دراسة الإنجليزية')} hint={L('Once a day at 8 pm', 'مرة يومياً الساعة 8 مساءً')} checked={reminders.english !== false} onChange={(english) => setReminder({ english })} />
               </>
