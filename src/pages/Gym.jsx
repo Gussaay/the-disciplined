@@ -6,7 +6,6 @@ import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { Bars, Page, Section, Sheet, useToast } from '../components/ui';
 import GymTabs from '../components/GymTabs';
-import PastWorkoutButton from '../components/PastWorkout';
 import QuickAddButton from '../components/QuickAdd';
 import { useAiError } from '../components/Ai';
 import { EXERCISES, PROGRAMS } from '../data/equipment';
@@ -117,7 +116,9 @@ export default function Gym() {
             <button className="btn-soft" onClick={() => setChoosing(true)}>
               {plan ? L('Change programme', 'تغيير البرنامج') : L('Choose a programme', 'اختر برنامجاً')}
             </button>
-            <PastWorkoutButton className="btn-soft" />
+            <Link to="/gym/history" className="btn-soft">
+              {L('Log or edit a past day', 'تسجيل أو تعديل يوم سابق')}
+            </Link>
           </div>
         </Section>
       )}
