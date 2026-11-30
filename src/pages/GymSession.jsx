@@ -133,7 +133,7 @@ export default function GymSession() {
     if (!useMyWatch || watchState !== 'connected' || greeted.current === active?.id) return;
     greeted.current = active?.id;
     const sess = watchLive.session;
-    notifyWatch(sess?.canStartHeart?.() ? `Workout on: ${active?.name || 'gym'}` : 'Workout on. Start Training on the watch for live heart rate');
+    notifyWatch(sess?.canStartHeart?.() ? `Workout on: ${active?.name ? pick(active.name) : 'gym'}` : 'Workout on. Start Training on the watch for live heart rate');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useMyWatch, watchState]);
   useEffect(() => {
@@ -388,7 +388,7 @@ export default function GymSession() {
       <header className="pt-safe sticky top-0 z-20 text-white" style={{ background: COLOR }}>
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-white/80">{active.name}</p>
+            <p className="truncate text-sm text-white/80">{pick(active.name)}</p>
             <p className="tabular text-2xl font-extrabold leading-none">{clock(elapsed)}</p>
           </div>
           {useMyWatch ? (

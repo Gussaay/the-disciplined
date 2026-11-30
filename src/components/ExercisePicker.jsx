@@ -8,7 +8,7 @@ import { askAI, aiAvailable } from '../lib/ai';
 import { equipmentPrompt, readEquipment } from '../lib/aiPrompts';
 import { customExercise } from '../lib/gymSession';
 import { toolStats } from '../lib/gym';
-import { toolMatches } from '../lib/gymTools';
+import { exerciseMatches, keywordsOf, toolMatches } from '../lib/gymTools';
 import KeywordsEditor from './KeywordsEditor';
 import { AiSetupNote, PhotoButton, useAiError } from './Ai';
 import { Sheet, useToast } from './ui';
@@ -31,15 +31,23 @@ export function useMachinePhotos() {
   return { own, setOwn, photoOf };
 }
 
-export function ExerciseRow({ exercise, onAdd, addLabel }) {
+export function ExerciseRow({ exercise, onAdd, addLabel, keywords, onKeywordsChange }) {
   const { pick, L } = useLang();
   const [open, setOpen] = useState(false);
   const muscle = MUSCLES[exercise.muscle] ? pick(MUSCLES[exercise.muscle]) : exercise.muscle;
+  const ownWords = keywordsOf(keywords, exercise.id);
   return (
     <div className="card !p-3">
       <div className="flex items-center gap-2">
         <button className="min-w-0 flex-1 text-start" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <p className="font-bold">{exercise.custom ? exercise.name : pick(exercise.name)}</p>
+          <p className="font-bold">
+            {exercise.custom ? exercise.name : pick(exercise.name)}
+            {ownWords.map((w) => (
+              <span key={w} className="ms-1.5 inline-block rounded-full bg-gold-400/25 px-2 py-0.5 align-middle text-[11px] font-bold text-gold-700 dark:text-gold-300">
+                {w}
+              </span>
+            ))}
+          </p>
           <p className="muted text-sm">
             {(() => {
               const t = targetsOf(exercise.id, exercise.muscle);
@@ -56,8 +64,11 @@ export function ExerciseRow({ exercise, onAdd, addLabel }) {
       </div>
       {!open && <p className="muted mt-1 text-xs">{L('Tap the name to see the muscles and how to do it', 'اضغط الاسم لترى العضلات وطريقة الأداء')}</p>}
       {open && (
-        <div className="mt-2 border-t border-brand-900/10 pt-2 dark:border-white/10">
+        <div className="mt-2 space-y-2 border-t border-brand-900/10 pt-2 dark:border-white/10">
           <ExerciseGuide exercise={exercise} />
+          {onKeywordsChange && exercise.id && (
+            <KeywordsEditor forExercise toolId={exercise.id} keywords={keywords} onChange={onKeywordsChange} />
+          )}
         </div>
       )}
     </div>
@@ -84,12 +95,12 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
     const q = query.trim().toLowerCase();
     if (!q) return [];
     // An exercise also matches when its machine carries one of the person's
-    // own keywords for it.
+    // own keywords for it — and by its own keywords, saved for it alone.
     const byKeyword = new Set(
       EQUIPMENT.filter((e) => toolMatches(e, EXERCISES, keywords, query, MUSCLES)).flatMap((e) => e.exercises.map((x) => x.id)),
     );
     return Object.values(EXERCISES)
-      .filter((x) => `${x.name.en} ${x.name.ar} ${x.muscle}`.toLowerCase().includes(q) || byKeyword.has(x.id))
+      .filter((x) => exerciseMatches(x, keywords, query) || byKeyword.has(x.id))
       .slice(0, 20);
   }, [query, keywords]);
 
@@ -212,6 +223,8 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
           exercise={{ ...customExercise(x.name, x.muscle, x.how) }}
           onAdd={onAdd}
           addLabel={addLabel}
+          keywords={keywords}
+          onKeywordsChange={setKeywords}
         />
       ))}
 
@@ -234,7 +247,7 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
                 <ChevronLeft size={18} className="muted flip-rtl shrink-0" />
               </button>
             ))}
-            {results.map((x) => <ExerciseRow key={x.id} exercise={x} onAdd={onAdd} addLabel={addLabel} />)}
+            {results.map((x) => <ExerciseRow key={x.id} exercise={x} onAdd={onAdd} addLabel={addLabel} keywords={keywords} onKeywordsChange={setKeywords} />)}
           </>
         ) : (
           <div className="card text-center text-sm">
@@ -286,7 +299,7 @@ export default function ExercisePicker({ open, onClose, onAdd, addLabel }) {
             />
           </label>
           {equipment.exercises.map((x) => (
-            <ExerciseRow key={x.id} exercise={EXERCISES[x.id]} onAdd={onAdd} addLabel={addLabel} />
+            <ExerciseRow key={x.id} exercise={EXERCISES[x.id]} onAdd={onAdd} addLabel={addLabel} keywords={keywords} onKeywordsChange={setKeywords} />
           ))}
         </>
       ) : (

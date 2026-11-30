@@ -31,7 +31,7 @@ export default function PastWorkoutButton({ className = 'btn-soft w-full' }) {
       toast(L('Pick a day before today.', 'اختر يوماً قبل اليوم.'), 'error');
       return;
     }
-    setActive({ ...newSession({ en: 'Logged workout', ar: 'تمرين مسجّل' }, [], sessions), date, startedAt: Date.now() });
+    setActive({ ...newSession(L('Logged workout', 'تمرين مسجّل'), [], sessions), date, startedAt: Date.now() });
     setOpen(false);
     navigate('/gym/session');
   };

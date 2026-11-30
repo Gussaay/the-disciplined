@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addKeyword, groupTools, looseEntries, removeKeyword, toolDoneSets, toolMatches, toolStatus } from './gymTools.js';
+import { addKeyword, exerciseMatches, groupTools, keywordsOf, looseEntries, removeKeyword, toolDoneSets, toolMatches, toolStatus } from './gymTools.js';
 
 const TOOLS = [
   { id: 'press', name: { en: 'Chest press', ar: 'جهاز ضغط الصدر' }, exercises: [{ id: 'press_flat', muscle: 'chest' }, { id: 'press_inc', muscle: 'chest' }] },
@@ -8,10 +8,10 @@ const TOOLS = [
   { id: 'row', name: { en: 'Rowing machine', ar: 'جهاز التجديف' }, exercises: [{ id: 'row_seated', muscle: 'back' }] },
 ];
 const BY_ID = {
-  press_flat: { name: { en: 'Flat press', ar: 'ضغط مستوٍ' } },
-  press_inc: { name: { en: 'Incline press', ar: 'ضغط مائل' } },
-  bike_ride: { name: { en: 'Ride', ar: 'ركوب' } },
-  row_seated: { name: { en: 'Seated row', ar: 'سحب جالس' } },
+  press_flat: { id: 'press_flat', name: { en: 'Flat press', ar: 'ضغط مستوٍ' } },
+  press_inc: { id: 'press_inc', name: { en: 'Incline press', ar: 'ضغط مائل' } },
+  bike_ride: { id: 'bike_ride', name: { en: 'Ride', ar: 'ركوب' } },
+  row_seated: { id: 'row_seated', name: { en: 'Seated row', ar: 'سحب جالس' } },
 };
 const MUSCLES = { chest: { en: 'Chest', ar: 'الصدر' }, back: { en: 'Back', ar: 'الظهر' }, cardio: { en: 'Cardio', ar: 'لياقة' } };
 
@@ -63,6 +63,21 @@ test('search matches English, Arabic, exercise names and user keywords', () => {
   assert.equal(toolMatches(TOOLS[0], BY_ID, {}, 'squat', MUSCLES), false);
   assert.equal(toolMatches(TOOLS[2], BY_ID, { row: ['boat machine'] }, 'boat', MUSCLES), true);
   assert.equal(toolMatches(TOOLS[2], BY_ID, {}, '', MUSCLES), true);
+});
+
+test('per-exercise keywords: an exercise finds itself, and its machine too', () => {
+  const kw = { press_flat: ['my morning press'] };
+  // The exercise itself matches by its own keyword…
+  assert.equal(exerciseMatches(BY_ID.press_flat, kw, 'morning'), true);
+  // …another exercise on the same machine does not…
+  assert.equal(exerciseMatches(BY_ID.press_inc, kw, 'morning'), false);
+  // …but the machine still matches, so it can be opened from search.
+  assert.equal(toolMatches(TOOLS[0], BY_ID, kw, 'morning', MUSCLES), true);
+  // Names still match without any keywords.
+  assert.equal(exerciseMatches(BY_ID.press_inc, {}, 'incline'), true);
+  assert.deepEqual(keywordsOf(kw, 'press_flat'), ['my morning press']);
+  assert.deepEqual(keywordsOf(kw, 'nope'), []);
+  assert.deepEqual(keywordsOf(null, 'press_flat'), []);
 });
 
 test('keywords are added trimmed and de-duplicated, and removed cleanly', () => {

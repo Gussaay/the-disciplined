@@ -63,10 +63,15 @@ export function looseEntries(session, tools) {
 
 const norm = (v) => String(v || '').toLowerCase().trim();
 
+/** The person's own keywords saved for one id (a tool's or an exercise's). */
+export const keywordsOf = (keywords, id) => (id && keywords?.[id]) || [];
+
 /**
  * Does a tool match a search? The query is checked against the tool's
  * English and Arabic names, its exercises' names in both languages, its
- * muscle names, and the person's own keywords for the tool.
+ * muscle names, the person's own keywords for the tool, and each
+ * exercise's own keywords (a word saved for one exercise on the machine
+ * still finds the machine).
  */
 export function toolMatches(tool, exercisesById, keywords, query, muscles) {
   const q = norm(query);
@@ -75,10 +80,25 @@ export function toolMatches(tool, exercisesById, keywords, query, muscles) {
   for (const id of toolExerciseIds(tool)) {
     const x = exercisesById?.[id];
     if (x) parts.push(x.name?.en, x.name?.ar);
+    parts.push(...keywordsOf(keywords, id));
   }
   const muscle = muscles?.[primaryMuscle(tool)];
   if (muscle) parts.push(muscle.en, muscle.ar);
-  for (const word of keywords?.[tool?.id] || []) parts.push(word);
+  for (const word of keywordsOf(keywords, tool?.id)) parts.push(word);
+  return parts.some((p) => norm(p).includes(q));
+}
+
+/**
+ * Does one exercise match a search? Its English and Arabic names, its
+ * muscle, and its own keywords — separate from its machine's keywords,
+ * so a word saved for "dumbbell chest press" finds that exercise, not
+ * every dumbbell exercise.
+ */
+export function exerciseMatches(exercise, keywords, query) {
+  const q = norm(query);
+  if (!q) return true;
+  const parts = [exercise?.name?.en, exercise?.name?.ar, exercise?.muscle, ...keywordsOf(keywords, exercise?.id)];
+  if (typeof exercise?.name === 'string') parts.push(exercise.name);
   return parts.some((p) => norm(p).includes(q));
 }
 

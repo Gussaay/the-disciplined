@@ -1,12 +1,13 @@
-// The person's own words for a machine ("the boat", a nickname, a word in
-// either language): saved once, then search finds the machine by them.
-// Keywords live in the `gymKeywords` store: { [toolId]: [words] }.
+// The person's own words for a machine or for one exercise ("the boat",
+// a nickname, a word in either language): saved once, then search finds
+// it by them. Keywords live in the `gymKeywords` store, one flat map:
+// { [toolId or exerciseId]: [words] }.
 import { useState } from 'react';
 import { Plus, Tag, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { addKeyword, removeKeyword } from '../lib/gymTools';
 
-export default function KeywordsEditor({ toolId, keywords, onChange }) {
+export default function KeywordsEditor({ toolId, keywords, onChange, forExercise = false }) {
   const { L } = useLang();
   const [draft, setDraft] = useState('');
   const words = (keywords || {})[toolId] || [];
@@ -21,10 +22,12 @@ export default function KeywordsEditor({ toolId, keywords, onChange }) {
     <div className="rounded-2xl bg-brand-50/60 p-3 dark:bg-white/5">
       <p className="flex items-center gap-1.5 text-sm font-bold">
         <Tag size={15} />
-        {L('Your words for this machine', 'كلماتك الخاصة لهذا الجهاز')}
+        {forExercise ? L('Your words for this exercise', 'كلماتك الخاصة لهذا التمرين') : L('Your words for this machine', 'كلماتك الخاصة لهذا الجهاز')}
       </p>
       <p className="muted mt-0.5 text-xs">
-        {L('Add a word you call it by, in Arabic or English. Search will find the machine by it.', 'أضف كلمة تناديه بها، بالعربية أو الإنجليزية، وسيجده البحث بها.')}
+        {forExercise
+          ? L('Add a word you call this exercise by, in Arabic or English. Search will find this exercise by it.', 'أضف كلمة تنادي بها هذا التمرين، بالعربية أو الإنجليزية، وسيجده البحث بها.')
+          : L('Add a word you call it by, in Arabic or English. Search will find the machine by it.', 'أضف كلمة تناديه بها، بالعربية أو الإنجليزية، وسيجده البحث بها.')}
       </p>
       {words.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
