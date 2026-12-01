@@ -15,6 +15,7 @@ import { foodPhotoPrompt, foodTextPrompt, readFoods } from '../lib/aiPrompts';
 import { AiSetupNote, PhotoButton, useAiError } from './Ai';
 import { Field, NumberInput, Segmented, Sheet } from './ui';
 import { FromDatabase, MyMeals, useFoodDb } from './FoodDatabase';
+import PlanOptions from './PlanOptions';
 
 const EMPTY = [];
 const NONE = {};
@@ -463,7 +464,7 @@ function FromLabel({ onAdd }) {
   );
 }
 
-export default function AddFood({ open, onClose, onAdd, title, meal, current }) {
+export default function AddFood({ open, onClose, onAdd, title, meal, current, onLogPlanMeal }) {
   const { L } = useLang();
   const [log] = useStore('foodLog', NONE);
   const hasHistory = Object.keys(log).some((k) => (log[k] || []).length);
@@ -474,6 +475,7 @@ export default function AddFood({ open, onClose, onAdd, title, meal, current }) 
   }, [open]);
   return (
     <Sheet open={open} onClose={onClose} title={title}>
+      {meal && onLogPlanMeal && <PlanOptions meal={meal} onLogMeal={onLogPlanMeal} onClose={onClose} />}
       <Segmented
         value={shown}
         onChange={setTab}

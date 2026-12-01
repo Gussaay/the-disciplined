@@ -6,7 +6,6 @@ import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { Bars, Meter, Page, Ring, Section, Segmented, Sheet, useConfirm, useToast } from '../components/ui';
 import { EditEntry } from '../components/FoodTools';
-import TrainerPlan from '../components/TrainerPlan';
 import AiCoach from '../components/AiCoach';
 import AddFood, { MacroLine } from '../components/AddFood';
 import QuickAddButton from '../components/QuickAdd';
@@ -17,6 +16,7 @@ import { FOODS, MEALS } from '../data/foods';
 import { TRAINER_PLAN } from '../data/trainerPlan';
 import { matchPlanItems } from '../lib/planMatch';
 import { bmi, dailyTargets, remaining, suggest, totals } from '../lib/nutrition';
+import { suggestCombos } from '../lib/combos';
 import { addDays, dayKey, fromKey, lastDays, uid } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
 import { mealIdeasPrompt, readMealIdeas } from '../lib/aiPrompts';
@@ -89,6 +89,12 @@ export default function Food() {
     () => suggest([...custom, ...FOODS], left, { targets, mealShare: MEALS.find((m) => m.id === mealNow()).share + 0.1 }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [eaten.kcal, eaten.protein, targets.kcal, custom],
+  );
+
+  const combos = useMemo(
+    () => (left.kcal >= 150 ? suggestCombos([...custom, ...FOODS], left) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [eaten.kcal, eaten.protein, eaten.carbs, eaten.fat, eaten.sugar, targets.kcal, custom],
   );
 
   const askIdeas = async () => {
@@ -216,8 +222,6 @@ export default function Food() {
         </div>
       )}
 
-      {!planning && day === today && <TrainerPlan onLogMeal={logTrainerMeal} />}
-
       {!planning && day === today && <AiCoach />}
 
       {!planning && day === today && !entries.some((e) => e.meal === mealNow()) && (() => {
@@ -249,7 +253,7 @@ export default function Food() {
         return (
           <Section
             key={meal.id}
-            title={`${meal.icon} ${pick(meal.name)}${sum.kcal ? ` · ${num(sum.kcal)} ${L('kcal', 'سعرة')}` : ''}`}
+            title={`${meal.icon} ${pick(meal.name)}${sum.kcal ? ` · ${num(sum.kcal)} ${L('kcal', 'سعرة')} · ${num(sum.protein)} ${L('g protein', 'جم بروتين')}` : ''}`}
             action={
               <div className="flex gap-1">
                 {items.length > 0 && (
@@ -311,6 +315,42 @@ export default function Food() {
             </button>
           }
         >
+          {combos.length > 0 && (
+            <div className="space-y-2">
+              {combos.map((combo, ci) => (
+                <div key={ci} className="card space-y-2 !p-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="text-sm font-extrabold">{L('Close the day with', 'أنهِ يومك بـ')}</p>
+                    <p className="tabular text-sm">
+                      <b>{num(combo.totals.kcal)}</b> {L('kcal', 'سعرة')} · <b style={{ color: '#B8436B' }}>{num(combo.totals.protein)}</b> {L('g protein', 'جم بروتين')}
+                    </p>
+                  </div>
+                  <ul className="space-y-0.5">
+                    {combo.items.map((it) => (
+                      <li key={it.food.id} className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="min-w-0 truncate">{pick(it.food.name)}</span>
+                        <span className="muted tabular shrink-0">{num(it.grams)} {L('g', 'جم')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    className="btn-soft w-full"
+                    onClick={() =>
+                      add(
+                        mealNow(),
+                        combo.items.map((it) => ({
+                          name: it.food.name, foodId: it.food.id, grams: it.grams, kcal: it.kcal,
+                          protein: it.protein, carbs: it.carbs, fat: it.fat, sugar: it.sugar, fiber: it.fiber, source: 'suggestion',
+                        })),
+                      )
+                    }
+                  >
+                    <Plus size={16} /> {L('Add all', 'إضافة الكل')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
           {suggestions.length ? (
             <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               {suggestions.map(({ food, portion: p }) => (
@@ -359,6 +399,7 @@ export default function Food() {
         onAdd={(items) => add(addTo, items)}
         meal={addTo}
         current={addTo ? entries.filter((e) => e.meal === addTo) : undefined}
+        onLogPlanMeal={!planning && day === today ? logTrainerMeal : undefined}
       />
 
       {editing && (
@@ -370,7 +411,12 @@ export default function Food() {
             setEditing(null);
             toast(L('Saved', 'حُفظ'));
           }}
-          onDelete={(e) => {
+          onDelete={async (e) => {
+            const ok = await confirm({
+              title: L(`Delete ${pick(e.name)}?`, `حذف ${pick(e.name)}؟`),
+              body: L('It comes off this meal and the day’s totals.', 'سيُحذف من هذه الوجبة ومن مجموع اليوم.'),
+            });
+            if (!ok) return;
             save(entries.filter((x) => x.id !== e.id));
             setEditing(null);
             toast(L('Deleted', 'حُذف'));

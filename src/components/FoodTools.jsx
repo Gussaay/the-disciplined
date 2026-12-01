@@ -7,7 +7,7 @@ import { useStore } from '../hooks/useStore';
 import { MEALS } from '../data/foods';
 import { logEntry, searchFoods } from '../lib/foodDb';
 import { nameText, remember, rescale } from '../lib/foodHistory';
-import { NumberInput, Segmented, Sheet, useConfirm } from './ui';
+import { NumberInput, Segmented, Sheet } from './ui';
 import { MacroLine } from './AddFood';
 import { useFoodDb } from './FoodDatabase';
 
@@ -46,10 +46,10 @@ export function TableMatch({ name, grams, onPick, current }) {
   );
 }
 
-/** Change the grams, the meal or the food of a logged item, or delete it. */
+/** Change the grams, the meal or the food of a logged item, or delete it.
+ *  Deleting goes through `onDelete`, whose owner confirms first. */
 export function EditEntry({ entry, onSave, onDelete, onClose }) {
   const { L, pick } = useLang();
-  const confirm = useConfirm();
   const [memory, setMemory] = useStore('foodMemory', NONE);
   const [draft, setDraft] = useState(entry);
   const [matching, setMatching] = useState(false);
@@ -69,9 +69,7 @@ export function EditEntry({ entry, onSave, onDelete, onClose }) {
           <button
             className="btn-soft !px-3 text-red-600"
             aria-label={L('Delete', 'حذف')}
-            onClick={async () => {
-              if (await confirm({ title: L(`Delete ${pick(entry.name)}?`, `حذف ${pick(entry.name)}؟`), body: L('It comes off this meal and today’s totals.', 'سيُحذف من هذه الوجبة ومن مجموع اليوم.') })) onDelete(entry);
-            }}
+            onClick={() => onDelete(entry)}
           >
             <Trash2 size={18} />
           </button>
