@@ -88,6 +88,14 @@ export default function ShadowPractice({
     if (r) save(r);
   };
 
+  // Straight back into recording from the verdict itself — the big mic
+  // button sits far below a tall correction, so the retry lives here.
+  const retry = () => {
+    setMode('speak');
+    scorer.setErr('');
+    scorer.record();
+  };
+
   const checkTyped = () => {
     if (!typed.trim()) return;
     save(scoreShadow(target, typed));
@@ -119,6 +127,24 @@ export default function ShadowPractice({
         )}
         {item.sub && !blind && <p className="muted mt-2 leading-relaxed">{item.sub}</p>}
       </div>
+
+      {result && (
+        <div className="mt-3 flex gap-2">
+          {scorer.canRecord && (
+            <button
+              onClick={retry}
+              disabled={scorer.phase === 'recording' || scorer.phase === 'scoring'}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white shadow disabled:opacity-50"
+              style={{ background: '#D9622B' }}
+            >
+              <Mic size={16} /> {result.passed ? L('Practise again', 'تدرّب مرة أخرى') : L('Record again', 'سجّل مرة أخرى')}
+            </button>
+          )}
+          <button onClick={() => go(1)} disabled={index === items.length - 1} className="flex flex-1 items-center justify-center gap-1 rounded-full bg-brand-900/5 px-4 py-2.5 text-sm font-extrabold disabled:opacity-40 dark:bg-white/10">
+            {L('Next line', 'السطر التالي')} <ChevronLeft size={16} />
+          </button>
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button onClick={play} className="flex items-center gap-1.5 rounded-full bg-brand-900 px-4 py-2 text-sm font-bold text-white dark:bg-white dark:text-brand-900">

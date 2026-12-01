@@ -57,6 +57,12 @@ export default function ShadowVideoPage() {
   const cues = video?.cues || EMPTY_ARR;
   const passed = video ? shadowPassedCount(book, video.id, cues.length) : 0;
 
+  // The boundary watcher below always works from the current line.
+  const indexRef = useRef(0);
+  indexRef.current = index;
+  const cuesRef = useRef(cues);
+  cuesRef.current = cues;
+
   // Open at the first line not yet passed — no Start button to press.
   useEffect(() => {
     if (!video || placedRef.current) return;
@@ -77,8 +83,35 @@ export default function ShadowVideoPage() {
           width: '100%',
           height: '100%',
           playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
-          events: { onReady: () => !dead && setPlayerReady(true) },
+          events: {
+            onReady: () => !dead && setPlayerReady(true),
+            // However playback starts — the Listen button or a tap on
+            // the video itself — it belongs to the current line: a
+            // playhead outside the line's section is pulled back to
+            // the line's start.
+            onStateChange: (e) => {
+              if (e.data !== YT.PlayerState.PLAYING) return;
+              const p = playerRef.current;
+              const c = cuesRef.current[indexRef.current];
+              if (!p?.getCurrentTime || !c) return;
+              try {
+                const t = p.getCurrentTime();
+                if (t < c.start - 0.25 || t >= c.end) p.seekTo(c.start + 0.01, true);
+              } catch { /* the watcher still guards the end */ }
+            },
+          },
         });
+        // The boundary watcher: while anything is playing, the video
+        // stops at the current line's end — even when the play button
+        // inside the video was tapped, which no button of ours sees.
+        clampRef.current = setInterval(() => {
+          const p = playerRef.current;
+          const c = cuesRef.current[indexRef.current];
+          if (!p?.getCurrentTime || !c) return;
+          try {
+            if (p.getPlayerState() === YT.PlayerState.PLAYING && p.getCurrentTime() >= c.end - 0.02) p.pauseVideo();
+          } catch { /* player not ready yet */ }
+        }, 200);
       })
       .catch(() => !dead && setPlayerFailed(true));
     return () => {
@@ -94,18 +127,9 @@ export default function ShadowVideoPage() {
     const p = playerRef.current;
     const c = cues[i];
     if (!p?.seekTo || !c) return;
-    clearInterval(clampRef.current);
     p.seekTo(c.start + 0.01, true);
     p.setPlaybackRate(rate);
     p.playVideo();
-    clampRef.current = setInterval(() => {
-      try {
-        if (p.getCurrentTime() >= c.end - 0.03) {
-          p.pauseVideo();
-          clearInterval(clampRef.current);
-        }
-      } catch { clearInterval(clampRef.current); }
-    }, 100);
   };
 
   const jumpTo = (i) => {

@@ -59,6 +59,18 @@ test('alternatives: a word found in any transcript counts', () => {
   assert.equal(r.score, 1);
 });
 
+test('performance summary counts attempts, passes and the average best score', async () => {
+  const { shadowPerformance } = await import('./shadow.js');
+  const book = { v1: { 0: { score: 1, passed: true }, 1: { score: 0.5, passed: false }, 3: { score: 0.9, passed: true } } };
+  const perf = shadowPerformance(book, 'v1', 4);
+  assert.equal(perf.attempted, 3);
+  assert.equal(perf.passed, 2);
+  assert.equal(perf.total, 4);
+  assert.ok(Math.abs(perf.avg - 0.8) < 1e-9, `avg ${perf.avg}`);
+  assert.deepEqual(shadowPerformance(book, 'missing', 4), { attempted: 0, passed: 0, total: 4, avg: 0 });
+  assert.deepEqual(shadowPerformance(null, 'v1', 0), { attempted: 0, passed: 0, total: 0, avg: 0 });
+});
+
 test('the score book keeps the best attempt and a sticky pass', async () => {
   const { mergeShadowResult, shadowPassedCount } = await import('./shadow.js');
   const good = scoreShadow('the plan will work', 'the plan will work');

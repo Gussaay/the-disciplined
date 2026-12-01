@@ -177,3 +177,23 @@ export function shadowPassedCount(book, key, total) {
   for (let i = 0; i < total; i++) if (entry[i]?.passed) n++;
   return n;
 }
+
+/**
+ * One item's performance for the dashboard: how many of its lines were
+ * attempted and passed, and the average of the best scores (0..1).
+ */
+export function shadowPerformance(book, key, total) {
+  const entry = book?.[key] || {};
+  let attempted = 0;
+  let passed = 0;
+  let sum = 0;
+  for (let i = 0; i < (total || 0); i++) {
+    const r = entry[i];
+    if (r && typeof r.score === 'number') {
+      attempted++;
+      sum += r.score;
+      if (r.passed) passed++;
+    }
+  }
+  return { attempted, passed, total: total || 0, avg: attempted ? sum / attempted : 0 };
+}

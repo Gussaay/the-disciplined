@@ -15,8 +15,13 @@ import { askAI, aiAvailable } from '../lib/ai';
 import ShadowVideos from '../components/ShadowVideos';
 import Stories from '../components/Stories';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
+import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
+import { STORIES } from '../data/stories';
+import { asArray, useContent } from '../lib/content';
+import { shadowPerformance } from '../lib/shadow';
 
 const NONE = {};
+const EMPTY_ARR = [];
 const COLOR = goalById('english').color;
 
 function speak(text) {
@@ -462,11 +467,40 @@ function Tutor({ english }) {
 function Progress({ english, setEnglish }) {
   const { L, pick, date } = useLang();
   const [words] = useStore('words', NONE);
+  const [book] = useStore('shadowScores', NONE);
+  const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
+  const remote = useContent('shadowVideos', null);
   const today = dayKey();
   const week = weekMinutes(english.log, 14, today);
   const stats = wordStats(words);
   const days = Object.values(english.log || {}).filter((d) => Object.values(d.done || {}).some(Boolean)).length;
   const total = Object.values(english.log || {}).reduce((s, d) => s + (Number(d.minutes) || 0), 0);
+
+  // Shadowing and reading performance, from the synced score book: the
+  // same results the video and story pages write as he practises.
+  const shelf = remote ? asArray(remote.videos).map((v) => ({ ...v, builtin: true })) : BUILT_IN_VIDEOS;
+  const videoRows = [...shelf, ...(Array.isArray(userVideos) ? userVideos : [])]
+    .map((v) => ({ title: v.title, level: v.level, perf: shadowPerformance(book, v.id, (v.cues || []).length) }))
+    .filter((r) => r.perf.attempted > 0)
+    .sort((a, b) => b.perf.passed - a.perf.passed || b.perf.avg - a.perf.avg);
+  const storyRows = STORIES
+    .map((s) => ({ title: pick(s.title), level: s.level, perf: shadowPerformance(book, s.id, (s.sentences || []).length) }))
+    .filter((r) => r.perf.attempted > 0)
+    .sort((a, b) => b.perf.passed - a.perf.passed || b.perf.avg - a.perf.avg);
+  const perfRow = (r) => (
+    <div key={r.title} className="flex items-center gap-3 py-2">
+      <span className="chip shrink-0" style={{ background: '#4B5FC4', color: '#fff' }}>{r.level}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-bold leading-tight" dir="auto">{r.title}</span>
+        <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
+          <span className="block h-full rounded-full" style={{ width: `${r.perf.total ? (r.perf.passed / r.perf.total) * 100 : 0}%`, background: '#2F7D4F' }} />
+        </span>
+      </span>
+      <span className="tabular shrink-0 text-sm font-bold">
+        {r.perf.passed}/{r.perf.total} · {Math.round(r.perf.avg * 100)}%
+      </span>
+    </div>
+  );
   return (
     <>
       <div className="grid grid-cols-2 gap-2 text-center">
@@ -489,6 +523,36 @@ function Progress({ english, setEnglish }) {
         <Bars color={COLOR} data={week.map((d) => ({ label: String(fromKey(d.key).getDate()), value: d.minutes, mark: d.minutes >= english.minutes }))} format={(v) => L(`${v} min`, `${v} دقيقة`)} />
         <p className="muted mt-2 text-xs">{L(`Solid bars reached your ${english.minutes}-minute goal. Started ${date(fromKey(english.startedAt || today), { day: 'numeric', month: 'long', year: 'numeric' })}.`, `الأعمدة الداكنة بلغت هدفك (${english.minutes} دقيقة). البداية ${date(fromKey(english.startedAt || today), { day: 'numeric', month: 'long', year: 'numeric' })}.`)}</p>
       </div>
+      <Section title={L('Video shadowing', 'محاكاة الفيديو')}>
+        {videoRows.length ? (
+          <>
+            <p className="muted px-1 text-sm">
+              {L(
+                `${videoRows.length} videos started · ${videoRows.reduce((s, r) => s + r.perf.passed, 0)} of ${videoRows.reduce((s, r) => s + r.perf.total, 0)} lines passed. Each row: lines passed / total · your average best score.`,
+                `بدأت ${videoRows.length} فيديو · نجح ${videoRows.reduce((s, r) => s + r.perf.passed, 0)} من ${videoRows.reduce((s, r) => s + r.perf.total, 0)} سطراً. كل صف: الأسطر الناجحة / الكل · متوسط أفضل نتائجك.`,
+              )}
+            </p>
+            <div className="card divide-y divide-brand-900/5 !py-1 dark:divide-white/5">{videoRows.slice(0, 10).map(perfRow)}</div>
+          </>
+        ) : (
+          <p className="card muted text-center text-sm">{L('No video practised yet — your results will appear here.', 'لم تتدرب على فيديو بعد — ستظهر نتائجك هنا.')}</p>
+        )}
+      </Section>
+      <Section title={L('Reading', 'القراءة')}>
+        {storyRows.length ? (
+          <>
+            <p className="muted px-1 text-sm">
+              {L(
+                `${storyRows.filter((r) => r.perf.passed === r.perf.total).length} of ${STORIES.length} stories finished · ${storyRows.reduce((s, r) => s + r.perf.passed, 0)} sentences passed.`,
+                `أنهيت ${storyRows.filter((r) => r.perf.passed === r.perf.total).length} من ${STORIES.length} قصة · نجح ${storyRows.reduce((s, r) => s + r.perf.passed, 0)} جملة.`,
+              )}
+            </p>
+            <div className="card divide-y divide-brand-900/5 !py-1 dark:divide-white/5">{storyRows.map(perfRow)}</div>
+          </>
+        ) : (
+          <p className="card muted text-center text-sm">{L('No story read yet — your results will appear here.', 'لم تقرأ قصة بعد — ستظهر نتائجك هنا.')}</p>
+        )}
+      </Section>
       <Section title={L('Change the plan', 'تغيير الخطة')}>
         <div className="card space-y-3">
           <Field label={L('Level', 'المستوى')}>
