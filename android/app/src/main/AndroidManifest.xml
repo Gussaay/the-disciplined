@@ -74,6 +74,14 @@
 
     <!-- Prayer and contact reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Exact alarms for the prayer / food / task alarms. Without one of
+         these declared, Android shows the "Alarms and reminders" system
+         switch greyed out and exact alarms can never be granted (found
+         on Easy's phone, 2026-12-01). USE_EXACT_ALARM is granted at
+         install — this APK is distributed directly, not via Play;
+         SCHEDULE_EXACT_ALARM covers Android 12 and the settings page. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Installing a downloaded app update from inside the app (Android asks once). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
