@@ -19,6 +19,19 @@ test('own targets override the calculated ones', () => {
   assert.equal(dailyTargets({ ...man, targets: { kcal: 2000 } }).kcal, 2000);
 });
 
+test('a hand-set calorie target rebalances the macros so they add up to it', () => {
+  // The trainer case: 2,800 kcal and 150 g protein set by hand, the rest
+  // calculated — the bars must sum to 2,800, not to the calculated kcal.
+  const t = dailyTargets({ ...man, targets: { kcal: 2800, protein: 150 } });
+  assert.equal(t.kcal, 2800);
+  assert.equal(t.protein, 150);
+  assert.equal(t.fat, 84); // 27% of 2,800
+  assert.equal(t.carbs, 361); // the remainder
+  assert.ok(Math.abs(t.protein * 4 + t.carbs * 4 + t.fat * 9 - t.kcal) < 15);
+  assert.equal(t.sugar, 70);
+  assert.equal(t.fiber, 39);
+});
+
 test('a woman needs fewer calories than a man of the same size, never under 1200', () => {
   assert.ok(dailyTargets({ ...man, sex: 'female' }).kcal < dailyTargets(man).kcal);
   assert.equal(dailyTargets({ sex: 'female', weight: 40, height: 150, age: 70, activity: 'sedentary', goal: 'lose' }).kcal, 1200);

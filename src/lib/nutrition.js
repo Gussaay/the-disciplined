@@ -30,7 +30,7 @@ export function dailyTargets(profile = {}) {
   const protein = Math.round(weight * (goal === 'maintain' ? 1.6 : 2));
   const fat = Math.round((kcal * 0.27) / 9);
   const carbs = Math.max(50, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return {
+  const out = {
     kcal, protein, carbs, fat,
     sugar: Math.round((kcal * 0.1) / 4),
     fiber: Math.round((kcal / 1000) * 14),
@@ -39,6 +39,20 @@ export function dailyTargets(profile = {}) {
     tdee: Math.round(tdee),
     ...(profile.targets || {}),
   };
+  // A hand-set calorie target (e.g. a trainer's 2,800) must rebalance the
+  // calculated macros around it — otherwise the protein/carbs/fat bars
+  // still add up to the OLD calculated calories, and a learner can fill
+  // every bar yet stay hundreds of kcal short of the ring. Protein keeps
+  // its own set value; fat follows its 27% rule and carbs take the rest,
+  // so the macros always sum to the calorie target.
+  const own = profile.targets || {};
+  if (own.kcal != null) {
+    if (own.fat == null) out.fat = Math.round((out.kcal * 0.27) / 9);
+    if (own.carbs == null) out.carbs = Math.max(50, Math.round((out.kcal - out.protein * 4 - out.fat * 9) / 4));
+    if (own.sugar == null) out.sugar = Math.round((out.kcal * 0.1) / 4);
+    if (own.fiber == null) out.fiber = Math.round((out.kcal / 1000) * 14);
+  }
+  return out;
 }
 
 /** Nutrients of `grams` of a food whose values are per 100 g. */
