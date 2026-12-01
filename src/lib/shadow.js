@@ -1,18 +1,21 @@
-// The Shadowly method of scoring a shadowed line, as a pure module.
+// Scoring a shadowed line, as a pure module.
 //
-// Shadowly never analyses the audio itself: it turns the learner's voice
-// into text (there: speech recognition; here: the app's own transcription)
-// and compares the TEXT with the target line, forgivingly:
+// The learner's voice is turned into text (the app's own transcription)
+// and the TEXT is compared with the target line — strictly, because the
+// learner asked for honest verdicts: a word pronounced wrong must not
+// come back "correct".
 //   - both sides are normalised first (contractions expanded, British
 //     spellings Americanised, punctuation and case ignored);
-//   - a word counts as said when it appears whole in the transcript, or is
-//     at least 80% similar (Levenshtein) to a heard word, or sounds the
-//     same (Soundex);
-//   - 55–80% similar is "close" (yellow), anything else is a miss (red);
-//   - numbers and mid-sentence proper nouns (names) are passed for free;
-//   - leniency: when at most a quarter of the line is missed, the misses
-//     are downgraded to warnings instead of failures;
-//   - the line is passed at 70% correct.
+//   - a word counts as said only when it appears whole in the transcript,
+//     or is at least 85% similar (Levenshtein) to a heard word — one
+//     letter off in a long word, nothing looser;
+//   - a word that merely SOUNDS similar (Soundex) or is 55–85% similar
+//     is "close" (yellow), never "good"; anything else is a miss (red),
+//     and a miss stays a miss — no leniency downgrade;
+//   - numbers and mid-sentence proper nouns (names) are passed for free
+//     (transcription writes "5" for "five" and often mangles names —
+//     that is the transcriber, not the learner's pronunciation);
+//   - the line is passed at 70% strictly-correct words.
 
 const CONTRACTIONS = {
   "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is', "it's": 'it is',
@@ -129,19 +132,15 @@ export function scoreShadow(targetText, heard) {
       if (Math.abs(h.length - w.length) > 3) continue;
       const s = similarity(w, h);
       if (s > best) best = s;
-      if (best >= 0.8) break;
+      if (best >= 0.85) break;
     }
-    if (best >= 0.8) return { ...tok, status: 'good' };
-    if (soundex(w) && heardAll.some((h) => soundex(h) === soundex(w))) return { ...tok, status: 'good' };
+    if (best >= 0.85) return { ...tok, status: 'good' };
+    // Sounds-alike or nearly-right: shown as "close", never as correct.
+    if (soundex(w) && heardAll.some((h) => soundex(h) === soundex(w))) return { ...tok, status: 'close' };
     if (best >= 0.55) return { ...tok, status: 'close' };
     return { ...tok, status: 'miss' };
   });
 
-  // Leniency: a mostly-right line warns instead of failing its few misses.
-  const misses = items.filter((it) => it.status === 'miss').length;
-  if (items.length && misses / items.length <= 0.25) {
-    for (const it of items) if (it.status === 'miss') it.status = 'close';
-  }
   const good = items.filter((it) => it.status === 'good').length;
   const score = items.length ? good / items.length : 0;
   return {

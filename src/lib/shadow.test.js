@@ -35,17 +35,24 @@ test('a near miss is close, a missing word is caught, names and numbers are free
   const byWord = Object.fromEntries(r.items.map((it) => [it.word, it.status]));
   assert.equal(byWord.sara, 'good'); // name, free pass
   assert.equal(byWord['5000'], 'good'); // number, free pass
-  assert.equal(byWord.hospitals, 'good'); // one letter off: similarity 8/9 >= 0.8
-  assert.equal(byWord.will, 'close'); // missing, but 1 of 8 missed: leniency downgrades it
+  assert.equal(byWord.hospitals, 'good'); // one letter off: similarity 8/9 >= 0.85
+  assert.equal(byWord.will, 'miss'); // missing is a miss — no leniency downgrade
   assert.ok(r.score < 1 && r.score >= 0.7);
 });
 
-test('leniency: a quarter or fewer misses become warnings, not failures', () => {
+test('no leniency: a missed word stays a miss, however good the rest is', () => {
   const target = 'one two three four five six seven eight';
   const r = scoreShadow(target, 'one two three four five six seven banana');
   const statuses = r.items.map((it) => it.status);
-  assert.ok(!statuses.includes('miss'), `expected no red misses, got ${statuses.join(',')}`);
-  assert.equal(r.items.at(-1).status, 'close');
+  assert.ok(statuses.includes('miss'), `expected a red miss, got ${statuses.join(',')}`);
+  assert.equal(r.items.at(-1).status, 'miss');
+});
+
+test('strict: a sounds-alike word is close, never correct', () => {
+  const r = scoreShadow('i watch the seas', 'i watch the seize');
+  const byWord = Object.fromEntries(r.items.map((it) => [it.word, it.status]));
+  assert.equal(byWord.seas, 'close'); // Soundex twin of "seize", but not the word
+  assert.ok(r.score < 1);
 });
 
 test('a badly wrong line fails below 70%', () => {

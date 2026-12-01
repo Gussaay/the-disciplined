@@ -150,12 +150,12 @@ export default function ShadowVideoPage() {
 
   return (
     <Page title={L('Shadow video', 'فيديو المحاكاة')} back="/english">
-      <div className="flex items-center gap-2 px-1 pt-1">
+      <div className="flex items-center gap-2 px-1">
         <h2 className="min-w-0 flex-1 truncate text-sm font-bold" dir="ltr" lang="en">{video.title}</h2>
         <span className="chip shrink-0" style={{ background: '#4B5FC4', color: '#fff' }}>{video.level}</span>
       </div>
 
-      <div className="sticky top-[64px] z-10">
+      <div className="sticky top-[50px] z-10">
         <div className="card overflow-hidden p-0 shadow-lg">
           <div className="yt-fill relative aspect-video w-full bg-black">
             <div ref={mountRef} className="absolute inset-0 h-full w-full" />
@@ -189,7 +189,6 @@ export default function ShadowVideoPage() {
         index={index}
         onIndex={setIndex}
         onPlay={playCue}
-        autoPlay={playerReady}
       />
 
       <Section title={L('Transcript · tap a line to practise it', 'النص · انقر أي سطر للتدرب عليه')}>

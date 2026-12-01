@@ -5,14 +5,15 @@
 //
 // The host page owns playback: `onPlay(index, speed)` plays the current
 // item (a clamped video slice, or a spoken line). This card owns the
-// practice state: Speak mode (mic → AI transcription → score) and Write
-// mode (type what you heard → same scoring), blind mode, font size, and
-// the synced results book. A pass advances to the next item on its own.
+// practice state: speaking only (mic → AI transcription → strict score;
+// the Write mode was removed at Easy's request), blind mode, font size,
+// and the synced results book. Nothing auto-plays and nothing advances
+// on its own — the learner presses Listen and Next.
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, Mic, PenLine, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Eye, EyeOff, Mic, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
-import { mergeShadowResult, scoreShadow, shadowPassedCount } from '../lib/shadow';
+import { mergeShadowResult, shadowPassedCount } from '../lib/shadow';
 import { ShadowResult, useShadowScorer } from './ShadowStudio';
 import { AiSetupNote } from './Ai';
 
@@ -27,7 +28,6 @@ export default function ShadowPractice({
   index,
   onIndex,
   onPlay, // (index, speed) => void
-  autoPlay = false,
   targetOf = stripSpeaker,
   onAllPassed,
 }) {
@@ -36,8 +36,6 @@ export default function ShadowPractice({
   const [speed, setSpeed] = useState(1);
   const [blind, setBlind] = useState(false);
   const [fontStep, setFontStep] = useState(1);
-  const [mode, setMode] = useState('speak'); // speak | write
-  const [typed, setTyped] = useState('');
   const [fresh, setFresh] = useState({});
   const scorer = useShadowScorer();
   const firedRef = useRef(false);
@@ -55,16 +53,8 @@ export default function ShadowPractice({
     }
   }, [passedCount, items.length, onAllPassed]);
 
-  // Autoplay: when the host asks for it (the video page), each new item
-  // plays its section as soon as it becomes current — but only after the
-  // learner has pressed play once, so nothing shouts uninvited.
-  useEffect(() => {
-    if (!autoPlay || !startedRef.current) return undefined;
-    const t = setTimeout(() => onPlay?.(index, speed), 250);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
-
+  // No autoplay: moving to the next line never starts the video on its
+  // own (Easy's rule) — the learner presses Listen when ready.
   const play = () => {
     startedRef.current = true;
     onPlay?.(index, speed);
@@ -73,7 +63,6 @@ export default function ShadowPractice({
   const go = (d) => {
     onIndex(Math.min(items.length - 1, Math.max(0, index + d)));
     scorer.setErr('');
-    setTyped('');
   };
 
   const save = (r) => {
@@ -89,16 +78,12 @@ export default function ShadowPractice({
   };
 
   // Straight back into recording from the verdict itself — the big mic
-  // button sits far below a tall correction, so the retry lives here.
+  // button sits far below a tall correction, so the retry lives here,
+  // and while it records THIS row becomes the stop button, so record
+  // and stop are always where the learner's finger already is.
   const retry = () => {
-    setMode('speak');
     scorer.setErr('');
     scorer.record();
-  };
-
-  const checkTyped = () => {
-    if (!typed.trim()) return;
-    save(scoreShadow(target, typed));
   };
 
   if (!item) return null;
@@ -108,7 +93,6 @@ export default function ShadowPractice({
       <div className="flex items-center justify-between gap-2">
         <p className="muted tabular font-extrabold">
           {index + 1} / {items.length}
-          {passedCount > 0 && <span style={{ color: '#2F7D4F' }}> · {L(`${passedCount} passed`, `ناجحة ${passedCount}`)}</span>}
         </p>
         <div className="flex items-center gap-1.5">
           <button onClick={() => setFontStep((s) => Math.max(0, s - 1))} disabled={fontStep === 0} className="rounded-full bg-brand-900/5 px-3 py-1.5 text-sm font-extrabold disabled:opacity-30 dark:bg-white/10" aria-label={L('Smaller text', 'خط أصغر')}>A-</button>
@@ -119,9 +103,20 @@ export default function ShadowPractice({
         </div>
       </div>
 
+      {result && (
+        <div className="mt-3 flex justify-center">
+          <span
+            className="rounded-full px-3.5 py-1 text-sm font-extrabold text-white"
+            style={{ background: result.passed ? '#2F7D4F' : '#BC3B30' }}
+          >
+            {Math.round(result.score * 100)}% {result.passed ? L('· Passed', '· ناجح') : L('· Try again', '· حاول مجدداً')}
+          </span>
+        </div>
+      )}
+
       <div className="mt-3 rounded-2xl bg-brand-900/5 p-4 dark:bg-white/5">
         {result ? (
-          <ShadowResult result={result} />
+          <ShadowResult result={result} hidePill />
         ) : (
           <p className={`${FONT_CLASSES[fontStep]} font-semibold ${blind ? 'select-none blur-md' : ''}`} dir="ltr" lang="en">{target}</p>
         )}
@@ -129,21 +124,28 @@ export default function ShadowPractice({
       </div>
 
       {result && (
-        <div className="mt-3 flex gap-2">
-          {scorer.canRecord && (
-            <button
-              onClick={retry}
-              disabled={scorer.phase === 'recording' || scorer.phase === 'scoring'}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white shadow disabled:opacity-50"
-              style={{ background: '#D9622B' }}
-            >
-              <Mic size={16} /> {result.passed ? L('Practise again', 'تدرّب مرة أخرى') : L('Record again', 'سجّل مرة أخرى')}
-            </button>
-          )}
-          <button onClick={() => go(1)} disabled={index === items.length - 1} className="flex flex-1 items-center justify-center gap-1 rounded-full bg-brand-900/5 px-4 py-2.5 text-sm font-extrabold disabled:opacity-40 dark:bg-white/10">
-            {L('Next line', 'السطر التالي')} <ChevronLeft size={16} />
+        scorer.phase === 'recording' ? (
+          <button onClick={stop} className="mt-3 flex w-full animate-pulse items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-3 text-sm font-extrabold text-white shadow">
+            <Square size={16} /> {L('Recording… tap to stop', 'جارٍ التسجيل… اضغط للإيقاف')}
           </button>
-        </div>
+        ) : scorer.phase === 'scoring' ? (
+          <p className="muted mt-3 py-1 text-center text-sm font-bold">{L('Scoring…', 'جارٍ التقييم…')}</p>
+        ) : (
+          <div className="mt-3 flex gap-2">
+            {scorer.canRecord && (
+              <button
+                onClick={retry}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-extrabold text-white shadow"
+                style={{ background: '#D9622B' }}
+              >
+                <Mic size={16} /> {result.passed ? L('Practise again', 'تدرّب مرة أخرى') : L('Record again', 'سجّل مرة أخرى')}
+              </button>
+            )}
+            <button onClick={() => go(1)} disabled={index === items.length - 1} className="flex flex-1 items-center justify-center gap-1 rounded-full bg-brand-900/5 px-4 py-2.5 text-sm font-extrabold disabled:opacity-40 dark:bg-white/10">
+              {L('Next line', 'السطر التالي')} <ChevronLeft size={16} />
+            </button>
+          </div>
+        )
       )}
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -158,17 +160,7 @@ export default function ShadowPractice({
         </button>
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-1 rounded-full bg-brand-900/5 p-1 dark:bg-white/10" role="tablist" aria-label={L('Practice mode', 'وضع التدريب')}>
-        <button onClick={() => setMode('speak')} className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-extrabold ${mode === 'speak' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'speak'}>
-          <Mic size={14} /> {L('Speak', 'تحدّث')}
-        </button>
-        <button onClick={() => setMode('write')} className={`flex items-center justify-center gap-1 rounded-full px-3 py-2 text-sm font-extrabold ${mode === 'write' ? 'bg-white shadow dark:bg-brand-900' : 'muted'}`} aria-pressed={mode === 'write'}>
-          <PenLine size={14} /> {L('Write', 'اكتب')}
-        </button>
-      </div>
-
-      {mode === 'speak' ? (
-        <div className="mt-4 flex items-center justify-between">
+      <div className="mt-4 flex items-center justify-between">
           <button onClick={() => go(-1)} disabled={index === 0} className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-900/5 disabled:opacity-30 dark:bg-white/10" aria-label={L('Previous', 'السابق')}>
             <ChevronRight size={22} />
           </button>
@@ -188,27 +180,7 @@ export default function ShadowPractice({
           <button onClick={() => go(1)} disabled={index === items.length - 1} className="flex h-12 w-12 items-center justify-center rounded-full text-white shadow disabled:opacity-30" style={{ background: '#D9622B' }} aria-label={L('Next', 'التالي')}>
             <ChevronLeft size={22} />
           </button>
-        </div>
-      ) : (
-        <div className="mt-4" dir="ltr">
-          <textarea
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            rows={2}
-            dir="ltr"
-            lang="en"
-            placeholder={L('Listen, then type the sentence here…', 'استمع ثم اكتب الجملة هنا…')}
-            className="input w-full"
-          />
-          <button onClick={checkTyped} disabled={!typed.trim()} className="btn-primary mt-2 w-full disabled:opacity-50">
-            <Check size={17} /> {L('Check', 'تحقق')}
-          </button>
-          <div className="mt-2 flex items-center justify-between" dir="rtl">
-            <button onClick={() => go(-1)} disabled={index === 0} className="muted flex h-10 w-10 items-center justify-center disabled:opacity-30" aria-label={L('Previous', 'السابق')}><ChevronRight size={20} /></button>
-            <button onClick={() => go(1)} disabled={index === items.length - 1} className="muted flex h-10 w-10 items-center justify-center disabled:opacity-30" aria-label={L('Next', 'التالي')}><ChevronLeft size={20} /></button>
-          </div>
-        </div>
-      )}
+      </div>
 
       {scorer.phase === 'recording' && <p className="mt-2 text-center text-sm font-bold text-red-600">{L('Recording… shadow the line now, then tap stop.', 'جارٍ التسجيل… حاكِ الجملة الآن ثم اضغط إيقاف.')}</p>}
       {scorer.phase === 'scoring' && <p className="muted mt-2 text-center text-sm font-bold">{L('Scoring…', 'جارٍ التقييم…')}</p>}

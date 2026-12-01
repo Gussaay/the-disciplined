@@ -71,8 +71,10 @@ export function useShadowScorer() {
   return { phase, err, setErr, record, stopAndScore, canRecord: aiAvailable() && recordingSupported() };
 }
 
-/** The coloured-words verdict for one scored line, with rescue chips. */
-export function ShadowResult({ result }) {
+/** The coloured-words verdict for one scored line, with fix-it chips.
+ *  `hidePill` lets the host show the score pill itself (once, above the
+ *  box) instead of inside the verdict. */
+export function ShadowResult({ result, hidePill = false }) {
   const { L } = useLang();
   return (
     <>
@@ -84,13 +86,15 @@ export function ShadowResult({ result }) {
         ))}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2" dir="rtl">
-        <span
-          className="rounded-full px-3 py-1 text-sm font-extrabold text-white"
-          style={{ background: result.passed ? '#2F7D4F' : '#BC3B30' }}
-        >
-          {Math.round(result.score * 100)}% {result.passed ? L('· Passed', '· ناجح') : L('· Try again', '· حاول مجدداً')}
-        </span>
-        {result.missedWords.length > 0 && <span className="muted text-sm">{L('Rescue:', 'أنقذ:')}</span>}
+        {!hidePill && (
+          <span
+            className="rounded-full px-3 py-1 text-sm font-extrabold text-white"
+            style={{ background: result.passed ? '#2F7D4F' : '#BC3B30' }}
+          >
+            {Math.round(result.score * 100)}% {result.passed ? L('· Passed', '· ناجح') : L('· Try again', '· حاول مجدداً')}
+          </span>
+        )}
+        {result.missedWords.length > 0 && <span className="muted text-sm">{L('Fix these:', 'صحّح هذه:')}</span>}
         {result.missedWords.map((w, i) => (
           <button
             key={i}
