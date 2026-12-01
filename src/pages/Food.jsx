@@ -14,6 +14,8 @@ import { SaveMeal, formatAmount } from '../components/FoodDatabase';
 import { DAILY_VALUE, MICRO_GROUPS, NUTRIENT_NAMES, microTotals } from '../lib/foodDb';
 import { useAiError } from '../components/Ai';
 import { FOODS, MEALS } from '../data/foods';
+import { TRAINER_PLAN } from '../data/trainerPlan';
+import { matchPlanItems } from '../lib/planMatch';
 import { bmi, dailyTargets, remaining, suggest, totals } from '../lib/nutrition';
 import { addDays, dayKey, fromKey, lastDays, uid } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
@@ -37,6 +39,7 @@ export default function Food() {
   const [profile] = useStore('profile', NONE);
   const [log, setLog] = useStore('foodLog', NONE);
   const [plan, setPlan] = useStore('foodPlan', EMPTY);
+  const [planDays] = useStore('trainerPlan', NONE);
   const [custom] = useStore('foodCustom', EMPTY);
   const [water, setWater] = useStore('water', NONE);
   const [view, setView] = useState('log');
@@ -236,6 +239,13 @@ export default function Food() {
       {MEALS.map((meal) => {
         const items = entries.filter((e) => e.meal === meal.id);
         const sum = totals(items);
+        // Against today's trainer plan: each item shows its plan target
+        // and what was actually eaten; items outside the picked option
+        // are marked "not on plan". Only for today, only when an option
+        // was picked for this meal.
+        const pickIdx = !planning && day === today ? planDays[today]?.picks?.[meal.id] : undefined;
+        const planMeal = pickIdx !== undefined ? TRAINER_PLAN.meals.find((m) => m.id === meal.id) : null;
+        const match = planMeal ? matchPlanItems(planMeal.options[pickIdx], items) : null;
         return (
           <Section
             key={meal.id}
@@ -262,6 +272,15 @@ export default function Food() {
                         {pick(e.name)} <span className="muted tabular text-sm font-normal">· {Math.round(e.grams)} {L('g', 'جم')}</span>
                       </p>
                       <MacroLine item={e} />
+                      {match && (match.entryPlan.has(e.id) ? (
+                        <p className="tabular mt-0.5 text-xs font-bold" style={{ color: (match.actual.get(match.entryPlan.get(e.id)) || 0) >= match.plan[match.entryPlan.get(e.id)].grams ? '#2F7D4F' : '#B45309' }}>
+                          🎯 {L(`Plan target ${Math.round(match.plan[match.entryPlan.get(e.id)].grams)} g · you ate ${Math.round(match.actual.get(match.entryPlan.get(e.id)) || 0)} g`, `هدف الخطة ${num(Math.round(match.plan[match.entryPlan.get(e.id)].grams))} جم · أكلت ${num(Math.round(match.actual.get(match.entryPlan.get(e.id)) || 0))} جم`)}
+                        </p>
+                      ) : (
+                        <p className="mt-0.5 text-xs font-bold text-slate-400 dark:text-slate-500">
+                          {L('Not on plan', 'ليس في الخطة')}
+                        </p>
+                      ))}
                     </button>
                     <button className="muted flex h-10 w-10 shrink-0 items-center justify-center" aria-label={L('Edit', 'تعديل')} onClick={() => setEditing(e)}>
                       <Pencil size={16} />
@@ -272,6 +291,12 @@ export default function Food() {
                   </div>
                 ))}
               </div>
+            )}
+            {match && match.missing.length > 0 && items.length > 0 && (
+              <p className="muted px-1 pt-1.5 text-xs">
+                {L('Missing from the plan: ', 'ناقص من الخطة: ')}
+                {match.missing.map((x) => `${pick(x.name)} ${Math.round(x.grams)} ${L('g', 'جم')}`).join(' · ')}
+              </p>
             )}
           </Section>
         );

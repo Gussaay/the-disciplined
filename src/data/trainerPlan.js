@@ -41,12 +41,15 @@ const PER100 = {
 
 const r1 = (v) => Math.round(v * 10) / 10;
 
-/** The foods of one option, ready to write into the food log. */
+/** The foods of one option, ready to write into the food log. Each item
+ *  carries its plan `key`, so a logged entry can be matched back to the
+ *  plan item it came from (target vs actual on the Food page). */
 export function optionItems(option) {
   return (option?.items || []).map(([key, grams]) => {
     const ref = PER100[key];
     const f = grams / 100;
     return {
+      key,
       name: ref.name,
       grams,
       kcal: Math.round(ref.kcal * f),
