@@ -23,7 +23,7 @@ const changeListeners = new Set();
 /** Keys that are copied to the cloud. `settings` and `device` stay on the device. */
 export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
-  'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel',
+  'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
 ];
 
 export function read(key) {

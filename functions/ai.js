@@ -15,7 +15,9 @@
 //      firebase functions:secrets:set GROQ_API_KEY
 //   4. firebase deploy --only functions
 //
-// The app sends { system, prompt, image?, messages?, json? } and gets { text }.
+// The app sends { system, prompt, image?, videoUrl?, messages?, json? } and
+// gets { text }. A videoUrl is a YouTube link Gemini watches directly;
+// Groq never receives one.
 // Each person has a daily allowance (DAILY_LIMIT requests), counted in
 // aiUsage/<uid>/<day>, so one account cannot use up the free tier for everyone.
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
@@ -62,7 +64,15 @@ function cleanRequest(data) {
     }
     image = { base64, mimeType };
   }
-  return { system, prompt, messages, image, json };
+  let videoUrl = null;
+  if (data?.videoUrl) {
+    const u = String(data.videoUrl).slice(0, 300);
+    if (!/^https:\/\/(www\.)?youtube\.com\//.test(u) && !/^https:\/\/youtu\.be\//.test(u)) {
+      throw new HttpsError('invalid-argument', 'That video link could not be used.');
+    }
+    videoUrl = u;
+  }
+  return { system, prompt, messages, image, json, videoUrl };
 }
 
 /** Counts this request against today's allowance; throws when it is used up. */
@@ -83,6 +93,7 @@ async function askGemini(key, request) {
       parts: [
         { text: request.prompt },
         ...(request.image ? [{ inlineData: { mimeType: request.image.mimeType, data: request.image.base64 } }] : []),
+        ...(request.videoUrl ? [{ fileData: { fileUri: request.videoUrl } }] : []),
       ],
     }];
   const body = {
@@ -146,7 +157,7 @@ const secret = (param) => {
 };
 
 export const ai = onCall(
-  { secrets: [GEMINI_API_KEY, GROQ_API_KEY], timeoutSeconds: 120, memory: '256MiB', cors: true },
+  { secrets: [GEMINI_API_KEY, GROQ_API_KEY], timeoutSeconds: 300, memory: '256MiB', cors: true },
   async (call) => {
     if (!call.auth?.uid) throw new HttpsError('unauthenticated', 'Sign in to use the AI.');
     const request = cleanRequest(call.data);
@@ -165,8 +176,8 @@ export const ai = onCall(
         logger.error('Gemini failed', { message: error.message });
       }
     }
-    // Groq's free models do not read pictures, so it backs up text only.
-    if (groqKey && !request.image) {
+    // Groq's free models do not read pictures or video, so it backs up text only.
+    if (groqKey && !request.image && !request.videoUrl) {
       try {
         return { text: await askGroq(groqKey, request), provider: 'groq' };
       } catch (error) {

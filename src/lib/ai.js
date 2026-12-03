@@ -1,8 +1,11 @@
 // One door to the AI. Three ways in:
-//   1. The person's own Gemini key, saved on this device only (Settings > AI).
+//   1. The person's own Gemini key (Settings > AI). Keys live in the synced
+//      `aiKeys` store, so every signed-in device shares them; the older
+//      per-device copy in `device` is the fallback until sync arrives.
 //      The request goes straight from the device to Google.
-//   1b. The person's own Groq key, also on this device only. Used when there
-//      is no Gemini key, or when Gemini fails (limit reached, model busy).
+//   1b. The person's own Groq key, saved the same way. Used when there is
+//      no Gemini key, or when Gemini fails (limit reached, model busy).
+//      Groq reads text and photos, never video.
 //   2. The project's Cloud Function (functions/ai.js), when cloud backup is set
 //      up and the person is signed in. The key then stays on the server.
 // With neither, AI features explain how to turn them on; everything else in
@@ -23,12 +26,17 @@ export class AiSetupError extends Error {
   }
 }
 
-export const ownKey = () => String(read('device')?.geminiKey || '').trim();
-export const groqKey = () => String(read('device')?.groqKey || '').trim();
+const syncedKey = (name) => String(read('aiKeys')?.[name] || '').trim();
+export const ownKey = () => syncedKey('geminiKey') || String(read('device')?.geminiKey || '').trim();
+export const groqKey = () => syncedKey('groqKey') || String(read('device')?.groqKey || '').trim();
 
 export function aiAvailable() {
   return Boolean(ownKey() || groqKey() || (functions && auth?.currentUser));
 }
+
+/** Watching a video (transcripts) is Gemini-only work: the person's own
+ *  Gemini key, or the signed-in Cloud Function. A Groq key cannot do it. */
+export const videoAiAvailable = () => Boolean(ownKey() || (functions && auth?.currentUser));
 
 async function groq(key, request) {
   let res;
@@ -52,13 +60,15 @@ async function groq(key, request) {
   return text;
 }
 
-function toContents({ prompt, image, audio, messages }) {
+function toContents({ prompt, image, audio, messages, videoUrl }) {
   if (messages) {
     return messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }));
   }
   const parts = [{ text: prompt }];
   if (image) parts.push({ inlineData: { mimeType: image.mimeType, data: image.base64 } });
   if (audio) parts.push({ inlineData: { mimeType: audio.mimeType, data: audio.base64 } });
+  // Gemini reads a YouTube video straight from its link.
+  if (videoUrl) parts.push({ fileData: { fileUri: videoUrl } });
   return [{ role: 'user', parts }];
 }
 
@@ -102,15 +112,34 @@ async function direct(key, request) {
   throw lastError || new Error('The AI could not answer');
 }
 
+async function viaFunction(request) {
+  const call = httpsCallable(functions, 'ai', { timeout: request.videoUrl ? 300000 : 120000 });
+  const res = await call({
+    system: request.system,
+    prompt: request.prompt,
+    messages: request.messages,
+    image: request.image ? { mimeType: request.image.mimeType, base64: request.image.base64 } : undefined,
+    videoUrl: request.videoUrl || undefined,
+    json: Boolean(request.json),
+  });
+  return res.data?.text || '';
+}
+
 /**
- * Asks the AI. `request` = { system, prompt, image?, messages?, json? }.
+ * Asks the AI. `request` = { system, prompt, image?, audio?, videoUrl?,
+ * messages?, json? }. A `videoUrl` (a YouTube link) is Gemini-only: it
+ * never falls back to Groq, which cannot watch video.
  * Returns parsed JSON when `json` is set, otherwise the text.
  */
 export async function askAI(request) {
   const key = ownKey();
   const backup = groqKey();
   let text;
-  if (key) {
+  if (request.videoUrl) {
+    if (key) text = await direct(key, request);
+    else if (functions && auth?.currentUser) text = await viaFunction(request);
+    else throw new AiSetupError();
+  } else if (key) {
     try {
       text = await direct(key, request);
     } catch (error) {
@@ -120,15 +149,7 @@ export async function askAI(request) {
   } else if (backup) {
     text = await groq(backup, request);
   } else if (functions && auth?.currentUser) {
-    const call = httpsCallable(functions, 'ai', { timeout: 120000 });
-    const res = await call({
-      system: request.system,
-      prompt: request.prompt,
-      messages: request.messages,
-      image: request.image ? { mimeType: request.image.mimeType, base64: request.image.base64 } : undefined,
-      json: Boolean(request.json),
-    });
-    text = res.data?.text || '';
+    text = await viaFunction(request);
   } else {
     throw new AiSetupError();
   }

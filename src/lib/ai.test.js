@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { equipmentPrompt, parseJson, readCorrection, readEquipment, readFoods, readMealIdeas, readWorkout } from './aiPrompts.js';
+import { equipmentPrompt, parseJson, readCorrection, readEquipment, readFoods, readMealIdeas, readTranscriptCues, readWorkout, videoTranscriptPrompt } from './aiPrompts.js';
 
 test('JSON is found bare, fenced, or inside prose', () => {
   assert.deepEqual(parseJson('{"a":1}'), { a: 1 });
@@ -55,6 +55,35 @@ test('meal ideas without items are dropped; corrections are bounded', () => {
   assert.equal(ideas.length, 1);
   assert.equal(readCorrection({ corrected: 'I went.', score: 14, mistakes: [{ wrong: 'goed', right: 'went' }, {}] }).score, 10);
   assert.equal(readCorrection({ mistakes: [{ wrong: 'goed', right: 'went' }, {}] }).mistakes.length, 1);
+});
+
+test('the video transcript prompt asks for a JSON array of timed cues', () => {
+  const p = videoTranscriptPrompt();
+  assert.match(p.system, /JSON/);
+  assert.match(p.prompt, /"start"/);
+  assert.match(p.prompt, /seconds/);
+});
+
+test('AI transcript cues are cleaned: junk dropped, sorted, numbers stay numbers', () => {
+  const cues = readTranscriptCues([
+    { start: '4.5', end: 6, text: '  Second   line ' },
+    { start: 0, end: 2.25, text: 'First line' },
+    { start: 7, end: 7, text: 'Zero length' },
+    { start: 8, end: 5, text: 'Backwards' },
+    { start: 9, end: 10, text: '   ' },
+    { start: 'soon', end: 12, text: 'No time' },
+    { end: 3, text: 'No start' },
+    null,
+    'junk',
+  ]);
+  assert.deepEqual(cues, [
+    { start: 0, end: 2.25, text: 'First line' },
+    { start: 4.5, end: 6, text: 'Second line' },
+  ]);
+  assert.deepEqual(readTranscriptCues({ cues: [{ start: 1, end: 2, text: 'Hi' }] }), [{ start: 1, end: 2, text: 'Hi' }]);
+  assert.deepEqual(readTranscriptCues(null), []);
+  assert.deepEqual(readTranscriptCues('nope'), []);
+  assert.deepEqual(readTranscriptCues([]), []);
 });
 
 test('a Groq request uses the vision model for photos and asks for JSON when needed', async () => {

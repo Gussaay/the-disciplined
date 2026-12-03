@@ -10,6 +10,7 @@ import { useTheme } from './hooks/useTheme';
 import { isNative } from './lib/native';
 import { Spinner } from './components/ui';
 import BottomNav from './components/BottomNav';
+import ApkBanner from './components/ApkBanner';
 import AppLock from './components/AppLock';
 import AlarmSetupPrompt from './components/AlarmSetupPrompt';
 import Home from './pages/Home';
@@ -119,6 +120,7 @@ export default function App() {
         </Routes>
       </Suspense>
       {!hideNav && <BottomNav />}
+      <ApkBanner lifted={!hideNav} />
       <AppLock />
       <AlarmSetupPrompt />
     </>

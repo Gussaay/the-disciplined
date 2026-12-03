@@ -129,7 +129,7 @@ function KeyField({ label, placeholder, value, onSave, getUrl, getLabel }) {
             <Pencil size={14} /> {L('Edit', 'تعديل')}
           </button>
         </div>
-        <p className="muted mt-1 text-xs">{L('Saved on this device. Press Edit to change or remove it.', 'محفوظ على هذا الجهاز. اضغط «تعديل» لتغييره أو حذفه.')}</p>
+        <p className="muted mt-1 text-xs">{L('Saved to your account — your signed-in devices share it. Press Edit to change or remove it.', 'محفوظ في حسابك — تشاركه الأجهزة التي تسجّل الدخول عليها. اضغط «تعديل» لتغييره أو حذفه.')}</p>
       </div>
     );
   }
@@ -315,6 +315,7 @@ export default function Settings() {
   const [settings, setSettings] = useStore('settings', NONE);
   const [profile, setProfile] = useStore('profile', NONE);
   const [device, setDevice] = useStore('device', NONE);
+  const [aiKeys, setAiKeys] = useStore('aiKeys', NONE);
   const [testing, setTesting] = useState(false);
   const file = useRef();
   const targets = dailyTargets(profile);
@@ -323,6 +324,22 @@ export default function Settings() {
   useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [location.hash]);
+
+  // AI keys used to live on this device only. The first time Settings
+  // opens with a key here and none in the synced store, copy it over so
+  // it starts following the account to the other signed-in devices.
+  useEffect(() => {
+    if ((device.geminiKey || device.groqKey) && !aiKeys.geminiKey && !aiKeys.groqKey) {
+      setAiKeys({ geminiKey: device.geminiKey || '', groqKey: device.groqKey || '' });
+    }
+  }, [device, aiKeys, setAiKeys]);
+
+  // A saved key goes to both stores: `device` for immediate local use and
+  // the synced `aiKeys`, which carries it to the other devices.
+  const saveAiKey = (name) => (value) => {
+    setDevice({ ...device, [name]: value });
+    setAiKeys({ ...aiKeys, [name]: value });
+  };
 
   const setReminder = (patch) => {
     const next = { ...reminders, ...patch };
@@ -453,25 +470,25 @@ export default function Settings() {
           <div className="card space-y-3">
             <p className="text-sm">
               {L(
-                'AI recognises gym machines and food from photos, suggests meals, writes a training programme and tutors your English. It needs a Gemini key (free from Google) or a Groq key (free from Groq), or both: Groq then takes over when Gemini is busy or out of its daily allowance. Keys are kept on this device only.',
-                'يتعرف الذكاء الاصطناعي على أجهزة النادي والطعام من الصور، ويقترح الوجبات، ويكتب برنامج التمرين، ويعلّمك الإنجليزية. يحتاج إلى مفتاح Gemini (مجاني من Google) أو مفتاح Groq (مجاني من Groq) أو كليهما، فيتولى Groq الطلبات حين يكون Gemini مشغولاً أو نفدت حصته اليومية. تُحفظ المفاتيح على هذا الجهاز فقط.',
+                'AI recognises gym machines and food from photos, suggests meals, writes a training programme and tutors your English. It needs a Gemini key (free from Google) or a Groq key (free from Groq), or both: Groq then takes over when Gemini is busy or out of its daily allowance. Your keys are saved to your Firebase account, so every device you sign in on uses them too.',
+                'يتعرف الذكاء الاصطناعي على أجهزة النادي والطعام من الصور، ويقترح الوجبات، ويكتب برنامج التمرين، ويعلّمك الإنجليزية. يحتاج إلى مفتاح Gemini (مجاني من Google) أو مفتاح Groq (مجاني من Groq) أو كليهما، فيتولى Groq الطلبات حين يكون Gemini مشغولاً أو نفدت حصته اليومية. تُحفظ مفاتيحك في حسابك على Firebase، فتستخدمها كل الأجهزة التي تسجّل الدخول عليها.',
               )}
             </p>
             <KeyField
               label={L('Gemini API key', 'مفتاح Gemini API')}
               placeholder="AIza…"
-              value={device.geminiKey || ''}
+              value={device.geminiKey || aiKeys.geminiKey || ''}
               getUrl="https://aistudio.google.com/apikey"
               getLabel={L('Get a free key from Google AI Studio', 'احصل على مفتاح مجاني من Google AI Studio')}
-              onSave={(geminiKey) => setDevice({ ...device, geminiKey })}
+              onSave={saveAiKey('geminiKey')}
             />
             <KeyField
               label={L('Groq API key (backup)', 'مفتاح Groq API (احتياطي)')}
               placeholder="gsk_…"
-              value={device.groqKey || ''}
+              value={device.groqKey || aiKeys.groqKey || ''}
               getUrl="https://console.groq.com/keys"
               getLabel={L('Get a free key from Groq', 'احصل على مفتاح مجاني من Groq')}
-              onSave={(groqKey) => setDevice({ ...device, groqKey })}
+              onSave={saveAiKey('groqKey')}
             />
             <button className="btn-primary w-full" onClick={testAi} disabled={testing}>
               {testing ? L('Testing…', 'جارٍ الاختبار…') : L('Test the AI', 'اختبر الذكاء الاصطناعي')}

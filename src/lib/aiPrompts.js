@@ -189,6 +189,41 @@ export function readWorkout(json, validIds) {
   return { name: String(json?.name || 'AI programme'), note: String(json?.note || ''), days };
 }
 
+export function videoTranscriptPrompt() {
+  return {
+    system: 'You transcribe the speech in videos into timed subtitles. Answer with JSON only.',
+    prompt: [
+      'Watch this YouTube video and transcribe everything that is said, in the language spoken.',
+      'Split the speech into subtitle cues: one short line of speech per cue, never more than about two subtitle lines.',
+      'Give every cue a start and an end time in seconds (decimals are fine), covering the whole video from the first spoken word to the last.',
+      'Reply as a JSON array only: [{"start": 0, "end": 3.5, "text": "..."}]',
+    ].join('\n'),
+  };
+}
+
+const cueTime = (v) => {
+  if (typeof v !== 'number' && typeof v !== 'string') return NaN;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.round(n * 1000) / 1000 : NaN;
+};
+
+/** Cleans an AI transcript answer into [{ start, end, text }] in seconds:
+ *  rows with broken times or no words are dropped, numbers stay numbers,
+ *  and the cues come back sorted by start. Accepts a bare array or an
+ *  object with a `cues` array. */
+export function readTranscriptCues(json) {
+  const rows = Array.isArray(json) ? json : Array.isArray(json?.cues) ? json.cues : [];
+  return rows
+    .map((c) => ({
+      start: cueTime(c?.start),
+      end: cueTime(c?.end),
+      text: String(c?.text || '').replace(/\s+/g, ' ').trim(),
+    }))
+    .filter((c) => Number.isFinite(c.start) && Number.isFinite(c.end) && c.end > c.start && c.text)
+    .sort((a, b) => a.start - b.start)
+    .slice(0, 3000);
+}
+
 export function tutorSystem(level, lang) {
   return [
     `You are a friendly English tutor for an Arabic speaker at CEFR level ${level || 'A2'}.`,
