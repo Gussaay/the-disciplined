@@ -3,7 +3,8 @@
 // devices and the server-side AI.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  GoogleAuthProvider, createUserWithEmailAndPassword, getRedirectResult, onAuthStateChanged, sendEmailVerification,
+  EmailAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, fetchSignInMethodsForEmail, getRedirectResult,
+  linkWithCredential, linkWithPopup, onAuthStateChanged, sendEmailVerification,
   sendPasswordResetEmail, signInWithCredential, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, signOut,
   updateProfile,
 } from 'firebase/auth';
@@ -64,6 +65,53 @@ export async function signUp(email, password, name = '') {
   return cred.user;
 }
 
+/** Whether the account can already sign in with email and password. */
+export const hasPassword = (user) => Boolean(user?.providerData?.some((p) => p.providerId === 'password'));
+
+/** The sign-in methods an email already has ('google.com', 'password', …). */
+export async function signInMethods(email) {
+  if (!auth || !email?.trim()) return [];
+  try {
+    return await fetchSignInMethodsForEmail(auth, email.trim());
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Create a password for the signed-in account and link it to that same
+ * account, so the person can afterwards sign in with Google OR with email
+ * and password — one account, both methods. Throws the Firebase error up
+ * for the UI to translate (notably auth/requires-recent-login).
+ */
+export async function linkPassword(password) {
+  const user = auth?.currentUser;
+  if (!user?.email) throw new Error('No signed-in account to add a password to');
+  const cred = EmailAuthProvider.credential(user.email, password);
+  const result = await linkWithCredential(user, cred);
+  return result.user;
+}
+
+/**
+ * Link Google to the signed-in account (the mirror of linkPassword), so an
+ * email-and-password account can afterwards sign in with Google too. On the
+ * web a popup; in the app the phone's Google account picker, exactly like
+ * signInGoogle. Throws the Firebase error up for the UI to translate —
+ * notably auth/credential-already-in-use, when that Google account already
+ * belongs to a different account (accounts are never merged automatically).
+ */
+export async function linkGoogle() {
+  const user = auth?.currentUser;
+  if (!user) throw new Error('No signed-in account to link Google to');
+  if (isNative) {
+    const cred = GoogleAuthProvider.credential(await nativeGoogleIdToken());
+    const result = await linkWithCredential(user, cred);
+    return result.user;
+  }
+  const result = await linkWithPopup(user, new GoogleAuthProvider());
+  return result.user;
+}
+
 export const resetPassword = (email) => sendPasswordResetEmail(auth, email.trim());
 export const resendVerification = () => (auth?.currentUser ? sendEmailVerification(auth.currentUser) : Promise.resolve());
 export const logout = () => signOut(auth);
@@ -114,6 +162,8 @@ export function authMessage(error, L) {
   const code = error?.code || '';
   if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(code)) return L('Wrong email or password', 'البريد أو كلمة المرور غير صحيحة');
   if (/email-already-in-use/.test(code)) return L('This email already has an account. Sign in instead.', 'لهذا البريد حساب بالفعل. سجّل الدخول.');
+  if (/credential-already-in-use/.test(code)) return L('That Google account is already linked to another account.', 'حساب Google هذا مرتبط بحساب آخر بالفعل.');
+  if (/requires-recent-login/.test(code)) return L('For security, sign out and sign in again, then retry.', 'لأمان حسابك، سجّل الخروج ثم سجّل الدخول مجدداً وحاول مرة أخرى.');
   if (/weak-password/.test(code)) return L('Use at least 6 characters for the password', 'استخدم 6 أحرف على الأقل لكلمة المرور');
   if (/invalid-email|missing-email/.test(code)) return L('Check the email address', 'تحقق من عنوان البريد');
   if (/too-many-requests/.test(code)) return L('Too many tries. Wait a few minutes and try again.', 'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.');

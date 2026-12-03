@@ -6,7 +6,7 @@ import { Eye, EyeOff, Fingerprint, LogIn, UserPlus } from 'lucide-react';
 import { biometricAvailable, hasSavedLogin, saveLogin, savedLogin } from '../lib/biometric';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
-import { authMessage, canGoogle, resetPassword, signIn, signInGoogle, signUp, useAuth } from '../hooks/useAuth';
+import { authMessage, canGoogle, resetPassword, signIn, signInGoogle, signInMethods, signUp, useAuth } from '../hooks/useAuth';
 import { Field, Segmented, Spinner, useToast } from '../components/ui';
 import { asset } from '../lib/native';
 
@@ -61,7 +61,22 @@ export default function SignIn() {
       const result = await fn();
       if (done) done(result);
     } catch (e) {
-      setError(authMessage(e, L));
+      // An email that only has Google cannot register a second account;
+      // point the person at the Google button, after which Settings lets
+      // them add a password to that same account.
+      if (registering && /email-already-in-use/.test(e?.code || '')) {
+        const methods = await signInMethods(email);
+        if (methods.length === 1 && methods[0] === 'google.com') {
+          setError(L(
+            'This email signs in with Google. Sign in with Google first — then you can add a password in Settings.',
+            'هذا البريد يسجّل الدخول بحساب Google. سجّل الدخول بـ Google أولاً — وبعدها يمكنك إضافة كلمة مرور من الإعدادات.',
+          ));
+        } else {
+          setError(authMessage(e, L));
+        }
+      } else {
+        setError(authMessage(e, L));
+      }
     } finally {
       setBusy(false);
     }

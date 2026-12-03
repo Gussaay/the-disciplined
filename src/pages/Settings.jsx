@@ -7,7 +7,7 @@ import { checkForUpdates } from '../lib/liveUpdate';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { useTheme } from '../hooks/useTheme';
-import { authMessage, logout, resendVerification, useAuth } from '../hooks/useAuth';
+import { authMessage, hasPassword, linkGoogle, linkPassword, logout, resendVerification, useAuth } from '../hooks/useAuth';
 import { APK_LATEST_URL, APP_VERSION, BUILD_VERSION, GOALS } from '../config';
 import { Field, NumberInput, Page, Section, Segmented, useToast } from '../components/ui';
 import ProfileForm from '../components/ProfileForm';
@@ -39,6 +39,14 @@ function Account() {
   const navigate = useNavigate();
   const { user, cloudEnabled } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwLinked, setPwLinked] = useState(false);
+  const [googleLinked, setGoogleLinked] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState('');
 
   if (!cloudEnabled) {
     return (
@@ -52,7 +60,47 @@ function Account() {
   }
 
   if (user) {
-    const password = user.providerData?.some((p) => p.providerId === 'password');
+    const google = googleLinked || user.providerData?.some((p) => p.providerId === 'google.com');
+    const password = pwLinked || hasPassword(user);
+
+    const addGoogle = async () => {
+      setGoogleError('');
+      setGoogleBusy(true);
+      try {
+        await linkGoogle();
+        setGoogleLinked(true);
+        toast(L('Google linked — you can now sign in with Google too', 'رُبط حساب Google — يمكنك الآن تسجيل الدخول بـ Google أيضاً'));
+      } catch (e) {
+        setGoogleError(authMessage(e, L));
+      } finally {
+        setGoogleBusy(false);
+      }
+    };
+
+    const addPassword = async () => {
+      setPwError('');
+      if (newPw.length < 6) {
+        setPwError(L('Use at least 6 characters for the password', 'استخدم 6 أحرف على الأقل لكلمة المرور'));
+        return;
+      }
+      if (newPw !== confirmPw) {
+        setPwError(L('The two passwords are different', 'كلمتا المرور مختلفتان'));
+        return;
+      }
+      setPwBusy(true);
+      try {
+        await linkPassword(newPw);
+        setPwLinked(true);
+        setNewPw('');
+        setConfirmPw('');
+        toast(L('Password added — you can now sign in with email and password too', 'أُضيفت كلمة المرور — يمكنك الآن تسجيل الدخول بالبريد وكلمة المرور أيضاً'));
+      } catch (e) {
+        setPwError(authMessage(e, L));
+      } finally {
+        setPwBusy(false);
+      }
+    };
+
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-3">
@@ -65,6 +113,50 @@ function Account() {
           </div>
         </div>
         <p className="text-sm">{L('Everything you record is backed up and follows you to your other devices.', 'كل ما تسجله يُحفظ احتياطياً وينتقل معك إلى أجهزتك الأخرى.')}</p>
+        <div className="space-y-2 rounded-2xl border border-brand-900/10 p-3 dark:border-white/10">
+          <p className="text-sm font-bold">{L('Sign-in methods', 'طرق تسجيل الدخول')}</p>
+          <div className="flex items-center justify-between text-sm">
+            <span>Google</span>
+            {google ? (
+              <span className="flex items-center gap-1 font-bold text-emerald-600"><Check size={15} /> {L('On', 'مفعّلة')}</span>
+            ) : (
+              <span className="muted">{L('Off', 'غير مفعّلة')}</span>
+            )}
+          </div>
+          {!google && (
+            <>
+              <button className="btn-soft w-full" disabled={googleBusy} onClick={addGoogle}>
+                {googleBusy ? L('Please wait…', 'لحظة من فضلك…') : L('Link Google', 'اربط حساب Google')}
+              </button>
+              {googleError && <p className="text-sm text-red-600" role="alert">{googleError}</p>}
+            </>
+          )}
+          <div className="flex items-center justify-between text-sm">
+            <span>{L('Password', 'كلمة المرور')}</span>
+            {password ? (
+              <span className="flex items-center gap-1 font-bold text-emerald-600"><Check size={15} /> {L('On', 'مفعّلة')}</span>
+            ) : (
+              <span className="muted">{L('Off', 'غير مفعّلة')}</span>
+            )}
+          </div>
+          {!password && (
+            <div className="space-y-2 border-t border-brand-900/10 pt-3 dark:border-white/10">
+              <p className="muted text-sm">
+                {L('Add a password to this account and you can sign in with email and password as well as Google.', 'أضف كلمة مرور إلى هذا الحساب لتسجّل الدخول بالبريد وكلمة المرور إلى جانب Google.')}
+              </p>
+              <Field label={L('New password', 'كلمة مرور جديدة')} hint={L('At least 6 characters', '6 أحرف على الأقل')}>
+                <input className="input" dir="ltr" type="password" autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} />
+              </Field>
+              <Field label={L('Password again', 'أعد كتابة كلمة المرور')}>
+                <input className="input" dir="ltr" type="password" autoComplete="new-password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
+              </Field>
+              {pwError && <p className="text-sm text-red-600" role="alert">{pwError}</p>}
+              <button className="btn-primary w-full" disabled={pwBusy} onClick={addPassword}>
+                <KeyRound size={18} /> {pwBusy ? L('Please wait…', 'لحظة من فضلك…') : L('Add password', 'أضف كلمة المرور')}
+              </button>
+            </div>
+          )}
+        </div>
         {password && !user.emailVerified && (
           <button
             className="btn-ghost w-full text-sm"
