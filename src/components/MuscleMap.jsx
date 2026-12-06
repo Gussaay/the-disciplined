@@ -52,11 +52,12 @@ function Silhouette({ x }) {
   );
 }
 
-function Shapes({ map, primary, secondary, color }) {
+function Shapes({ map, primary, secondary, color, fills }) {
   return Object.entries(map).flatMap(([id, shapes]) => {
+    const f = fills?.[id];
     const on = primary.includes(id) ? 1 : secondary.includes(id) ? 0.4 : 0;
-    const fill = on ? color : 'currentColor';
-    const opacity = on || 0.1;
+    const fill = f ? f.color : on ? color : 'currentColor';
+    const opacity = f ? f.opacity : on || 0.1;
     return shapes.map((s, i) =>
       s.path ? (
         <path key={`${id}${i}`} d={s.path} fill={fill} opacity={opacity} />
@@ -67,16 +68,16 @@ function Shapes({ map, primary, secondary, color }) {
   });
 }
 
-export default function MuscleMap({ primary = [], secondary = [], color = '#DC2626', className = '' }) {
+export default function MuscleMap({ primary = [], secondary = [], color = '#DC2626', className = '', fills }) {
   const { L } = useLang();
-  const heart = primary.includes('heart') || secondary.includes('heart');
+  const heart = primary.includes('heart') || secondary.includes('heart') || Boolean(fills?.heart);
   return (
     <svg viewBox="0 0 200 196" className={className} role="img" aria-label={L('Muscles worked', 'العضلات المستهدفة')}>
       <Silhouette x={50} />
       <Silhouette x={150} />
-      <Shapes map={FRONT} primary={primary} secondary={secondary} color={color} />
-      <Shapes map={BACK} primary={primary} secondary={secondary} color={color} />
-      {heart && <path d="M54 48c0-3 4-4 5-1 1-3 5-2 5 1 0 3-5 6-5 6s-5-3-5-6z" fill="#DC2626" className="animate-pulse" />}
+      <Shapes map={FRONT} primary={primary} secondary={secondary} color={color} fills={fills} />
+      <Shapes map={BACK} primary={primary} secondary={secondary} color={color} fills={fills} />
+      {heart && <path d="M54 48c0-3 4-4 5-1 1-3 5-2 5 1 0 3-5 6-5 6s-5-3-5-6z" fill={fills?.heart?.color || '#DC2626'} className="animate-pulse" />}
       <text x="50" y="194" textAnchor="middle" fontSize="8" fill="currentColor" opacity="0.6">{L('Front', 'أمام')}</text>
       <text x="150" y="194" textAnchor="middle" fontSize="8" fill="currentColor" opacity="0.6">{L('Back', 'خلف')}</text>
     </svg>

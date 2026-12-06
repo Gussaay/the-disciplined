@@ -8,13 +8,21 @@ import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
 import { Bars, Empty, Page, Section, Segmented } from '../components/ui';
 import GymTabs from '../components/GymTabs';
+import MuscleMap from '../components/MuscleMap';
 import { EQUIPMENT, EXERCISES, MUSCLES } from '../data/equipment';
+import { targetsOf } from '../data/exerciseGuide';
 import { muscleStats, toolProgress, weeklyVolume } from '../lib/gymStats';
+import { muscleRecovery, regionRecovery } from '../lib/gymProgress';
 import { dayKey, fromKey } from '../lib/dates';
 
 const EMPTY_ARR = [];
 const COLOR = goalById('gym').color;
-const TOOLS = EQUIPMENT.map((t) => ({ id: t.id, exerciseIds: t.exercises.map((e) => e[0]) }));
+const TOOLS = EQUIPMENT.map((t) => ({ id: t.id, exerciseIds: t.exercises.map((e) => e.id) }));
+const RECOVERY_STYLE = {
+  recovering: { color: '#DC2626', opacity: 0.95, label: ['Recovering', 'في الاستشفاء'] },
+  almost: { color: '#D97706', opacity: 0.8, label: ['Almost ready', 'شبه جاهزة'] },
+  ready: { color: '#2F7D4F', opacity: 0.7, label: ['Ready', 'جاهزة'] },
+};
 const TOOL_BY_ID = Object.fromEntries(EQUIPMENT.map((t) => [t.id, t]));
 
 /** Tiny weekly bars (oldest → newest) drawn from plain divs. */
@@ -38,6 +46,13 @@ export default function GymDashboard() {
   const volume = weeklyVolume(sessions, { weeks, today });
   const muscles = muscleStats(sessions, EXERCISES, { weeks, today });
   const tools = toolProgress(sessions, TOOLS, { weeks, today });
+  const recovery = muscleRecovery(sessions, EXERCISES, today);
+  const recoveryList = Object.values(recovery).sort((a, b) => a.daysSince - b.daysSince);
+  const recoveryFills = {};
+  for (const [region, r] of Object.entries(regionRecovery(sessions, targetsOf, today))) {
+    const style = RECOVERY_STYLE[r.status];
+    if (style) recoveryFills[region] = { color: style.color, opacity: style.opacity };
+  }
   const totalVolume = volume.reduce((s, w) => s + w.volume, 0);
   const totalSessions = volume.reduce((s, w) => s + w.sessions, 0);
 
@@ -68,6 +83,42 @@ export default function GymDashboard() {
               format={(v) => num(v)}
             />
           </div>
+
+          {recoveryList.length > 0 && (
+            <Section title={L('Muscle recovery', 'استشفاء العضلات')}>
+              <div className="card space-y-2">
+                <MuscleMap fills={recoveryFills} className="mx-auto h-44" />
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+                  {Object.entries(RECOVERY_STYLE).map(([key, s]) => (
+                    <span key={key} className="flex items-center gap-1.5">
+                      <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />
+                      {L(s.label[0], s.label[1])}
+                      <span className="muted">{key === 'recovering' ? L('(today–1d)', '(اليوم–١)') : key === 'almost' ? L('(2–3d)', '(٢–٣ أيام)') : L('(4d+)', '(٤+ أيام)')}</span>
+                    </span>
+                  ))}
+                </div>
+                <div className="divide-y divide-brand-900/5 dark:divide-white/5">
+                  {recoveryList.map((r) => (
+                    <div key={r.muscle} className="flex items-center justify-between gap-3 py-1.5 text-sm">
+                      <span className="min-w-0 truncate font-medium">{MUSCLES[r.muscle] ? pick(MUSCLES[r.muscle]) : r.muscle}</span>
+                      <span className="tabular flex shrink-0 items-center gap-2">
+                        <span className="muted">
+                          {r.daysSince === 0
+                            ? L('trained today', 'تدرّبت اليوم')
+                            : r.daysSince === 1
+                              ? L('yesterday', 'أمس')
+                              : L(`${r.daysSince} days ago`, `قبل ${r.daysSince} أيام`)}
+                        </span>
+                        <span className="font-bold" style={{ color: RECOVERY_STYLE[r.status]?.color }}>
+                          {RECOVERY_STYLE[r.status] ? L(RECOVERY_STYLE[r.status].label[0], RECOVERY_STYLE[r.status].label[1]) : ''}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </Section>
+          )}
 
           <Section title={L('Muscles', 'العضلات')}>
             <div className="space-y-2">

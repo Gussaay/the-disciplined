@@ -5,7 +5,7 @@
 // dying — loses nothing, and every pop-up reopens exactly as it was left.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, HeartPulse, Info, Plus, Search, Sparkles, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, HeartPulse, Info, Plus, Search, Sparkles, Timer, Trash2, Trophy, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
@@ -17,9 +17,10 @@ import { equipmentPrompt, readEquipment } from '../lib/aiPrompts';
 import ExerciseGuide from '../components/ExerciseGuide';
 import KeywordsEditor from '../components/KeywordsEditor';
 import { EQUIPMENT, EXERCISES, MUSCLES, equipmentById } from '../data/equipment';
-import { estimateBurn, isRecord, lastPerformance, nextTarget, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
+import { estimateBurn, lastPerformance, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
 import { addSet, customExercise, finishSession, makeExercise, setComplete } from '../lib/gymSession';
-import { groupTools, looseEntries, toolDoneSets, toolEntries, toolMatches, toolStatus } from '../lib/gymTools';
+import { checkRecord, exerciseRecords, nextSuggestion, suggestionStep, swapCandidates, swapTool } from '../lib/gymProgress';
+import { groupTools, looseEntries, primaryMuscle, toolDoneSets, toolEntries, toolMatches, toolStatus } from '../lib/gymTools';
 import { hrStats } from '../lib/hrParse';
 import { connectHeartRate, heartRateSupported } from '../lib/heartRate';
 import { watchSupported } from '../lib/watch';
@@ -103,6 +104,7 @@ export default function GymSession() {
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState(NONE);
   const [openTool, setOpenTool] = useState(null);
+  const [swapFor, setSwapFor] = useState(null);
   const [popEx, setPopEx] = useState(null);
   const [openLoose, setOpenLoose] = useState(null);
   const [photoFind, setPhotoFind] = useState(null);
@@ -113,7 +115,10 @@ export default function GymSession() {
   const rest = Number(settings.rest) || 90;
   const { photoOf, addPhoto } = useMachinePhotos();
 
-  const records = useMemo(() => personalRecords(sessions), [sessions]);
+  const records = useMemo(() => exerciseRecords(sessions), [sessions]);
+  // Exercises whose new record was already celebrated in this workout,
+  // so the toast fires once per exercise, not on every record set.
+  const celebrated = useRef(new Set());
 
   useEffect(() => () => link.current?.disconnect(), []);
 
@@ -235,7 +240,22 @@ export default function GymSession() {
   const toggle = (i, k) => {
     const set = active.exercises[i].sets[k];
     patchSet(i, k, { done: !set.done });
-    if (!set.done) setRestUntil(Date.now() + rest * 1000);
+    if (!set.done) {
+      setRestUntil(Date.now() + rest * 1000);
+      // A set that beats the exercise's all-time best is celebrated the
+      // moment it is ticked — once per exercise per workout.
+      const e = active.exercises[i];
+      if (checkRecord(records[e.exerciseId], set) && !celebrated.current.has(e.exerciseId)) {
+        celebrated.current.add(e.exerciseId);
+        const heavy = Number(set.weight) > 0;
+        toast(
+          L(
+            `New record! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} kg × ${set.reps}` : `${set.reps} reps`}`,
+            `رقم قياسي جديد! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} كجم × ${set.reps}` : `${set.reps} عدة`}`,
+          ),
+        );
+      }
+    }
   };
 
   const connect = async () => {
@@ -269,7 +289,7 @@ export default function GymSession() {
       return;
     }
     let newRecords = 0;
-    for (const e of done.exercises) if (e.sets.some((s) => isRecord(records, e.exerciseId, s))) newRecords += 1;
+    for (const e of done.exercises) if (e.sets.some((s) => checkRecord(records[e.exerciseId], s))) newRecords += 1;
     setSessions([done, ...sessions]);
     if (plan && done.planDay !== undefined) setPlan({ ...plan, next: done.planDay + 1 });
     setSummary({
@@ -375,9 +395,20 @@ export default function GymSession() {
     setActive({ ...active, doneTools: has ? doneTools.filter((id) => id !== tool.id) : [...doneTools, tool.id] });
   };
 
+  // The machine is busy: swap it for another that trains the same
+  // muscles. Its entries in this workout are replaced; everything
+  // logged on other machines stays exactly as it was.
+  const doSwap = (toTool) => {
+    if (!swapFor) return;
+    setActive(swapTool(active, swapFor, toTool, sessions));
+    toast(L(`Swapped ${pick(swapFor.name)} for ${pick(toTool.name)}`, `بُدّل ${pick(swapFor.name)} بـ${pick(toTool.name)}`));
+    setSwapFor(null);
+    setOpenTool(null);
+  };
+
   const setEditor = (i, e) => {
     const last = lastPerformance(sessions, e.exerciseId, active.id);
-    const target = e.unit === 'kg' ? nextTarget(last) : null;
+    const target = e.unit === 'kg' ? nextSuggestion(last, { step: suggestionStep(EXERCISES[e.exerciseId]) }) : null;
     return (
       <div>
         {howOf(e) && (
@@ -402,9 +433,10 @@ export default function GymSession() {
         )}
         {target && (
           <p className="text-sm font-bold" style={{ color: COLOR }}>
-            {target.raise
-              ? L(`Today: go up to ${target.weight} kg × ${target.reps}`, `اليوم: ارفع إلى ${target.weight} كجم × ${target.reps}`)
-              : L(`Today: aim for ${target.weight} kg × ${target.reps}`, `اليوم: استهدف ${target.weight} كجم × ${target.reps}`)}
+            {target.kind === 'raise' && L(`Today: go up to ${target.weight} kg × ${target.reps}`, `اليوم: ارفع إلى ${target.weight} كجم × ${target.reps}`)}
+            {target.kind === 'build' && L(`Today: aim for ${target.weight} kg × ${target.reps}`, `اليوم: استهدف ${target.weight} كجم × ${target.reps}`)}
+            {target.kind === 'repeat' && L(`Today: repeat ${target.weight} kg × ${target.reps} — finish every set first`, `اليوم: كرّر ${target.weight} كجم × ${target.reps} — أكمل كل المجموعات أولاً`)}
+            {target.kind === 'deload' && L(`Today: drop to ${target.weight} kg × ${target.reps} and rebuild`, `اليوم: انزل إلى ${target.weight} كجم × ${target.reps} وأعد البناء`)}
           </p>
         )}
         <div className="mt-2 space-y-1">
@@ -414,7 +446,7 @@ export default function GymSession() {
               index={k}
               set={s}
               unit={e.unit}
-              record={s.done && isRecord(records, e.exerciseId, s)}
+              record={s.done && Boolean(checkRecord(records[e.exerciseId], s))}
               onChange={(patch) => patchSet(i, k, patch)}
               onToggle={() => toggle(i, k)}
               onRemove={() => patchExercise(i, (x) => ({ ...x, sets: x.sets.filter((_, j) => j !== k) }))}
@@ -658,6 +690,11 @@ export default function GymSession() {
               })}
             </div>
             {selIdx >= 0 && setEditor(selIdx, active.exercises[selIdx])}
+            {toolMine.length > 0 && (
+              <button className="btn-soft w-full !min-h-[40px]" onClick={() => setSwapFor(tool)}>
+                <ArrowLeftRight size={16} /> {L('Machine busy? Swap it', 'الجهاز مشغول؟ بدّله')}
+              </button>
+            )}
             {selIdx >= 0 && (
               <button
                 className="btn-ghost w-full !min-h-[40px] text-sm"
@@ -676,6 +713,35 @@ export default function GymSession() {
             )}
             <KeywordsEditor toolId={tool.id} keywords={keywords} onChange={setKeywords} />
             <p className="muted text-center text-xs">{L('Saves automatically as you type — reopen any time, even after closing the app.', 'يُحفظ تلقائياً أثناء الكتابة — أعد الفتح في أي وقت، حتى بعد إغلاق التطبيق.')}</p>
+          </div>
+        )}
+      </Sheet>
+
+      {/* The swap sheet: free machines that train the same muscles. */}
+      <Sheet open={Boolean(swapFor)} onClose={() => setSwapFor(null)} title={swapFor ? L(`Swap ${pick(swapFor.name)}`, `تبديل ${pick(swapFor.name)}`) : ''}>
+        {swapFor && (
+          <div className="space-y-2">
+            <p className="muted text-sm">
+              {L(
+                'Same muscles, a free machine. The swap replaces this machine in today\u2019s workout — everything you logged on other machines stays.',
+                'نفس العضلات، جهاز متاح. يستبدل التبديل هذا الجهاز في تمرين اليوم — وكل ما سجلته على أجهزة أخرى يبقى كما هو.',
+              )}
+            </p>
+            {swapCandidates(swapFor, EQUIPMENT, active).map((t) => (
+              <button key={t.id} className="card flex w-full items-center gap-3 !p-3 text-start" onClick={() => doSwap(t)}>
+                <span className="text-2xl" aria-hidden>{t.icon}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold leading-tight">{pick(t.name)}</span>
+                  <span className="muted block text-xs">
+                    {MUSCLES[primaryMuscle(t)] ? pick(MUSCLES[primaryMuscle(t)]) : primaryMuscle(t)}
+                    {` · ${L(`${t.exercises.length} exercises`, `${t.exercises.length} تمارين`)}`}
+                  </span>
+                </span>
+              </button>
+            ))}
+            {!swapCandidates(swapFor, EQUIPMENT, active).length && (
+              <p className="muted text-sm">{L('No other machine here trains these muscles.', 'لا يوجد جهاز آخر هنا يدرّب هذه العضلات.')}</p>
+            )}
           </div>
         )}
       </Sheet>

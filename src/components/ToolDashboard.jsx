@@ -6,7 +6,8 @@ import { useMemo } from 'react';
 import { useLang } from '../i18n';
 import { goalById } from '../config';
 import { DESC, REGIONS, SETUP, targetsOf } from '../data/exerciseGuide';
-import { personalRecords, toolStats } from '../lib/gym';
+import { toolStats } from '../lib/gym';
+import { exerciseRecords } from '../lib/gymProgress';
 import { fromKey } from '../lib/dates';
 import MuscleMap from './MuscleMap';
 
@@ -32,7 +33,7 @@ export default function ToolDashboard({ equipment, sessions }) {
     () => toolStats(sessions, equipment.exercises.map((x) => x.id)),
     [sessions, equipment],
   );
-  const records = useMemo(() => personalRecords(sessions), [sessions]);
+  const records = useMemo(() => exerciseRecords(sessions), [sessions]);
   const { primary, secondary } = useMemo(() => toolMuscles(equipment), [equipment]);
   const setup = SETUP[equipment.id] || [];
   const desc = DESC[equipment.id];
@@ -43,9 +44,9 @@ export default function ToolDashboard({ equipment, sessions }) {
     const p = stats.perExercise[x.id];
     if (!p) return null;
     if (x.unit === 'cardio') return L(`${num(p.minutes)} min · ${num(p.km, 1)} km in total`, `المجموع ${num(p.minutes)} دقيقة · ${num(p.km, 1)} كم`);
-    if (x.unit === 'time') return r?.maxSeconds ? L(`best ${num(r.maxSeconds)} seconds`, `الأفضل ${num(r.maxSeconds)} ثانية`) : null;
-    if (x.unit === 'bw') return r?.maxReps ? L(`best ${num(r.maxReps)} reps`, `الأفضل ${num(r.maxReps)} عدة`) : null;
-    return r?.best1rm ? L(`best ${num(r.maxWeight)} kg · 1RM ≈ ${num(r.best1rm)} kg`, `الأفضل ${num(r.maxWeight)} كجم · الحد الأقصى ≈ ${num(r.best1rm)} كجم`) : null;
+    if (x.unit === 'time') return r?.maxSeconds ? L(`🏆 best ${num(r.maxSeconds)} seconds`, `🏆 الأفضل ${num(r.maxSeconds)} ثانية`) : null;
+    if (x.unit === 'bw') return r?.maxReps ? L(`🏆 best ${num(r.maxReps)} reps`, `🏆 الأفضل ${num(r.maxReps)} عدة`) : null;
+    return r?.best1rm ? L(`🏆 best ${num(r.maxWeight)} kg · 1RM ≈ ${num(r.best1rm)} kg · best set ${num(r.bestSetVolume)} kg`, `🏆 الأفضل ${num(r.maxWeight)} كجم · الحد الأقصى ≈ ${num(r.best1rm)} كجم · أفضل مجموعة ${num(r.bestSetVolume)} كجم`) : null;
   };
 
   return (
