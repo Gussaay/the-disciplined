@@ -16,7 +16,7 @@ import { read } from './store';
 import { parseJson } from './aiPrompts';
 import { GROQ_URL, groqBody } from './groq';
 
-const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const URL = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
 export class AiSetupError extends Error {
