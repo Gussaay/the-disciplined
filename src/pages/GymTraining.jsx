@@ -2,7 +2,7 @@
 // top (a real, verified video per machine / routine / exercise — see
 // data/toolVideos.js), then the detailed how-to for every exercise,
 // then the muscles it trains with the science of what each muscle does.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Clock, Play, Youtube } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -20,15 +20,26 @@ import { openUrl } from '../lib/native';
 
 const EMPTY = [];
 
-function Player({ video }) {
+const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function Player({ video, pick }) {
+  // seek = a clip timestamp the user tapped; null = the video's own
+  // evidenced `start` (where the demonstration begins). Tapping a clip
+  // reloads the embed at that second with autoplay.
+  const [seek, setSeek] = useState(null);
+  useEffect(() => { setSeek(null); }, [video?.youtubeId]);
   if (!video) return null;
+  const start = seek ?? video.start;
+  const src = `https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1`
+    + (start ? `&start=${start}` : '')
+    + (seek != null ? '&autoplay=1' : '');
   return (
     <div className="overflow-hidden rounded-2xl bg-black shadow">
       <div className="aspect-video w-full">
         <iframe
-          key={video.youtubeId}
+          key={`${video.youtubeId}:${start ?? 'top'}:${seek != null ? 'play' : 'idle'}`}
           className="h-full w-full"
-          src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1`}
+          src={src}
           title={video.title}
           allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
@@ -37,6 +48,23 @@ function Player({ video }) {
       <div className="bg-brand-900 px-3 py-2 text-white">
         <p className="truncate text-sm font-bold leading-tight">{video.title}</p>
         <p className="text-xs text-white/60">{video.channel}</p>
+        {video.clips?.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-2">
+            {video.clips.map((c) => (
+              <button
+                key={c.start}
+                onClick={() => setSeek(c.start)}
+                className={`rounded-full px-2.5 py-1.5 text-xs font-bold ${seek === c.start
+                  ? 'bg-white text-brand-900'
+                  : c.caution
+                    ? 'bg-amber-400/20 text-amber-200'
+                    : 'bg-white/10 text-white'}`}
+              >
+                {c.caution ? '⚠️ ' : ''}{pick(c)} <span className="opacity-60">{fmtTime(c.start)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -142,7 +170,7 @@ export default function GymTraining({ kind }) {
       <div className="space-y-4 px-1">
         <div className="sticky top-2 z-10">
           {video
-            ? <Player video={video} />
+            ? <Player video={video} pick={pick} />
             : (
               <button className="btn-primary w-full" onClick={() => openUrl(youtubeSearchUrl(searchQuery))}>
                 <Youtube size={16} /> {L('Watch on YouTube', 'شاهد على يوتيوب')}
