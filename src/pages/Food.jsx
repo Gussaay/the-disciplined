@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BookmarkPlus, ChevronLeft, ChevronRight, ClipboardCopy, Database, Droplets, Minus, Pencil, Plus, Sparkles, X } from 'lucide-react';
+import { ArrowLeftRight, BookmarkPlus, Check, ChevronLeft, ChevronRight, ClipboardCopy, Database, Droplets, Minus, Pencil, Plus, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -15,6 +15,7 @@ import { useAiError } from '../components/Ai';
 import { FOODS, MEALS } from '../data/foods';
 import { TRAINER_PLAN } from '../data/trainerPlan';
 import { matchPlanItems } from '../lib/planMatch';
+import { moveEntries } from '../lib/foodMove';
 import { bmi, dailyTargets, remaining, suggest, totals } from '../lib/nutrition';
 import { suggestCombos } from '../lib/combos';
 import { addDays, dayKey, fromKey, lastDays, uid } from '../lib/dates';
@@ -49,6 +50,11 @@ export default function Food() {
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(null);
   const [editing, setEditing] = useState(null);
+  // "Move to another day" selection mode (log view only): tick entries on
+  // the viewed day, choose a target day, and the entries change day as-is.
+  const [moving, setMoving] = useState(false);
+  const [selected, setSelected] = useState(() => new Set());
+  const [targetDay, setTargetDay] = useState(null);
 
   const today = dayKey();
   const planning = view === 'plan';
@@ -74,6 +80,47 @@ export default function Food() {
     if (!ok) return;
     save(entries.filter((x) => x.id !== e.id));
     toast(L('Deleted', 'حُذف'));
+  };
+
+  const exitMove = () => {
+    setMoving(false);
+    setSelected(new Set());
+  };
+
+  const enterMove = () => {
+    setSelected(new Set());
+    // The usual accident is logging yesterday's food on today (or the
+    // reverse), so the default target is the neighbouring day.
+    setTargetDay(day === today ? addDays(day, -1) : today);
+    setMoving(true);
+  };
+
+  const goDay = (k) => {
+    exitMove();
+    setDay(k);
+  };
+
+  const toggleSelected = (id) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const doMove = () => {
+    if (!selected.size || !targetDay || targetDay === day) return;
+    const count = selected.size;
+    const dest = targetDay;
+    setLog(moveEntries(log, day, dest, [...selected]));
+    exitMove();
+    setDay(dest);
+    toast(
+      L(
+        `Moved ${count} item${count === 1 ? '' : 's'} to ${dest === today ? 'today' : date(fromKey(dest))}`,
+        `نُقل ${num(count)} من الأصناف إلى ${dest === today ? 'اليوم' : date(fromKey(dest))}`,
+      ),
+    );
   };
 
   // A trainer-plan choice lands in today's log: the meal's earlier plan
@@ -130,7 +177,10 @@ export default function Food() {
     >
       <Segmented
         value={view}
-        onChange={setView}
+        onChange={(v) => {
+          exitMove();
+          setView(v);
+        }}
         options={[
           { value: 'log', label: L('What I ate', 'ما أكلته'), icon: '🍽️' },
           { value: 'plan', label: L('My plan', 'خطتي'), icon: '🗓️' },
@@ -139,15 +189,54 @@ export default function Food() {
 
       {!planning && (
         <div className="flex items-center justify-between">
-          <button className="btn-ghost !px-3" aria-label={L('Previous day', 'اليوم السابق')} onClick={() => setDay(addDays(day, -1))}>
+          <button className="btn-ghost !px-3" aria-label={L('Previous day', 'اليوم السابق')} onClick={() => goDay(addDays(day, -1))}>
             <ChevronLeft className="flip-rtl" />
           </button>
-          <button className="font-bold" onClick={() => setDay(today)}>
+          <button className="font-bold" onClick={() => goDay(today)}>
             {day === today ? L('Today', 'اليوم') : date(fromKey(day), { weekday: 'short', day: 'numeric', month: 'short' })}
           </button>
-          <button className="btn-ghost !px-3" aria-label={L('Next day', 'اليوم التالي')} disabled={day >= today} onClick={() => setDay(addDays(day, 1))}>
-            <ChevronRight className="flip-rtl" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button className="btn-ghost !px-3" aria-label={L('Next day', 'اليوم التالي')} disabled={day >= today} onClick={() => goDay(addDays(day, 1))}>
+              <ChevronRight className="flip-rtl" />
+            </button>
+            {entries.length > 0 && !moving && (
+              <button className="btn-soft !min-h-[36px] !px-3 text-sm" onClick={enterMove}>
+                <ArrowLeftRight size={16} /> {L('Move', 'نقل')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!planning && moving && targetDay && (
+        <div className="card space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold">{L(`${selected.size} selected`, `تم تحديد ${num(selected.size)}`)}</p>
+            <button
+              className="btn-ghost !min-h-[36px] !px-2 text-sm"
+              onClick={() => setSelected(selected.size === entries.length ? new Set() : new Set(entries.map((e) => e.id)))}
+            >
+              {selected.size === entries.length ? L('Clear', 'مسح الكل') : L('Select all', 'تحديد الكل')}
+            </button>
+          </div>
+          <p className="muted text-sm">{L('Tap the foods to move, then choose the day they belong to.', 'اضغط الأطعمة المراد نقلها، ثم اختر اليوم الصحيح لها.')}</p>
+          <div className="flex items-center justify-between">
+            <button className="btn-ghost !px-3" aria-label={L('Previous day', 'اليوم السابق')} onClick={() => setTargetDay(addDays(targetDay, -1))}>
+              <ChevronLeft className="flip-rtl" />
+            </button>
+            <span className="font-bold">{targetDay === today ? L('Today', 'اليوم') : date(fromKey(targetDay), { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+            <button className="btn-ghost !px-3" aria-label={L('Next day', 'اليوم التالي')} onClick={() => setTargetDay(addDays(targetDay, 1))}>
+              <ChevronRight className="flip-rtl" />
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <button className="btn-primary flex-1" disabled={!selected.size || targetDay === day} onClick={doMove}>
+              {L(`Move ${selected.size} item${selected.size === 1 ? '' : 's'}`, `نقل ${num(selected.size)} من الأصناف`)}
+            </button>
+            <button className="btn-soft" onClick={exitMove}>
+              {L('Cancel', 'إلغاء')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -270,8 +359,21 @@ export default function Food() {
             {items.length > 0 && (
               <div className="card divide-y divide-brand-900/10 !py-0 dark:divide-white/10">
                 {items.map((e) => (
-                  <div key={e.id} className="flex items-center gap-1 py-1.5">
-                    <button className="min-w-0 flex-1 rounded-xl py-1 text-start active:bg-black/5 dark:active:bg-white/5" onClick={() => setEditing(e)} aria-label={L(`Edit ${pick(e.name)}`, `تعديل ${pick(e.name)}`)}>
+                  <div key={e.id} className={`flex items-center gap-1 py-1.5 ${moving && selected.has(e.id) ? 'rounded-xl bg-brand-50 px-1 dark:bg-white/5' : ''}`}>
+                    {moving && (
+                      <span
+                        aria-hidden
+                        className={`ms-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border ${selected.has(e.id) ? 'border-transparent bg-brand-600 text-white' : 'border-brand-900/25 dark:border-white/25'}`}
+                      >
+                        {selected.has(e.id) && <Check size={15} />}
+                      </span>
+                    )}
+                    <button
+                      className="min-w-0 flex-1 rounded-xl py-1 text-start active:bg-black/5 dark:active:bg-white/5"
+                      onClick={() => (moving ? toggleSelected(e.id) : setEditing(e))}
+                      aria-label={moving ? L(`Select ${pick(e.name)}`, `تحديد ${pick(e.name)}`) : L(`Edit ${pick(e.name)}`, `تعديل ${pick(e.name)}`)}
+                      aria-pressed={moving ? selected.has(e.id) : undefined}
+                    >
                       <p className="truncate font-medium">
                         {pick(e.name)} <span className="muted tabular text-sm font-normal">· {Math.round(e.grams)} {L('g', 'جم')}</span>
                       </p>
@@ -286,12 +388,16 @@ export default function Food() {
                         </p>
                       ))}
                     </button>
-                    <button className="muted flex h-10 w-10 shrink-0 items-center justify-center" aria-label={L('Edit', 'تعديل')} onClick={() => setEditing(e)}>
-                      <Pencil size={16} />
-                    </button>
-                    <button className="muted flex h-10 w-10 shrink-0 items-center justify-center" aria-label={L('Remove', 'حذف')} onClick={() => removeEntry(e)}>
-                      <X size={18} />
-                    </button>
+                    {!moving && (
+                      <>
+                        <button className="muted flex h-10 w-10 shrink-0 items-center justify-center" aria-label={L('Edit', 'تعديل')} onClick={() => setEditing(e)}>
+                          <Pencil size={16} />
+                        </button>
+                        <button className="muted flex h-10 w-10 shrink-0 items-center justify-center" aria-label={L('Remove', 'حذف')} onClick={() => removeEntry(e)}>
+                          <X size={18} />
+                        </button>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>
