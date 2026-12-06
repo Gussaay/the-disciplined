@@ -27,6 +27,7 @@ const GymDashboard = lazyPage(() => import('./pages/GymDashboard'));
 const GymOnline = lazyPage(() => import('./pages/GymOnline'));
 const GymTraining = lazyPage(() => import('./pages/GymTraining'));
 const GymKegel = lazyPage(() => import('./pages/GymKegel'));
+const GymProgram = lazyPage(() => import('./pages/GymProgram'));
 const Food = lazyPage(() => import('./pages/Food'));
 const FoodDatabasePage = lazyPage(() => import('./pages/FoodDatabasePage'));
 const Prayer = lazyPage(() => import('./pages/Prayer'));
@@ -97,6 +98,7 @@ export default function App() {
           <Route path="/gym/online/machine/:id" element={<GymTraining kind="machine" />} />
           <Route path="/gym/online/routine/:id" element={<GymTraining kind="routine" />} />
           <Route path="/gym/kegel" element={<GymKegel />} />
+          <Route path="/gym/program" element={<GymProgram />} />
           <Route path="/food" element={<Food />} />
           <Route path="/food/database" element={<FoodDatabasePage />} />
           <Route path="/prayer" element={<Prayer />} />

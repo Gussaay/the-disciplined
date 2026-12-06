@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, Play, Sparkles } from 'lucide-react';
+import { Activity, ClipboardList, Play, Sparkles, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
@@ -18,6 +18,12 @@ import { readWorkout, workoutPrompt } from '../lib/aiPrompts';
 const NONE = {};
 const EMPTY = [];
 const COLOR = goalById('gym').color;
+const OFFER_KEY = 'td:assessOffered';
+const LEVEL_LABEL = {
+  beginner: { en: 'Beginner', ar: 'مبتدئ' },
+  intermediate: { en: 'Intermediate', ar: 'متوسط' },
+  advanced: { en: 'Advanced', ar: 'متقدم' },
+};
 
 export default function Gym() {
   const { L, pick, date, num, lang } = useLang();
@@ -27,9 +33,18 @@ export default function Gym() {
   const [sessions] = useStore('gymSessions', EMPTY);
   const [active, setActive] = useStore('gymActive', null);
   const [plan, setPlan] = useStore('gymPlan', null);
+  const [program] = useStore('program', null);
   const [profile] = useStore('profile', NONE);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState('');
+  const [offerOff, setOfferOff] = useState(() => {
+    try { return Boolean(localStorage.getItem(OFFER_KEY)); } catch { return true; }
+  });
+
+  const dismissOffer = () => {
+    try { localStorage.setItem(OFFER_KEY, '1'); } catch { /* private mode */ }
+    setOfferOff(true);
+  };
 
   const today = dayKey();
   const week = dailyTotals(sessions, 7, today);
@@ -90,6 +105,54 @@ export default function Gym() {
         </Link>
       )}
 
+      {!active && program && (
+        <Link to="/gym/program" className="card block">
+          <div className="flex items-center gap-2">
+            <p className="eyebrow flex-1">{L('My programme', 'برنامجي')}</p>
+            <span className="chip chip-on">
+              <ClipboardList size={14} /> {pick(LEVEL_LABEL[program.level] || LEVEL_LABEL.beginner)}
+            </span>
+          </div>
+          {(() => {
+            const day = program.days[(Number(program.nextDayIndex) || 0) % program.days.length];
+            return (
+              <>
+                <p className="mt-1 text-lg font-extrabold">
+                  {L('Up next: ', 'التالي: ')}
+                  {L(day.nameEn, day.nameAr)}
+                </p>
+                <p className="muted mt-1 text-sm">
+                  {day.items.map((item) => pick(EXERCISES[item.exerciseId]?.name)).filter(Boolean).join(L(' · ', ' · '))}
+                </p>
+              </>
+            );
+          })()}
+          <p className="mt-2 text-sm font-bold" style={{ color: COLOR }}>
+            {L('Open my programme', 'افتح برنامجي')}
+          </p>
+        </Link>
+      )}
+
+      {!active && !program && !offerOff && (
+        <div className="card">
+          <div className="flex items-start gap-2">
+            <Sparkles size={20} className="mt-0.5 shrink-0" style={{ color: COLOR }} />
+            <div className="min-w-0 flex-1">
+              <p className="font-extrabold">{L('Know your level — get your programme', 'اعرف مستواك وخد برنامجك')}</p>
+              <p className="muted mt-1 text-sm">
+                {L('Six quick questions, and a weekly programme is built for your goal, your days and your equipment. Day 1 is ready immediately.', 'ستة أسئلة سريعة، ويُبنى لك برنامج أسبوعي يناسب هدفك وأيامك وأجهزتك. اليوم الأول جاهز فوراً.')}
+              </p>
+            </div>
+            <button className="btn-ghost !min-h-[36px] !px-2" aria-label={L('Not now', 'ليس الآن')} onClick={dismissOffer}>
+              <X size={16} />
+            </button>
+          </div>
+          <Link to="/gym/program" className="btn-primary mt-3 w-full" onClick={dismissOffer}>
+            <ClipboardList size={18} /> {L('Take the assessment', 'ابدأ التقييم')}
+          </Link>
+        </div>
+      )}
+
       {!active && (
         <Section title={L('Start training', 'ابدأ التدريب')}>
           {nextDay && (
@@ -120,6 +183,11 @@ export default function Gym() {
               {L('Log or edit a past day', 'تسجيل أو تعديل يوم سابق')}
             </Link>
           </div>
+          {!program && (
+            <Link to="/gym/program" className="btn-soft w-full">
+              <ClipboardList size={16} /> {L('Know your level — get your programme', 'اعرف مستواك وخد برنامجك')}
+            </Link>
+          )}
         </Section>
       )}
 

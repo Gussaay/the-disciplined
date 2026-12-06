@@ -94,6 +94,7 @@ export default function GymSession() {
   const [profile] = useStore('profile', NONE);
   const [settings, setSettings] = useStore('settings', NONE);
   const [plan, setPlan] = useStore('gymPlan', null);
+  const [program, setProgram] = useStore('program', null);
   const [keywords, setKeywords] = useStore('gymKeywords', NONE);
   const [adding, setAdding] = useState(false);
   const [howFor, setHowFor] = useState(null);
@@ -292,6 +293,7 @@ export default function GymSession() {
     for (const e of done.exercises) if (e.sets.some((s) => checkRecord(records[e.exerciseId], s))) newRecords += 1;
     setSessions([done, ...sessions]);
     if (plan && done.planDay !== undefined) setPlan({ ...plan, next: done.planDay + 1 });
+    if (program && done.programDay !== undefined) setProgram({ ...program, nextDayIndex: done.programDay + 1 });
     setSummary({
       minutes: sessionMinutes(done),
       sets: sessionSets(done),
@@ -429,6 +431,11 @@ export default function GymSession() {
                 .map((s) => (e.unit === 'cardio' ? L(`${s.minutes} min`, `${s.minutes} د`) : e.unit === 'time' ? L(`${s.seconds} s`, `${s.seconds} ث`) : `${s.weight || 0}×${s.reps}`))
                 .join(L(', ', '، '))}
             </span>
+          </p>
+        )}
+        {e.targetReps && (
+          <p className="text-sm font-bold" style={{ color: COLOR }}>
+            {L(`Programme target: ${e.targetReps} reps a set`, `هدف البرنامج: ${e.targetReps} تكرار في كل مجموعة`)}
           </p>
         )}
         {target && (
