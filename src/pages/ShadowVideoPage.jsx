@@ -4,16 +4,18 @@
 // transcript is below; tap any line to practise from it. There is no
 // Start button and no automatic jump: practice begins at the first
 // line not yet passed, and the learner moves on with the arrows.
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { Check, ExternalLink } from 'lucide-react';
 import { Page, Section } from '../components/ui';
 import ShadowPractice from '../components/ShadowPractice';
+import { SaveWordButton } from '../components/WordsBank';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { asArray, useContent } from '../lib/content';
 import { shadowPassedCount } from '../lib/shadow';
+import { newWordsFromText } from '../lib/wordsBank';
 import { openUrl } from '../lib/native';
 
 const EMPTY_OBJ = {};
@@ -39,10 +41,12 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 
 export default function ShadowVideoPage() {
   const { key } = useParams();
+  const [searchParams] = useSearchParams();
   const { L } = useLang();
   const remote = useContent('shadowVideos', null);
   const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
   const [book] = useStore('shadowScores', EMPTY_OBJ);
+  const [bank] = useStore('wordsBank', EMPTY_ARR);
   const [index, setIndex] = useState(0);
   const [playerReady, setPlayerReady] = useState(false);
   const [playerFailed, setPlayerFailed] = useState(false);
@@ -64,9 +68,15 @@ export default function ShadowVideoPage() {
   cuesRef.current = cues;
 
   // Open at the first line not yet passed — no Start button to press.
+  // A ?cue= link (from the difficult-lines list) opens at that line.
   useEffect(() => {
     if (!video || placedRef.current) return;
     placedRef.current = true;
+    const wanted = Number(searchParams.get('cue'));
+    if (Number.isInteger(wanted) && wanted >= 0 && wanted < cues.length) {
+      setIndex(wanted);
+      return;
+    }
     const first = cues.findIndex((_, i) => !book[video.id]?.[i]?.passed);
     setIndex(first === -1 ? 0 : first);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,6 +146,12 @@ export default function ShadowVideoPage() {
     setIndex(i);
     setTimeout(() => playCue(i), 150);
   };
+
+  const newWords = useMemo(
+    () => newWordsFromText(cues.map((c) => c.text), bank),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [video?.id, bank],
+  );
 
   if (!video) {
     return (
@@ -210,6 +226,23 @@ export default function ShadowVideoPage() {
           })}
         </div>
       </Section>
+
+      {newWords.length > 0 && (
+        <Section title={L('New words in this video', 'كلمات جديدة في هذا الفيديو')}>
+          <div className="card divide-y divide-black/5 p-0 dark:divide-white/5">
+            {newWords.map(({ word, count }) => (
+              <div key={word} className="flex items-center gap-2 px-3.5 py-2">
+                <span className="min-w-0 flex-1 font-bold" dir="ltr" lang="en">{word}</span>
+                <span className="muted tabular text-xs">×{count}</span>
+                <SaveWordButton word={word} />
+              </div>
+            ))}
+          </div>
+          <p className="muted px-1 text-xs">
+            {L('Save the words worth learning: the meaning is fetched once, and the word joins your reviews in the Words tab.', 'احفظ الكلمات التي تستحق التعلم: يُجلب معناها مرة واحدة، وتنضم الكلمة إلى مراجعاتك في تبويب الكلمات.')}
+          </p>
+        </Section>
+      )}
     </Page>
   );
 }

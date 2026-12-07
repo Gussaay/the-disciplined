@@ -24,6 +24,7 @@ const changeListeners = new Set();
 export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'program', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
   'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
+  'difficultLines', 'wordsBank', 'speakingLog',
 ];
 
 export function read(key) {

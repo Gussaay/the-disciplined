@@ -3,7 +3,7 @@
 // and the sentence list — tap any sentence to shadow from it, or start
 // from the beginning. Stories are original, set in Sudan, graded A2–B2.
 import { useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { BookOpen, Check, Play } from 'lucide-react';
 import { Page, Section } from '../components/ui';
 import ShadowPractice from '../components/ShadowPractice';
@@ -17,13 +17,18 @@ const EMPTY_OBJ = {};
 
 export default function ShadowStoryPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { L, pick } = useLang();
   const [book] = useStore('shadowScores', EMPTY_OBJ);
-  const [index, setIndex] = useState(0);
   const practiceRef = useRef(null);
 
   const story = STORIES.find((s) => s.id === id);
   const sentences = story?.sentences || [];
+  // A ?cue= link (from the difficult-lines list) opens at that sentence.
+  const [index, setIndex] = useState(() => {
+    const wanted = Number(searchParams.get('cue'));
+    return Number.isInteger(wanted) && wanted >= 0 && wanted < sentences.length ? wanted : 0;
+  });
   const passed = story ? shadowPassedCount(book, story.id, sentences.length) : 0;
 
   const jumpTo = (i) => {

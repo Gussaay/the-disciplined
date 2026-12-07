@@ -97,3 +97,44 @@ test('a Groq request uses the vision model for photos and asks for JSON when nee
   assert.deepEqual(chat.messages.map((m) => m.role), ['system', 'user', 'assistant']);
   assert.equal(chat.response_format, undefined);
 });
+
+test('word meaning replies are read, and empty ones rejected', async () => {
+  const { readWordMeaning } = await import('./aiPrompts.js');
+  assert.deepEqual(readWordMeaning({ meaning: 'رحلة', example: 'The journey was long.' }), { meaning: 'رحلة', example: 'The journey was long.' });
+  assert.throws(() => readWordMeaning({}));
+  assert.throws(() => readWordMeaning(null));
+});
+
+test('coach feedback needs a model answer; fixes and word choices are trimmed', async () => {
+  const { readCoachFeedback } = await import('./aiPrompts.js');
+  const fb = readCoachFeedback({
+    fixes: [{ wrong: 'I am go', right: 'I go' }, { wrong: '', right: 'x' }, null],
+    words: [{ said: 'big', better: 'huge' }, { said: 'nope' }],
+    model: 'I usually go to the gym in the morning.',
+  });
+  assert.deepEqual(fb.fixes, [{ wrong: 'I am go', right: 'I go' }]);
+  assert.deepEqual(fb.words, [{ said: 'big', better: 'huge' }]);
+  assert.ok(fb.model.includes('gym'));
+  assert.throws(() => readCoachFeedback({ fixes: [] }), /not understood/);
+  assert.throws(() => readCoachFeedback('junk'), /not understood/);
+});
+
+test('chat reviews keep the summary and cap corrections at 8', async () => {
+  const { readChatReview } = await import('./aiPrompts.js');
+  const many = Array.from({ length: 12 }, (_, i) => ({ wrong: `w${i}`, right: `r${i}`, why: 'because' }));
+  const review = readChatReview({ summary: 'You did well.', corrections: many });
+  assert.equal(review.summary, 'You did well.');
+  assert.equal(review.corrections.length, 8);
+  assert.throws(() => readChatReview({}), /not understood/);
+  assert.throws(() => readChatReview({ summary: '', corrections: [{ wrong: 'x' }] }), /not understood/);
+});
+
+test('the conversation system keeps the partner in character and the review only quotes the learner', async () => {
+  const { conversationSystem, chatReviewPrompt } = await import('./aiPrompts.js');
+  const system = conversationSystem({ role: 'a helpful pharmacist' }, 'B1');
+  assert.ok(system.includes('pharmacist'));
+  assert.ok(system.includes('Stay in character'));
+  const { prompt } = chatReviewPrompt([{ role: 'user', text: 'I wants tea' }, { role: 'assistant', text: 'Of course.' }], 'B1', 'ar');
+  assert.ok(prompt.includes('Learner: I wants tea'));
+  assert.ok(prompt.includes('Arabic'));
+});

@@ -256,3 +256,89 @@ export function readCorrection(json) {
       .map((m) => ({ wrong: String(m.wrong || ''), right: String(m.right || ''), why: String(m.why || '') })),
   };
 }
+
+// --- Word bank: one word's meaning, fetched once and cached --------------
+
+export function wordMeaningPrompt(word) {
+  return {
+    system: 'You are an English-Arabic learner dictionary. Answer with JSON only.',
+    prompt: [
+      `Give the meaning of the English word "${word}" for an Arabic-speaking learner.`,
+      'Reply as JSON: {"meaning": "<the short Arabic meaning>", "example": "<one simple English example sentence using the word>"}',
+    ].join('\n'),
+  };
+}
+
+export function readWordMeaning(json) {
+  const meaning = String(json?.meaning || '').trim();
+  const example = String(json?.example || '').trim();
+  if (!meaning && !example) throw new Error('The AI reply was not understood');
+  return { meaning, example };
+}
+
+// --- Speaking coach: feedback on one spoken answer -----------------------
+
+export function coachFeedbackPrompt({ topic, question, answer, level }) {
+  return {
+    system: 'You are a kind, exact English speaking coach for an Arabic speaker. Answer with JSON only.',
+    prompt: [
+      `Speaking topic: ${topic}. The question was: "${question}"`,
+      `The learner (CEFR level ${level || 'B1'}) answered: """${String(answer || '').slice(0, 1200)}"""`,
+      'Judge the answer as spoken English. List the grammar fixes that matter most (quote the wrong part and its correction), suggest better word choices where the learner used a weak or wrong word, and write a model answer.',
+      'Reply as JSON: {"fixes": [{"wrong": "<as said>", "right": "<corrected>"}], "words": [{"said": "<weak word>", "better": "<better choice>"}], "model": "<a natural B2-level answer to the same question, first person, 60-90 words>"}',
+      'Keep fixes to at most 5 and word choices to at most 3. If the answer has no real mistakes, return empty arrays and a model that simply sounds more natural.',
+    ].join('\n'),
+  };
+}
+
+export function readCoachFeedback(json) {
+  const model = String(json?.model || '').trim();
+  if (!model) throw new Error('The AI reply was not understood');
+  return {
+    fixes: (Array.isArray(json?.fixes) ? json.fixes : [])
+      .filter((f) => f?.wrong && f?.right)
+      .slice(0, 5)
+      .map((f) => ({ wrong: String(f.wrong), right: String(f.right) })),
+    words: (Array.isArray(json?.words) ? json.words : [])
+      .filter((w) => w?.better)
+      .slice(0, 3)
+      .map((w) => ({ said: String(w.said || ''), better: String(w.better) })),
+    model,
+  };
+}
+
+// --- Conversation practice: the partner, and the end-of-chat review ------
+
+export function conversationSystem(situation, level) {
+  return [
+    `You are role-playing ${situation?.role || 'a friendly conversation partner'} in a speaking-practice chat for an Arabic speaker learning English (CEFR level ${level || 'B1'}).`,
+    'Stay in character the whole time. Keep every reply short — one to three sentences — warm and natural, at the learner\u2019s level.',
+    'Ask one question at a time and keep the situation moving. Do not correct mistakes during the chat and do not break character to teach.',
+  ].join(' ');
+}
+
+export function chatReviewPrompt(messages, level, lang) {
+  const transcript = (messages || [])
+    .map((m) => `${m.role === 'user' ? 'Learner' : 'Partner'}: ${m.text}`)
+    .join('\n');
+  return {
+    system: 'You are an English speaking teacher reviewing a practice conversation. Answer with JSON only.',
+    prompt: [
+      `Here is a role-play conversation with a learner at level ${level || 'B1'}:`,
+      transcript.slice(0, 4000),
+      'Review ONLY the learner\u2019s lines. Pick the corrections that matter most (at most 8): real grammar and word-choice mistakes, quoted exactly as the learner wrote them.',
+      `Explain each reason briefly in ${langName(lang)}.`,
+      'Reply as JSON: {"summary": "<one or two encouraging sentences on how the learner did>", "corrections": [{"wrong": "...", "right": "...", "why": "<short reason>"}]}',
+    ].join('\n'),
+  };
+}
+
+export function readChatReview(json) {
+  const summary = String(json?.summary || '').trim();
+  const corrections = (Array.isArray(json?.corrections) ? json.corrections : [])
+    .filter((c) => c?.wrong && c?.right)
+    .slice(0, 8)
+    .map((c) => ({ wrong: String(c.wrong), right: String(c.right), why: String(c.why || '') }));
+  if (!summary && !corrections.length) throw new Error('The AI reply was not understood');
+  return { summary, corrections };
+}

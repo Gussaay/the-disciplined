@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, ChevronDown, ExternalLink, Flame, Mic, Plus, Send, Sparkles, Volume2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Check, ChevronDown, ExternalLink, Flame, Mic, Plus, Send, Sparkles, Volume2, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
@@ -14,11 +14,17 @@ import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
 import ShadowVideos from '../components/ShadowVideos';
 import Stories from '../components/Stories';
+import WordsBankSection from '../components/WordsBank';
+import Speaking from '../components/Speaking';
+import OwnText from '../components/OwnText';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { STORIES } from '../data/stories';
+import { TOPICS } from '../data/coachTopics';
 import { asArray, useContent } from '../lib/content';
 import { shadowPerformance } from '../lib/shadow';
+import { removeDifficultLine } from '../lib/difficult';
+import { todaysPractice } from '../lib/coach';
 
 const NONE = {};
 const EMPTY_ARR = [];
@@ -32,6 +38,65 @@ function speak(text) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch { /* no speech on this device */ }
+}
+
+// Where a difficult line lives, so the lists can deep-link back to its
+// studio at exactly that line.
+function lineRoute(entry, videos) {
+  if (videos.some((v) => v.id === entry.videoId)) return `/english/video/${entry.videoId}?cue=${entry.index}`;
+  if (STORIES.some((s) => s.id === entry.videoId)) return `/english/story/${entry.videoId}?cue=${entry.index}`;
+  if (LESSONS.some((l) => l.exercises.some((e) => e.id === entry.videoId))) return `/english/lesson/${entry.videoId}`;
+  return null;
+}
+
+function lineSource(entry, videos, pick) {
+  const video = videos.find((v) => v.id === entry.videoId);
+  if (video) return video.title;
+  const story = STORIES.find((s) => s.id === entry.videoId);
+  if (story) return pick(story.title);
+  return entry.videoId;
+}
+
+function TodaysPractice({ setTab }) {
+  const { L } = useLang();
+  const navigate = useNavigate();
+  const [lines] = useStore('difficultLines', EMPTY_ARR);
+  const [bank] = useStore('wordsBank', EMPTY_ARR);
+  const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
+  const remote = useContent('shadowVideos', null);
+  const plan = todaysPractice({ lines, bank, topics: TOPICS });
+  const shelf = remote ? asArray(remote.videos).map((v) => ({ ...v, builtin: true })) : BUILT_IN_VIDEOS;
+  const videos = [...shelf, ...(Array.isArray(userVideos) ? userVideos : [])];
+  const firstRoute = plan.lines.length ? lineRoute(plan.lines[0], videos) : null;
+
+  if (!plan.lines.length && !plan.words.length && !plan.topic) return null;
+  const row = 'flex w-full items-center gap-2 rounded-xl bg-brand-900/5 px-3 py-2.5 text-start font-bold dark:bg-white/5 disabled:opacity-50';
+  return (
+    <div className="card space-y-2">
+      <p className="font-extrabold">⏱️ {L('Today’s practice · about 10 minutes', 'تدريب اليوم · نحو 10 دقائق')}</p>
+      {plan.lines.length > 0 && (
+        <button className={row} disabled={!firstRoute} onClick={() => firstRoute && navigate(firstRoute)}>
+          <span aria-hidden>🎙️</span>
+          <span className="min-w-0 flex-1">{L(`Retry ${plan.lines.length} difficult line${plan.lines.length > 1 ? 's' : ''}`, `أعد محاولة ${plan.lines.length} من السطور الصعبة`)}</span>
+          <span className="muted truncate text-xs font-normal" dir="ltr" lang="en">{plan.lines[0].text}</span>
+        </button>
+      )}
+      {plan.words.length > 0 && (
+        <button className={row} onClick={() => setTab('words')}>
+          <span aria-hidden>🗂️</span>
+          <span className="min-w-0 flex-1">{L(`Review ${plan.words.length} word${plan.words.length > 1 ? 's' : ''} due`, `راجع ${plan.words.length} من الكلمات المستحقة`)}</span>
+          <span className="muted truncate text-xs font-normal" dir="ltr" lang="en">{plan.words.map((w) => w.word).slice(0, 3).join(' · ')}</span>
+        </button>
+      )}
+      {plan.topic && (
+        <button className={row} onClick={() => setTab('speak')}>
+          <span aria-hidden>🗣️</span>
+          <span className="min-w-0 flex-1">{L('Speaking topic of the day', 'موضوع المحادثة اليوم')}</span>
+          <span className="muted truncate text-xs font-normal" dir="ltr" lang="en">{plan.topic.title.en}</span>
+        </button>
+      )}
+    </div>
+  );
 }
 
 function Setup({ english, setEnglish }) {
@@ -466,9 +531,12 @@ function Tutor({ english }) {
 
 function Progress({ english, setEnglish }) {
   const { L, pick, date } = useLang();
+  const navigate = useNavigate();
   const [words] = useStore('words', NONE);
   const [book] = useStore('shadowScores', NONE);
   const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
+  const [difficult, setDifficult] = useStore('difficultLines', EMPTY_ARR);
+  const [speakingLog] = useStore('speakingLog', NONE);
   const remote = useContent('shadowVideos', null);
   const today = dayKey();
   const week = weekMinutes(english.log, 14, today);
@@ -538,6 +606,60 @@ function Progress({ english, setEnglish }) {
           <p className="card muted text-center text-sm">{L('No video practised yet — your results will appear here.', 'لم تتدرب على فيديو بعد — ستظهر نتائجك هنا.')}</p>
         )}
       </Section>
+      <Section title={L('Difficult lines', 'السطور الصعبة')}>
+        {difficult.length ? (
+          <>
+            <p className="muted px-1 text-sm">
+              {L('Lines you missed while shadowing collect here. Tap one to practise it again — it leaves the list when you pass it.', 'تتجمع هنا السطور التي أخطأت فيها أثناء المحاكاة. انقر أي سطر للتدرب عليه مجدداً — ويغادر القائمة عندما تنجح فيه.')}
+            </p>
+            <div className="card divide-y divide-brand-900/5 !py-1 dark:divide-white/5">
+              {[...difficult].reverse().map((e) => {
+                const videos = [...shelf, ...(Array.isArray(userVideos) ? userVideos : [])];
+                const route = lineRoute(e, videos);
+                return (
+                  <div key={e.id} className="flex items-center gap-2 py-2">
+                    <button className="min-w-0 flex-1 text-start" disabled={!route} onClick={() => route && navigate(route)}>
+                      <span className="block truncate text-sm font-bold leading-tight" dir="ltr" lang="en">{e.text}</span>
+                      <span className="muted block truncate text-xs">
+                        {lineSource(e, videos, pick)} · {L(`best ${Math.round((e.best || 0) * 100)}%`, `الأفضل ${Math.round((e.best || 0) * 100)}٪`)}
+                      </span>
+                    </button>
+                    <span className="tabular shrink-0 text-sm font-bold" style={{ color: '#BC3B30' }}>{Math.round((e.best || 0) * 100)}%</span>
+                    <button
+                      className="muted flex h-9 w-9 shrink-0 items-center justify-center"
+                      aria-label={L('Remove this line', 'احذف هذا السطر')}
+                      onClick={() => setDifficult(removeDifficultLine(difficult, e.id))}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <p className="card muted text-center text-sm">{L('No difficult lines — every line you have tried is passed.', 'لا سطور صعبة — كل سطر جربته ناجح.')}</p>
+        )}
+      </Section>
+      <Section title={L('Speaking practice', 'تدريب المحادثة')}>
+        {(speakingLog.coach?.length || speakingLog.chats?.length) ? (
+          <div className="card space-y-2 !p-3 text-sm">
+            <p>
+              🎙️ {L(`${speakingLog.coach?.length || 0} coached answers`, `${speakingLog.coach?.length || 0} إجابة مع المدرب`)}
+              {' · '}
+              💬 {L(`${speakingLog.chats?.length || 0} conversations reviewed`, `${speakingLog.chats?.length || 0} محادثة رُوجعت`)}
+            </p>
+            {[...(speakingLog.coach || [])].slice(-3).reverse().map((a, i) => (
+              <p key={`c${i}`} className="muted truncate" dir="ltr" lang="en">“{a.question}” — {a.fixes} {a.fixes === 1 ? 'fix' : 'fixes'}</p>
+            ))}
+            {[...(speakingLog.chats || [])].slice(-3).reverse().map((c, i) => (
+              <p key={`h${i}`} className="muted truncate">{c.turns} {L('turns', 'أدوار')} · {c.corrections} {L('corrections', 'تصحيحات')}{c.summary ? ` — ${c.summary}` : ''}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="card muted text-center text-sm">{L('No speaking practice yet — try the Speak tab.', 'لا تدريب محادثة بعد — جرّب تبويب «تحدّث».')}</p>
+        )}
+      </Section>
       <Section title={L('Reading', 'القراءة')}>
         {storyRows.length ? (
           <>
@@ -580,6 +702,7 @@ export default function English() {
         <Setup english={english} setEnglish={setEnglish} />
       ) : (
         <>
+          <TodaysPractice setTab={setTab} />
           <Segmented
             value={tab}
             onChange={setTab}
@@ -587,6 +710,7 @@ export default function English() {
               { value: 'today', label: L('Today', 'اليوم'), icon: '🎯' },
               { value: 'videos', label: L('Videos', 'الفيديوهات'), icon: '🎬' },
               { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
+              { value: 'speak', label: L('Speak', 'تحدّث'), icon: '🗣️' },
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
               { value: 'progress', label: L('Progress', 'التقدم'), icon: '📈' },
@@ -599,8 +723,19 @@ export default function English() {
             </>
           )}
           {tab === 'videos' && <ShadowVideos />}
-          {tab === 'stories' && <Stories />}
-          {tab === 'words' && <Words english={english} setEnglish={setEnglish} />}
+          {tab === 'stories' && (
+            <>
+              <Stories />
+              <OwnText />
+            </>
+          )}
+          {tab === 'speak' && <Speaking english={english} />}
+          {tab === 'words' && (
+            <>
+              <Words english={english} setEnglish={setEnglish} />
+              <WordsBankSection />
+            </>
+          )}
           {tab === 'tutor' && <Tutor english={english} />}
           {tab === 'progress' && <Progress english={english} setEnglish={setEnglish} />}
         </>
