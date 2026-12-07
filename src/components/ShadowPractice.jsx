@@ -194,7 +194,7 @@ export default function ShadowPractice({
       <div className="mt-3 rounded-2xl bg-brand-900/5 p-4 dark:bg-white/5">
         <div className={blind ? 'select-none blur-md' : ''}>
         {view === 'result' ? (
-          <ShadowResult result={result} hidePill onFixWord={setFixWord} sentence={target} fontClass={FONT_SIZES[fontStep]} />
+          <ShadowResult result={result} hidePill onFixWord={setFixWord} sentence={target} fontClass={FONT_SIZES[fontStep]} onHearSentence={() => onPlay?.(index, 0.85)} />
         ) : view === 'drill' ? (
           <p className={`${FONT_CLASSES[fontStep]} font-semibold`} dir="ltr" lang="en">
             {drillTokens(target, drill, drill === 'vanish' ? Math.min(3, listens) : drillStep).map((t, i) => (

@@ -29,6 +29,7 @@ export default function WordFixSheet({ fix, onClose }) {
   const saveWord = useSaveWord();
   const [ai, setAi] = useState(null); // { state: 'loading'|'done'|'error', data? }
   const [drill, setDrill] = useState(null); // { phase: 'recording'|'checking' } | { ok, heard }
+  const [hearErr, setHearErr] = useState(false); // a listen tap produced no speech
   const recRef = useRef(null);
 
   const word = fix?.word || '';
@@ -41,6 +42,7 @@ export default function WordFixSheet({ fix, onClose }) {
   useEffect(() => {
     setAi(null);
     setDrill(null);
+    setHearErr(false);
     recRef.current?.cancel?.();
     recRef.current = null;
   }, [fix?.word, fix?.sentence]);
@@ -89,12 +91,23 @@ export default function WordFixSheet({ fix, onClose }) {
 
   const canDrill = aiAvailable() && recordingSupported();
 
+  // Listening goes through the HOST's audio when the card was opened
+  // from one (the video cue in the player, or the page's speakLine) —
+  // the card's own voice is only the fallback. A host/fallback return
+  // of false means no speech on this phone: show the note below rather
+  // than leaving a silently dead tap.
+  const hearWord = () => setHearErr(speakWord(word, 0.55) === false);
+  const hearSentence = () => {
+    const played = fix.onHearSentence ? fix.onHearSentence() : speakWord(fix.sentence, 0.85);
+    setHearErr(played === false);
+  };
+
   return (
     <Sheet open onClose={onClose} title={L('Fix this word', 'صحّح هذه الكلمة')}>
       <div dir="ltr" className="flex items-end justify-center gap-3 pt-1">
         <p className="text-4xl font-extrabold" lang="en">{word}</p>
         <button
-          onClick={() => speakWord(word, 0.55)}
+          onClick={hearWord}
           className="mb-1 flex h-11 w-11 items-center justify-center rounded-full bg-brand-900 text-white dark:bg-white dark:text-brand-900"
           aria-label={L(`Hear the word ${word}`, `اسمع كلمة ${word}`)}
         >
@@ -102,11 +115,16 @@ export default function WordFixSheet({ fix, onClose }) {
         </button>
       </div>
       <button
-        onClick={() => speakWord(fix.sentence, 0.85)}
+        onClick={hearSentence}
         className="mx-auto flex items-center gap-1.5 rounded-full bg-brand-900/5 px-3.5 py-2 text-sm font-bold dark:bg-white/10"
       >
         <Volume2 size={15} /> {L('Hear it in the sentence', 'اسمعها في الجملة')}
       </button>
+      {hearErr && (
+        <p className="mt-2 text-center text-sm font-bold text-red-600">
+          {L('The device voice is not available on this phone — check the text-to-speech settings.', 'صوت الجهاز غير متاح على هذا الهاتف — تحقق من إعدادات تحويل النص إلى كلام.')}
+        </p>
+      )}
 
       <div className="rounded-2xl bg-brand-900/5 p-3 text-center dark:bg-white/5">
         {!heardKnown ? (
@@ -122,6 +140,7 @@ export default function WordFixSheet({ fix, onClose }) {
           <p className="muted mt-1.5 text-sm leading-relaxed">
             {{
               missing: L('The word never came out. Slow the line down and watch for it.', 'الكلمة لم تخرج أبداً. أبطئ الجملة وانتبه لها.'),
+              number: L(`You said “${reason.heard}” — the same number in its other form. Digits and number words count as the same word here.`, `قلت «${reason.heard}» — وهو الرقم نفسه بصيغته الأخرى. الأرقام والكلمات العددية تُحسب كلمة واحدة هنا.`),
               form: L(`You said “${reason.heard}” — a different form of the same word. This sentence needs “${reason.target}”.`, `قلت «${reason.heard}» — وهي صيغة أخرى من الكلمة نفسها. هذه الجملة تحتاج «${reason.target}».`),
               close: L(`So close — you said “${reason.heard}”. Listen to the small difference.`, `قريب جداً — قلت «${reason.heard}». استمع إلى الفرق الصغير.`),
               wrong: L(`You said “${reason.heard}” — a different word entirely.`, `قلت «${reason.heard}» — وهي كلمة مختلفة تماماً.`),
@@ -156,7 +175,7 @@ export default function WordFixSheet({ fix, onClose }) {
             {ai.data.example && (
               <p className="muted flex items-start gap-1.5 text-sm">
                 <span className="flex-1" dir="ltr" lang="en">{ai.data.example}</span>
-                <button onClick={() => speakWord(ai.data.example, 0.85)} className="shrink-0" aria-label={L('Hear the example', 'اسمع المثال')}>
+                <button onClick={() => setHearErr(speakWord(ai.data.example, 0.85) === false)} className="shrink-0" aria-label={L('Hear the example', 'اسمع المثال')}>
                   <Volume2 size={15} />
                 </button>
               </p>

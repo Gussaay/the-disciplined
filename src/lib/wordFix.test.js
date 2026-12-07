@@ -45,3 +45,25 @@ test('the drill names the closest thing heard, or nothing', () => {
   assert.deepEqual(checkWordAttempt('met', ''), { ok: false, heard: null });
   assert.deepEqual(checkWordAttempt('met', '   '), { ok: false, heard: null });
 });
+
+test('numbers: the reason for digits-vs-words is the number-form note', () => {
+  assert.equal(wordFixReason('ten', '10').kind, 'number');
+  assert.equal(wordFixReason('10', 'ten').kind, 'number');
+  assert.equal(wordFixReason('twenty-one', '21').kind, 'number');
+  assert.equal(wordFixReason('first', '1st').kind, 'number');
+  // …but a genuinely different number is still a wrong word.
+  assert.equal(wordFixReason('ten', '9').kind, 'wrong');
+});
+
+test('numbers: the drill accepts the other form of a number', () => {
+  assert.deepEqual(checkWordAttempt('ten', '10'), { ok: true, heard: 'ten' });
+  assert.deepEqual(checkWordAttempt('10', 'ten'), { ok: true, heard: '10' });
+  assert.equal(checkWordAttempt('one', 'won').ok, false); // homophone, not a digit
+  assert.equal(checkWordAttempt('two', 'to').ok, false);
+});
+
+test('the drill names an unrelated word it heard instead of "nothing"', () => {
+  const r = checkWordAttempt('ten', 'banana');
+  assert.equal(r.ok, false);
+  assert.equal(r.heard, 'banana'); // non-empty transcript: name it
+});

@@ -14,8 +14,11 @@
 //     and a miss stays a miss — no leniency downgrade;
 //   - numbers and mid-sentence proper nouns (names) are passed for free
 //     (transcription writes "5" for "five" and often mangles names —
-//     that is the transcriber, not the learner's pronunciation);
+//     that is the transcriber, not the learner's pronunciation), and a
+//     number WORD in the line matches the same number written as
+//     digits in the transcript, and vice versa (lib/numbers.js);
 //   - the line is passed at 70% strictly-correct words.
+import { numbersEqual, phraseSpans, phraseValues } from './numbers.js';
 
 const CONTRACTIONS = {
   "i'm": 'i am', "you're": 'you are', "he's": 'he is', "she's": 'she is', "it's": 'it is',
@@ -120,7 +123,11 @@ const isNumber = (w) => /^[0-9]+([.,][0-9]+)?$/.test(w);
 function alignHeard(targetWords, heardWords) {
   const m = targetWords.length;
   const n = heardWords.length;
-  const subCost = (i, j) => (targetWords[i] === heardWords[j] ? 0 : 1 - similarity(targetWords[i], heardWords[j]));
+  // A digit token and its number word ("10" / "ten") pair for free, like
+  // an exact match — they are the same word in another spelling.
+  const subCost = (i, j) => (targetWords[i] === heardWords[j] || numbersEqual(targetWords[i], heardWords[j])
+    ? 0
+    : 1 - similarity(targetWords[i], heardWords[j]));
   const cost = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
   for (let i = 1; i <= m; i++) cost[i][0] = i;
   for (let j = 1; j <= n; j++) cost[0][j] = j;
@@ -158,7 +165,7 @@ function bestAlignment(targetWords, alternatives) {
     pairs.forEach((p, i) => {
       if (p) {
         simSum += similarity(targetWords[i], p);
-        if (p === targetWords[i]) exact++;
+        if (p === targetWords[i] || numbersEqual(targetWords[i], p)) exact++;
       }
     });
     if (!best || exact > best.exact || (exact === best.exact && simSum > best.simSum)) {
@@ -183,6 +190,13 @@ export function scoreShadow(targetText, heard) {
   const tokens = targetTokens(targetText);
   const heardSets = alternatives.map((ws) => new Set(ws));
   const heardAll = alternatives.flat();
+  // Number equivalence: the value of every number phrase on each side.
+  // A target token inside a phrase whose value was heard in ANY form
+  // (digits or words) was said — "ten" matches "10", "twenty one"
+  // matches "21", and the reverse.
+  const heardValues = new Set();
+  for (const ws of alternatives) for (const v of phraseValues(ws)) heardValues.add(v);
+  const spanValues = phraseSpans(tokens.map((t) => t.word));
 
   const items = tokens.map((tok, i) => {
     const w = tok.word;
@@ -191,6 +205,7 @@ export function scoreShadow(targetText, heard) {
     // A capitalised word that is not the first word is a name: free pass.
     if (i > 0 && /^[A-Z]/.test(tok.raw.replace(/^[^A-Za-z]+/, ''))) return { ...tok, status: 'good', auto: true };
     if (heardSets.some((s) => s.has(w))) return { ...tok, status: 'good' };
+    if (spanValues[i] !== null && heardValues.has(spanValues[i])) return { ...tok, status: 'good' };
     let best = 0;
     for (const h of heardAll) {
       if (Math.abs(h.length - w.length) > 3) continue;

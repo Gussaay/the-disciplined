@@ -115,11 +115,15 @@ const chipWord = (raw) => String(raw || '').replace(/[^A-Za-z'-]/g, '');
  *  `hidePill` lets the host show the score pill itself (once, above the
  *  box) instead of inside the verdict. With `onFixWord`, every wrong
  *  word — in the line itself and in the chips — opens the word-fix
- *  card; without it the chips fall back to just speaking the word. */
-export function ShadowResult({ result, hidePill = false, onFixWord = null, sentence = '', fontClass = 'text-lg' }) {
+ *  card; without it the chips fall back to just speaking the word.
+ *  `onHearSentence` is the host's own way of playing the sentence (the
+ *  video cue, or the page's speakLine): the fix card uses it for its
+ *  "Hear it in the sentence" button so the card always plays through
+ *  the host's audio, and a returned false surfaces a note in the card. */
+export function ShadowResult({ result, hidePill = false, onFixWord = null, sentence = '', fontClass = 'text-lg', onHearSentence = null }) {
   const { L } = useLang();
   const missedItems = result.items.filter((it) => it.status !== 'good' && !it.auto && chipWord(it.raw));
-  const openFix = (it) => onFixWord?.({ word: chipWord(it.raw), heard: it.heard, sentence });
+  const openFix = (it) => onFixWord?.({ word: chipWord(it.raw), heard: it.heard, sentence, onHearSentence: onHearSentence || undefined });
   return (
     <>
       <p className={`${fontClass} leading-loose`} dir="ltr" lang="en">
@@ -223,7 +227,7 @@ export default function ShadowStudio({ lines, scoreKey, onAllPassed }) {
 
       <div className="mt-2 rounded-lg bg-brand-900/5 p-3 dark:bg-white/5">
         {result ? (
-          <ShadowResult result={result} onFixWord={setFixWord} sentence={target} />
+          <ShadowResult result={result} onFixWord={setFixWord} sentence={target} onHearSentence={() => speakLine(target, speed)} />
         ) : (
           <>
             <p className={`text-lg leading-relaxed ${blind ? 'select-none blur-sm' : ''}`} dir="ltr" lang="en">{target}</p>

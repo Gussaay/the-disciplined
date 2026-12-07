@@ -129,6 +129,41 @@ test('heard tokens: a substituted word is named, not hidden', () => {
   assert.equal(eight.heard, 'banana');
 });
 
+test('numbers: a number word matches the digits the recogniser wrote', () => {
+  const r = scoreShadow('The store closes at ten.', 'the store closes at 10');
+  const ten = r.items.find((it) => it.word === 'ten');
+  assert.equal(ten.status, 'good');
+  assert.equal(r.passed, true);
+  assert.deepEqual(r.missedWords, []);
+});
+
+test('numbers: digits in the line match number words said aloud', () => {
+  const r = scoreShadow('I have 2 cats and 1 dog', 'i have two cats and one dog');
+  assert.equal(r.passed, true);
+  assert.deepEqual(r.missedWords, []);
+});
+
+test('numbers: compounds match in both directions', () => {
+  const a = scoreShadow('He is twenty-one years old.', 'he is 21 years old');
+  assert.equal(a.items.find((it) => it.word === 'twentyone').status, 'good');
+  const b = scoreShadow('It costs twenty one pounds.', 'it costs 21 pounds');
+  assert.ok(b.items.filter((it) => it.word === 'twenty' || it.word === 'one').every((it) => it.status === 'good'));
+  const c = scoreShadow('The bill was 100 pounds.', 'the bill was one hundred pounds');
+  assert.equal(c.passed, true);
+});
+
+test('numbers: ordinals match their digit forms', () => {
+  const r = scoreShadow('She came first in the race.', 'she came 1st in the race');
+  assert.equal(r.items.find((it) => it.word === 'first').status, 'good');
+});
+
+test('numbers: a wrong number still misses, and homophones gain nothing', () => {
+  const wrong = scoreShadow('The store closes at ten.', 'the store closes at 9');
+  assert.equal(wrong.items.find((it) => it.word === 'ten').status, 'miss');
+  const homo = scoreShadow('One more time.', 'won more time');
+  assert.notEqual(homo.items.find((it) => it.word === 'one').status, 'good');
+});
+
 test('heard tokens: an empty transcript leaves every word unheard', () => {
   const r = scoreShadow('the cat sat', '');
   assert.ok(r.items.every((it) => it.heard === null || it.auto));

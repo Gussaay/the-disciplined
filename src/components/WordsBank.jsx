@@ -19,29 +19,69 @@ const COLOR = '#4B5FC4';
 
 let wordSpeakTimer = null;
 
-/** Speaks one word (or a short line) with the device voice; false when
+/** Splits text into utterance-sized chunks (≤180 chars, preferring
+ *  sentence/clause boundaries): long single utterances are silently
+ *  dropped by some Android WebView TTS engines, short queued ones are
+ *  not. A single word always comes back as exactly one chunk. */
+function textChunks(text, limit = 180) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  const parts = clean.match(/[^.!?;:,]+[.!?;:,]*/g) || [clean];
+  const chunks = [];
+  let cur = '';
+  for (const raw of parts) {
+    const part = raw.trim();
+    if (!part) continue;
+    if ((cur ? `${cur} ${part}` : part).length <= limit) {
+      cur = cur ? `${cur} ${part}` : part;
+      continue;
+    }
+    if (cur) chunks.push(cur);
+    if (part.length <= limit) { cur = part; continue; }
+    let rest = part;
+    while (rest.length > limit) {
+      let cut = rest.lastIndexOf(' ', limit);
+      if (cut < 40) cut = limit;
+      chunks.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    cur = rest;
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+/** Speaks one word (or a line) with the device voice; false when
  *  speech is unavailable. Mirrors speakLine's Android fixes: a busy
  *  synth gets a beat after cancel() so the utterance is not dropped,
- *  and an English voice is chosen explicitly when one exists. */
+ *  and an English voice is chosen explicitly when one exists. Long
+ *  text is queued in chunks (see textChunks). */
 export function speakWord(text, rate = 0.85) {
   try {
     const synth = window.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
-    const u = new SpeechSynthesisUtterance(String(text || ''));
-    u.lang = 'en-GB';
-    u.rate = rate;
+    const chunks = textChunks(text);
+    if (!chunks.length) return false;
     const vs = synth.getVoices() || [];
     const voice = vs.find((v) => /^en[-_]gb/i.test(v.lang || '')) || vs.find((v) => /^en/i.test(v.lang || ''));
-    if (voice) u.voice = voice;
+    const speakAll = () => {
+      for (const c of chunks) {
+        const u = new SpeechSynthesisUtterance(c);
+        u.lang = 'en-GB';
+        u.rate = rate;
+        if (voice) u.voice = voice;
+        try { synth.speak(u); } catch { /* already reported as queued */ }
+      }
+    };
     if (wordSpeakTimer) { clearTimeout(wordSpeakTimer); wordSpeakTimer = null; }
     if (synth.speaking || synth.pending) {
       synth.cancel();
       wordSpeakTimer = setTimeout(() => {
         wordSpeakTimer = null;
-        try { synth.speak(u); } catch { /* already reported as queued */ }
+        speakAll();
       }, 80);
     } else {
-      synth.speak(u);
+      speakAll();
     }
     return true;
   } catch { return false; }
