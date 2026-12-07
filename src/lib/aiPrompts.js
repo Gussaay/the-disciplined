@@ -342,3 +342,80 @@ export function readChatReview(json) {
   if (!summary && !corrections.length) throw new Error('The AI reply was not understood');
   return { summary, corrections };
 }
+
+// --- IELTS writing: an estimated band and criterion feedback ------------
+// The band is an AI estimate for practice, always labelled approximate
+// in the app — it is not an official IELTS score.
+
+const bandNum = (v) => {
+  const n = Number(String(v ?? '').replace(/[^\d.]/g, ''));
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.max(1, Math.min(9, Math.round(n * 2) / 2));
+};
+
+export function ieltsWritingPrompt({ task, prompt, text, lang }) {
+  return {
+    system: 'You are an experienced IELTS writing examiner. Answer with JSON only.',
+    prompt: [
+      `IELTS Writing ${task === 1 ? 'Task 1 (describe the data)' : 'Task 2 (essay)'}. The prompt was: "${prompt}"`,
+      `The candidate wrote ${String(text || '').trim().split(/\s+/).filter(Boolean).length} words:`,
+      `"""${String(text || '').slice(0, 4000)}"""`,
+      'Estimate the band (1–9, halves allowed) and give feedback under the four public criteria. Quote the candidate\u2019s exact words for each grammar/vocabulary correction.',
+      `Write the feedback in ${langName(lang)}.`,
+      'Reply as JSON: {"band": <number>, "taskResponse": "<feedback on task achievement/response>", "coherence": "<feedback on coherence and cohesion>", "vocabulary": "<feedback on lexical resource>", "grammar": "<feedback on grammatical range and accuracy>", "corrections": [{"wrong": "...", "right": "..."}], "tip": "<the single most useful next step>"}',
+    ].join('\n'),
+  };
+}
+
+export function readIeltsWriting(json) {
+  const band = bandNum(json?.band);
+  const sections = {
+    taskResponse: String(json?.taskResponse || '').trim(),
+    coherence: String(json?.coherence || '').trim(),
+    vocabulary: String(json?.vocabulary || '').trim(),
+    grammar: String(json?.grammar || '').trim(),
+  };
+  if (!band && !sections.taskResponse && !sections.grammar) throw new Error('The AI reply was not understood');
+  return {
+    band,
+    ...sections,
+    tip: String(json?.tip || '').trim(),
+    corrections: (Array.isArray(json?.corrections) ? json.corrections : [])
+      .filter((c) => c?.wrong && c?.right)
+      .slice(0, 8)
+      .map((c) => ({ wrong: String(c.wrong), right: String(c.right) })),
+  };
+}
+
+// --- IELTS speaking test: band + per-criterion notes from transcripts ---
+// Pronunciation can only be guessed from a transcript, so the prompt
+// itself tells the examiner to mark it cautiously — and the app shows
+// that caveat next to the score.
+
+export function ieltsSpeakingPrompt({ parts, lang }) {
+  const transcript = (parts || [])
+    .map((p) => `${p.label}:\n${(p.items || []).map((i) => `Q: ${i.q}\nA: ${i.a || '(no answer recorded)'}`).join('\n')}`)
+    .join('\n\n');
+  return {
+    system: 'You are an experienced IELTS speaking examiner. Answer with JSON only.',
+    prompt: [
+      'Here is the transcript of a practice IELTS speaking test (the answers were spoken and transcribed automatically):',
+      transcript.slice(0, 5000),
+      'Estimate the overall band (1–9, halves allowed) and give a short note per criterion: fluency and coherence, vocabulary (lexical resource), grammar (range and accuracy), and pronunciation. For pronunciation, judge ONLY hesitation markers and transcription oddities and say clearly that a transcript cannot show real pronunciation.',
+      `Write the notes in ${langName(lang)}.`,
+      'Reply as JSON: {"band": <number>, "fluency": "<note>", "vocabulary": "<note>", "grammar": "<note>", "pronunciation": "<note with the transcript caveat>", "tip": "<the single most useful next step>"}',
+    ].join('\n'),
+  };
+}
+
+export function readIeltsSpeaking(json) {
+  const band = bandNum(json?.band);
+  const notes = {
+    fluency: String(json?.fluency || '').trim(),
+    vocabulary: String(json?.vocabulary || '').trim(),
+    grammar: String(json?.grammar || '').trim(),
+    pronunciation: String(json?.pronunciation || '').trim(),
+  };
+  if (!band && !notes.fluency && !notes.grammar) throw new Error('The AI reply was not understood');
+  return { band, ...notes, tip: String(json?.tip || '').trim() };
+}

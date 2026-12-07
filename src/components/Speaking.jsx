@@ -10,7 +10,7 @@
 // ShadowPractice for shadowing. Attempts are kept in the synced
 // `speakingLog` store and shown on the Progress tab. Without an AI key
 // the sections explain themselves and stay harmless.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flag, Mic, RotateCcw, Send, Sparkles, Square, Volume2 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -22,11 +22,13 @@ import {
   chatReviewPrompt, coachFeedbackPrompt, conversationSystem, readChatReview, readCoachFeedback,
 } from '../lib/aiPrompts';
 import { splitSentences, topicForDate } from '../lib/coach';
+import { characterById, DEFAULT_CHARACTER_ID, reactionForFeedback } from '../lib/characters';
 import { dayKey } from '../lib/dates';
 import { TOPICS } from '../data/coachTopics';
 import { SITUATIONS } from '../data/situations';
 import ShadowPractice from './ShadowPractice';
 import { speakLine } from './ShadowStudio';
+import TalkingCharacter, { CharacterPicker, speakInCharacter, stopCharacterSpeech } from './TalkingCharacter';
 
 const EMPTY_LOG = { coach: [], chats: [] };
 const COLOR = '#4B5FC4';
@@ -92,7 +94,7 @@ function MicButton({ voice, onText, label }) {
   );
 }
 
-function Coach({ english }) {
+function Coach({ english, character }) {
   const { L, pick } = useLang();
   const aiError = useAiError();
   const [, setLog] = useStore('speakingLog', EMPTY_LOG);
@@ -101,10 +103,18 @@ function Coach({ english }) {
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [shadowIdx, setShadowIdx] = useState(0);
   const voice = useVoiceInput();
   const question = topic.questions[q];
   const modelSentences = useMemo(() => (feedback ? splitSentences(feedback.model) : []), [feedback]);
+  // The coach's face: thinking while the AI marks the answer, talking
+  // while it asks the question, then happy or encouraging at the result.
+  const charState = busy ? 'thinking' : asking ? 'speaking' : feedback ? reactionForFeedback(feedback.fixes.length) : 'idle';
+  const hearQuestion = () => {
+    setAsking(true);
+    speakInCharacter(question, { character, onEnd: () => setAsking(false) });
+  };
 
   const getFeedback = async () => {
     setBusy(true);
@@ -168,6 +178,16 @@ function Coach({ english }) {
       </div>
 
       <div className="card space-y-3">
+        <div className="flex items-center gap-3">
+          <TalkingCharacter character={character} state={charState} size={64} />
+          <div className="min-w-0 flex-1">
+            <p className="font-extrabold">{pick(character.name)} {L('is coaching you', 'يدرّبك')}</p>
+            <p className="muted truncate text-sm" dir="ltr" lang="en">{question}</p>
+          </div>
+          <button className="btn-soft shrink-0 !px-3" onClick={hearQuestion} aria-label={L('Hear the question', 'اسمع السؤال')}>
+            <Volume2 size={16} /> {L('Hear it', 'اسمعه')}
+          </button>
+        </div>
         <textarea
           className="input min-h-[110px]"
           dir="ltr" lang="en"
@@ -193,6 +213,16 @@ function Coach({ english }) {
 
       {feedback && (
         <>
+          <div className="card flex items-center gap-3 !p-3">
+            <TalkingCharacter character={character} state={reactionForFeedback(feedback.fixes.length)} size={56} />
+            <p className="text-sm font-bold leading-relaxed">
+              {feedback.fixes.length === 0
+                ? L(`${character.name.en} says: excellent — no grammar fixes needed!`, `${character.name.ar} يقول: ممتاز — لا حاجة لأي تصحيحات قواعد!`)
+                : feedback.fixes.length <= 2
+                  ? L(`${character.name.en} says: very good — just a couple of small fixes below.`, `${character.name.ar} يقول: جيد جداً — مجرد تصحيحين صغيرين بالأسفل.`)
+                  : L(`${character.name.en} says: good effort — let’s polish these points together.`, `${character.name.ar} يقول: محاولة جيدة — لنحسّن هذه النقاط معاً.`)}
+            </p>
+          </div>
           {feedback.fixes.length > 0 && (
             <Section title={L('Grammar fixes', 'تصحيحات القواعد')}>
               <div className="space-y-2">
@@ -236,7 +266,7 @@ function Coach({ english }) {
   );
 }
 
-function Conversation({ english }) {
+function Conversation({ english, character }) {
   const { L, pick, lang } = useLang();
   const aiError = useAiError();
   const [, setLog] = useStore('speakingLog', EMPTY_LOG);
@@ -245,15 +275,27 @@ function Conversation({ english }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState(null);
+  const [talking, setTalking] = useState(false);
   const voice = useVoiceInput();
   const endRef = useRef(null);
   const myTurns = messages.filter((m) => m.role === 'user').length;
+  // The partner IS the chosen character: thinking while the AI composes
+  // its reply, mouth moving while its line is spoken aloud.
+  const charState = busy ? 'thinking' : talking ? 'speaking' : 'idle';
+
+  useEffect(() => () => stopCharacterSpeech(), []);
+
+  const speakPartner = (line) => {
+    setTalking(true);
+    speakInCharacter(line, { character, speed: 0.95, onEnd: () => setTalking(false) });
+  };
 
   const start = (s) => {
     setSituation(s);
     setMessages([{ role: 'assistant', text: s.opener }]);
     setReview(null);
     setText('');
+    speakPartner(s.opener);
   };
 
   const send = async () => {
@@ -266,6 +308,7 @@ function Conversation({ english }) {
     try {
       const reply = await askAI({ system: conversationSystem(situation, english.level), messages: next.slice(-14) });
       setMessages([...next, { role: 'assistant', text: reply }]);
+      speakPartner(reply);
       setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
     } catch (error) {
       aiError(error);
@@ -312,15 +355,24 @@ function Conversation({ english }) {
       </div>
 
       {!situation ? (
-        <div className="card text-sm">
-          <p className="font-bold">{L('Role-play a real situation', 'مثّل موقفاً حقيقياً')}</p>
-          <p className="muted mt-1">{L('Pick a situation above. Your partner starts; answer by voice or typing. When you finish, you get a review of your mistakes.', 'اختر موقفاً من الأعلى. يبدأ شريكك؛ أجب بصوتك أو بالكتابة. وعندما تنتهي تحصل على مراجعة لأخطائك.')}</p>
+        <div className="card flex items-center gap-3 text-sm">
+          <TalkingCharacter character={character} size={64} state="happy" />
+          <div>
+            <p className="font-bold">{L('Role-play a real situation', 'مثّل موقفاً حقيقياً')}</p>
+            <p className="muted mt-1">{L(`Pick a situation above. ${character.name.en} starts and speaks to you; answer by voice or typing. When you finish, you get a review of your mistakes.`, `اختر موقفاً من الأعلى. يبدأ ${character.name.ar} ويتحدث إليك؛ أجب بصوتك أو بالكتابة. وعندما تنتهي تحصل على مراجعة لأخطائك.`)}</p>
+          </div>
         </div>
       ) : (
         <>
-          <div className="card !p-3 text-sm">
-            <p className="font-bold">{pick(situation.title)}</p>
-            <p className="muted">{L('Your goal:', 'هدفك:')} {pick(situation.goal)}</p>
+          <div className="card flex items-center gap-3 !p-3 text-sm">
+            <TalkingCharacter character={character} state={charState} size={60} />
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">{pick(character.name)} · {pick(situation.title)}</p>
+              <p className="muted">{L('Your goal:', 'هدفك:')} {pick(situation.goal)}</p>
+              <p className="muted text-xs">
+                {charState === 'thinking' ? L('Thinking…', 'يفكّر…') : charState === 'speaking' ? L('Speaking…', 'يتحدث…') : L('Listening to you', 'يستمع إليك')}
+              </p>
+            </div>
           </div>
           <div className="space-y-2">
             {messages.map((m, i) => (
@@ -332,7 +384,7 @@ function Conversation({ english }) {
                 >
                   {m.text}
                   {m.role === 'assistant' && (
-                    <button className="muted ms-1 inline-flex align-middle" aria-label={L('Listen', 'استمع')} onClick={() => speakLine(m.text, 0.95)}>
+                    <button className="muted ms-1 inline-flex align-middle" aria-label={L('Listen', 'استمع')} onClick={() => speakPartner(m.text)}>
                       <Volume2 size={16} />
                     </button>
                   )}
@@ -388,10 +440,21 @@ function Conversation({ english }) {
 }
 
 export default function Speaking({ english }) {
-  const { L } = useLang();
+  const { L, pick } = useLang();
   const [mode, setMode] = useState('coach');
+  const [charId, setCharId] = useStore('engCharacter', DEFAULT_CHARACTER_ID);
+  const character = characterById(charId);
   return (
     <>
+      <div className="card flex flex-wrap items-center gap-3 !py-3">
+        <div className="min-w-0 flex-1">
+          <p className="font-extrabold">{L('Your speaking partner', 'شريكك في المحادثة')}</p>
+          <p className="muted text-sm">
+            {L(`${pick(character.name)} coaches you, chats with you and examines you in IELTS. Pick once — the same partner appears everywhere.`, `${pick(character.name)} يدرّبك ويحادثك ويمتحنك في الآيلتس. اختر مرة واحدة — نفس الشريك يظهر في كل مكان.`)}
+          </p>
+        </div>
+        <CharacterPicker value={charId} onChange={setCharId} />
+      </div>
       <Segmented
         value={mode}
         onChange={setMode}
@@ -400,7 +463,7 @@ export default function Speaking({ english }) {
           { value: 'chat', label: L('Conversation', 'محادثة'), icon: '💬' },
         ]}
       />
-      {mode === 'coach' ? <Coach english={english} /> : <Conversation english={english} />}
+      {mode === 'coach' ? <Coach english={english} character={character} /> : <Conversation english={english} character={character} />}
     </>
   );
 }

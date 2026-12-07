@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, ExternalLink, Flame, Mic, Plus, Send, Sparkles, Volume2, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
-import { Bars, Field, Page, Section, Segmented, useToast } from '../components/ui';
+import { retryImport } from '../lib/lazyRetry';
+import { Bars, Field, Page, Section, Segmented, SkeletonCard, useToast } from '../components/ui';
 import { AiSetupNote, useAiError } from '../components/Ai';
 import { RESOURCES, WORDS } from '../data/words';
 import { LESSONS } from '../data/lessons';
@@ -25,6 +26,10 @@ import { asArray, useContent } from '../lib/content';
 import { shadowPerformance } from '../lib/shadow';
 import { removeDifficultLine } from '../lib/difficult';
 import { todaysPractice } from '../lib/coach';
+
+// The IELTS section carries its own data files (units, passages,
+// charts), so it loads as its own chunk only when the tab is opened.
+const Ielts = lazy(() => retryImport(() => import('../components/Ielts')));
 
 const NONE = {};
 const EMPTY_ARR = [];
@@ -711,6 +716,7 @@ export default function English() {
               { value: 'videos', label: L('Videos', 'الفيديوهات'), icon: '🎬' },
               { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
               { value: 'speak', label: L('Speak', 'تحدّث'), icon: '🗣️' },
+              { value: 'ielts', label: L('IELTS', 'الآيلتس'), icon: '🎓' },
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
               { value: 'progress', label: L('Progress', 'التقدم'), icon: '📈' },
@@ -730,6 +736,11 @@ export default function English() {
             </>
           )}
           {tab === 'speak' && <Speaking english={english} />}
+          {tab === 'ielts' && (
+            <Suspense fallback={<SkeletonCard lines={3} />}>
+              <Ielts english={english} />
+            </Suspense>
+          )}
           {tab === 'words' && (
             <>
               <Words english={english} setEnglish={setEnglish} />
