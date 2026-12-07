@@ -44,3 +44,16 @@ export const SLOW_STEPS = [0.5, 0.75, 1];
 
 /** The playback speed for repeat number `step` of the slow drill. */
 export const slowSpeed = (step) => SLOW_STEPS[Math.min(SLOW_STEPS.length - 1, Math.max(0, step || 0))];
+
+/**
+ * Which face the practice box shows. A selected drill ALWAYS wins over
+ * a stored verdict: the learner picked the drill to practise with, and
+ * a result from an earlier attempt must not freeze the display (that
+ * precedence bug made every drill chip, the font size and blind mode
+ * look dead on any line that had ever been scored). The verdict pill
+ * and the fix-it chips come back when the drill returns to Normal.
+ */
+export function practiceView(hasResult, drill) {
+  if (drill && drill !== 'normal') return 'drill';
+  return hasResult ? 'result' : 'line';
+}

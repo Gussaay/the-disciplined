@@ -51,3 +51,15 @@ test('the slow drill steps 0.5 → 0.75 → 1 and stays at natural speed', () =>
   assert.equal(slowSpeed(7), 1);
   assert.deepEqual(DRILL_MODES, ['normal', 'buildup', 'backchain', 'vanish', 'slow']);
 });
+
+test('practice view: a drill always beats a stored verdict', async () => {
+  const { practiceView } = await import('./drills.js');
+  assert.equal(practiceView(true, 'vanish'), 'drill');
+  assert.equal(practiceView(true, 'buildup'), 'drill');
+  assert.equal(practiceView(true, 'backchain'), 'drill');
+  assert.equal(practiceView(true, 'slow'), 'drill');
+  assert.equal(practiceView(false, 'vanish'), 'drill');
+  assert.equal(practiceView(true, 'normal'), 'result');
+  assert.equal(practiceView(false, 'normal'), 'line');
+  assert.equal(practiceView(true, undefined), 'result');
+});

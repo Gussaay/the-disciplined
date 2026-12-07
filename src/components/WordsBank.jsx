@@ -17,14 +17,34 @@ import { dayKey } from '../lib/dates';
 const EMPTY_ARR = [];
 const COLOR = '#4B5FC4';
 
+let wordSpeakTimer = null;
+
+/** Speaks one word (or a short line) with the device voice; false when
+ *  speech is unavailable. Mirrors speakLine's Android fixes: a busy
+ *  synth gets a beat after cancel() so the utterance is not dropped,
+ *  and an English voice is chosen explicitly when one exists. */
 export function speakWord(text, rate = 0.85) {
   try {
-    const u = new SpeechSynthesisUtterance(text);
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    const u = new SpeechSynthesisUtterance(String(text || ''));
     u.lang = 'en-GB';
     u.rate = rate;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch { /* no speech on this device */ }
+    const vs = synth.getVoices() || [];
+    const voice = vs.find((v) => /^en[-_]gb/i.test(v.lang || '')) || vs.find((v) => /^en/i.test(v.lang || ''));
+    if (voice) u.voice = voice;
+    if (wordSpeakTimer) { clearTimeout(wordSpeakTimer); wordSpeakTimer = null; }
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      wordSpeakTimer = setTimeout(() => {
+        wordSpeakTimer = null;
+        try { synth.speak(u); } catch { /* already reported as queued */ }
+      }, 80);
+    } else {
+      synth.speak(u);
+    }
+    return true;
+  } catch { return false; }
 }
 
 const cleanWord = (raw) => String(raw || '').replace(/[^A-Za-z'-]/g, '').trim();

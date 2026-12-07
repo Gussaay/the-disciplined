@@ -24,14 +24,50 @@ const EMPTY = {};
 const SPEEDS = [1, 0.75, 0.5];
 const STATUS_COLOR = { good: '#2F7D4F', close: '#B97F10', miss: '#BC3B30' };
 
+let speakTimer = null;
+
+/** An English voice, when the device offers one — Android WebViews are
+ *  often silent until a concrete voice is chosen. */
+function pickEnVoice() {
+  try {
+    const vs = window.speechSynthesis.getVoices() || [];
+    return (
+      vs.find((v) => /^en[-_]gb/i.test(v.lang || '')) ||
+      vs.find((v) => /^en/i.test(v.lang || '')) ||
+      null
+    );
+  } catch { return null; }
+}
+
+/**
+ * Speaks a line with the device voice. Returns false when speech is
+ * not available on this device at all, so callers can show a note
+ * instead of leaving a dead Listen button; true when queued.
+ * Two Android WebView traps are handled: cancel() immediately before
+ * speak() silently drops the new utterance (so a busy synth is given a
+ * beat after cancelling), and no voice is left implicit.
+ */
 export function speakLine(text, speed = 1) {
   try {
-    const u = new SpeechSynthesisUtterance(text);
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    const u = new SpeechSynthesisUtterance(String(text || ''));
     u.lang = 'en-GB';
     u.rate = speed === 1 ? 0.95 : speed;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
-  } catch { /* no speech on this device */ }
+    const voice = pickEnVoice();
+    if (voice) u.voice = voice;
+    if (speakTimer) { clearTimeout(speakTimer); speakTimer = null; }
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      speakTimer = setTimeout(() => {
+        speakTimer = null;
+        try { synth.speak(u); } catch { /* the caller already saw it queued */ }
+      }, 80);
+    } else {
+      synth.speak(u);
+    }
+    return true;
+  } catch { return false; }
 }
 
 /** Record → transcribe → score one target line. Shared by both studios. */
@@ -80,13 +116,13 @@ const chipWord = (raw) => String(raw || '').replace(/[^A-Za-z'-]/g, '');
  *  box) instead of inside the verdict. With `onFixWord`, every wrong
  *  word — in the line itself and in the chips — opens the word-fix
  *  card; without it the chips fall back to just speaking the word. */
-export function ShadowResult({ result, hidePill = false, onFixWord = null, sentence = '' }) {
+export function ShadowResult({ result, hidePill = false, onFixWord = null, sentence = '', fontClass = 'text-lg' }) {
   const { L } = useLang();
   const missedItems = result.items.filter((it) => it.status !== 'good' && !it.auto && chipWord(it.raw));
   const openFix = (it) => onFixWord?.({ word: chipWord(it.raw), heard: it.heard, sentence });
   return (
     <>
-      <p className="text-lg leading-loose" dir="ltr" lang="en">
+      <p className={`${fontClass} leading-loose`} dir="ltr" lang="en">
         {result.items.map((it, i) => {
           const style = { color: STATUS_COLOR[it.status], fontWeight: it.status === 'good' ? 400 : 700 };
           return onFixWord && it.status !== 'good' && !it.auto && chipWord(it.raw) ? (

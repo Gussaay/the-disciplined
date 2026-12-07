@@ -15,7 +15,7 @@ import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { mergeShadowResult, shadowPassedCount } from '../lib/shadow';
 import { recordDifficultLine } from '../lib/difficult';
-import { DRILL_MODES, drillMaxStep, drillTokens, slowSpeed } from '../lib/drills';
+import { DRILL_MODES, drillMaxStep, drillTokens, practiceView, slowSpeed } from '../lib/drills';
 import { ShadowResult, speakLine, useShadowScorer } from './ShadowStudio';
 import { AiSetupNote } from './Ai';
 import { useSaveWord } from './WordsBank';
@@ -25,6 +25,7 @@ const EMPTY = {};
 const EMPTY_ARR = [];
 const SPEEDS = [1, 0.75, 0.5];
 const FONT_CLASSES = ['text-lg leading-relaxed', 'text-2xl leading-relaxed', 'text-[2rem] leading-snug'];
+const FONT_SIZES = ['text-lg', 'text-2xl', 'text-[2rem]'];
 const stripSpeaker = (text) => String(text || '').replace(/^[A-Za-z]+:\s*/, '');
 
 export default function ShadowPractice({
@@ -50,6 +51,7 @@ export default function ShadowPractice({
   const [listens, setListens] = useState(0);
   const [picked, setPicked] = useState(null);
   const [fixWord, setFixWord] = useState(null);
+  const [ttsErr, setTtsErr] = useState(false);
   const scorer = useShadowScorer();
   const firedRef = useRef(false);
   const startedRef = useRef(false);
@@ -57,6 +59,9 @@ export default function ShadowPractice({
   const item = items[index];
   const target = targetOf(item?.text || '');
   const result = fresh[index] || book[scoreKey]?.[index];
+  // A chosen drill owns the sentence box even when a verdict exists —
+  // otherwise every display control looks dead on a scored line.
+  const view = practiceView(Boolean(result), drill);
   const passedCount = shadowPassedCount({ [scoreKey]: { ...(book[scoreKey] || {}), ...fresh } }, scoreKey, items.length);
 
   useEffect(() => {
@@ -71,19 +76,28 @@ export default function ShadowPractice({
     setDrillStep(1);
     setListens(0);
     setPicked(null);
+    setTtsErr(false);
   }, [index]);
 
   // No autoplay: moving to the next line never starts the video on its
   // own (Easy's rule) — the learner presses Listen when ready. In the
   // slow drill each Listen climbs the speed ladder; in vanish each one
   // hides more of the line.
+  // Hosts whose playback is the device voice (stories, own texts)
+  // return speakLine's boolean: false means no speech on this phone,
+  // which becomes a visible note instead of a silently dead button.
+  const playAt = (rate) => {
+    const played = onPlay?.(index, rate);
+    setTtsErr(played === false);
+  };
+
   const play = () => {
     startedRef.current = true;
     if (drill === 'slow') {
-      onPlay?.(index, slowSpeed(listens));
+      playAt(slowSpeed(listens));
       setListens((n) => n + 1);
     } else {
-      onPlay?.(index, speed);
+      playAt(speed);
       if (drill === 'vanish') setListens((n) => n + 1);
     }
   };
@@ -178,9 +192,10 @@ export default function ShadowPractice({
       )}
 
       <div className="mt-3 rounded-2xl bg-brand-900/5 p-4 dark:bg-white/5">
-        {result ? (
-          <ShadowResult result={result} hidePill onFixWord={setFixWord} sentence={target} />
-        ) : drill !== 'normal' ? (
+        <div className={blind ? 'select-none blur-md' : ''}>
+        {view === 'result' ? (
+          <ShadowResult result={result} hidePill onFixWord={setFixWord} sentence={target} fontClass={FONT_SIZES[fontStep]} />
+        ) : view === 'drill' ? (
           <p className={`${FONT_CLASSES[fontStep]} font-semibold`} dir="ltr" lang="en">
             {drillTokens(target, drill, drill === 'vanish' ? Math.min(3, listens) : drillStep).map((t, i) => (
               <span key={i} className={t.shown ? '' : 'select-none text-slate-400/60 dark:text-slate-500/60'}>
@@ -189,7 +204,7 @@ export default function ShadowPractice({
             ))}
           </p>
         ) : (
-          <p className={`${FONT_CLASSES[fontStep]} font-semibold ${blind ? 'select-none blur-md' : ''}`} dir="ltr" lang="en">
+          <p className={`${FONT_CLASSES[fontStep]} font-semibold`} dir="ltr" lang="en">
             {target.split(/\s+/).filter(Boolean).map((w, i) => (
               <span key={i}>
                 <button
@@ -204,6 +219,7 @@ export default function ShadowPractice({
             ))}
           </p>
         )}
+        </div>
         {item.sub && !blind && <p className="muted mt-2 leading-relaxed">{item.sub}</p>}
       </div>
 
@@ -257,7 +273,7 @@ export default function ShadowPractice({
             {slowSpeed(listens)}×
           </span>
         ) : (
-          <button onClick={() => { const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; setSpeed(next); if (startedRef.current) onPlay?.(index, next); }} className="rounded-full bg-brand-900/5 px-3.5 py-2 text-sm font-extrabold dark:bg-white/10" aria-label={L('Playback speed', 'سرعة التشغيل')}>
+          <button onClick={() => { const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; setSpeed(next); if (startedRef.current) playAt(next); }} className="rounded-full bg-brand-900/5 px-3.5 py-2 text-sm font-extrabold dark:bg-white/10" aria-label={L('Playback speed', 'سرعة التشغيل')}>
             {speed}×
           </button>
         )}
@@ -288,6 +304,7 @@ export default function ShadowPractice({
           </button>
       </div>
 
+      {ttsErr && <p className="mt-2 text-center text-sm font-bold text-red-600">{L("The device voice is not available on this phone — check the text-to-speech settings.", 'صوت الجهاز غير متاح على هذا الهاتف — تحقق من إعدادات تحويل النص إلى كلام.')}</p>}
       {scorer.phase === 'recording' && <p className="mt-2 text-center text-sm font-bold text-red-600">{L('Recording… shadow the line now, then tap stop.', 'جارٍ التسجيل… حاكِ الجملة الآن ثم اضغط إيقاف.')}</p>}
       {scorer.phase === 'scoring' && <p className="muted mt-2 text-center text-sm font-bold">{L('Scoring…', 'جارٍ التقييم…')}</p>}
       {scorer.err && <p className="mt-2 text-center text-sm font-bold text-red-600">{scorer.err}</p>}
