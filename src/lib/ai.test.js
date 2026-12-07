@@ -138,3 +138,34 @@ test('the conversation system keeps the partner in character and the review only
   assert.ok(prompt.includes('Learner: I wants tea'));
   assert.ok(prompt.includes('Arabic'));
 });
+
+test('word-fix explanations are read forgivingly', async () => {
+  const { readWordFix, wordFixPrompt } = await import('./aiPrompts.js');
+  const full = readWordFix({
+    type: 'grammar',
+    explanation: 'You used the present form.',
+    correction: 'met',
+    example: 'I met him yesterday.',
+    tip: 'Shadow the sentence slowly.',
+  });
+  assert.deepEqual(full, {
+    type: 'grammar',
+    explanation: 'You used the present form.',
+    correction: 'met',
+    example: 'I met him yesterday.',
+    tip: 'Shadow the sentence slowly.',
+  });
+  // An unknown type falls back, missing extras stay empty.
+  const odd = readWordFix({ type: 'vibes', correction: 'met' });
+  assert.equal(odd.type, 'wrong-word');
+  assert.equal(odd.example, '');
+  // Nothing usable at all is an error, never a blank card.
+  assert.throws(() => readWordFix({}), /not understood/);
+  assert.throws(() => readWordFix(null), /not understood/);
+  // The prompt names the word, the sentence, and what was heard instead.
+  const said = wordFixPrompt({ targetWord: 'met', heardWord: 'meet', sentence: 'I met him.', lang: 'ar' });
+  assert.match(said.prompt, /"met"/);
+  assert.match(said.prompt, /"meet" instead/);
+  const skipped = wordFixPrompt({ targetWord: 'will', heardWord: null, sentence: 'I will go.', lang: 'en' });
+  assert.match(skipped.prompt, /did not say/);
+});

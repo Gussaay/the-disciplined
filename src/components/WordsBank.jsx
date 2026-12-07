@@ -17,11 +17,11 @@ import { dayKey } from '../lib/dates';
 const EMPTY_ARR = [];
 const COLOR = '#4B5FC4';
 
-export function speakWord(text) {
+export function speakWord(text, rate = 0.85) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-GB';
-    u.rate = 0.85;
+    u.rate = rate;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch { /* no speech on this device */ }

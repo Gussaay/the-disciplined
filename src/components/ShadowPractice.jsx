@@ -19,6 +19,7 @@ import { DRILL_MODES, drillMaxStep, drillTokens, slowSpeed } from '../lib/drills
 import { ShadowResult, speakLine, useShadowScorer } from './ShadowStudio';
 import { AiSetupNote } from './Ai';
 import { useSaveWord } from './WordsBank';
+import WordFixSheet from './WordFix';
 
 const EMPTY = {};
 const EMPTY_ARR = [];
@@ -48,6 +49,7 @@ export default function ShadowPractice({
   const [drillStep, setDrillStep] = useState(1);
   const [listens, setListens] = useState(0);
   const [picked, setPicked] = useState(null);
+  const [fixWord, setFixWord] = useState(null);
   const scorer = useShadowScorer();
   const firedRef = useRef(false);
   const startedRef = useRef(false);
@@ -177,7 +179,7 @@ export default function ShadowPractice({
 
       <div className="mt-3 rounded-2xl bg-brand-900/5 p-4 dark:bg-white/5">
         {result ? (
-          <ShadowResult result={result} hidePill />
+          <ShadowResult result={result} hidePill onFixWord={setFixWord} sentence={target} />
         ) : drill !== 'normal' ? (
           <p className={`${FONT_CLASSES[fontStep]} font-semibold`} dir="ltr" lang="en">
             {drillTokens(target, drill, drill === 'vanish' ? Math.min(3, listens) : drillStep).map((t, i) => (
@@ -294,6 +296,7 @@ export default function ShadowPractice({
           <Check size={17} /> {L('Completed — every line passed.', 'اكتمل — كل الجمل ناجحة.')}
         </p>
       )}
+      <WordFixSheet fix={fixWord} onClose={() => setFixWord(null)} />
     </div>
   );
 }

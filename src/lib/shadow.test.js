@@ -92,3 +92,45 @@ test('the score book keeps the best attempt and a sticky pass', async () => {
   assert.equal(shadowPassedCount(book, 'ex1', 3), 1);
   assert.equal(shadowPassedCount(book, 'nope', 3), 0);
 });
+
+test('heard tokens: a good word hears itself, an omitted word hears nothing', () => {
+  const r = scoreShadow(
+    'Sara told 5000 patients that hospitals will change.',
+    'sara told patients that hospitels change',
+  );
+  const byWord = Object.fromEntries(r.items.map((it) => [it.word, it]));
+  assert.equal(byWord.patients.heard, 'patients'); // said right
+  assert.equal(byWord.hospitals.heard, 'hospitals'); // close enough to pass: hears itself
+  assert.equal(byWord.will.heard, null); // skipped entirely
+  assert.equal(byWord.will.status, 'miss');
+});
+
+test('heard tokens: met pairs with the "meet" actually said', () => {
+  const r = scoreShadow(
+    'The second friend I met during my medical residency.',
+    'the second friend i meet during my medical residency',
+  );
+  const met = r.items.find((it) => it.word === 'met');
+  assert.equal(met.heard, 'meet');
+  assert.notEqual(met.status, 'good'); // strict: a form change is not a pass
+});
+
+test('heard tokens: a sounds-alike close word names what was said', () => {
+  const r = scoreShadow('i watch the seas', 'i watch the seize');
+  const seas = r.items.find((it) => it.word === 'seas');
+  assert.equal(seas.status, 'close');
+  assert.equal(seas.heard, 'seize');
+});
+
+test('heard tokens: a substituted word is named, not hidden', () => {
+  const r = scoreShadow('one two three four five six seven eight', 'one two three four five six seven banana');
+  const eight = r.items.find((it) => it.word === 'eight');
+  assert.equal(eight.status, 'miss');
+  assert.equal(eight.heard, 'banana');
+});
+
+test('heard tokens: an empty transcript leaves every word unheard', () => {
+  const r = scoreShadow('the cat sat', '');
+  assert.ok(r.items.every((it) => it.heard === null || it.auto));
+  assert.equal(r.score, 0);
+});

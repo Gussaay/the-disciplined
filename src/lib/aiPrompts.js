@@ -276,6 +276,44 @@ export function readWordMeaning(json) {
   return { meaning, example };
 }
 
+// --- Word fix: why ONE word in a shadowed line went wrong ----------------
+// `heard` is the transcript word the scorer aligned to the target, null
+// when the word was not said, and undefined for results saved before
+// the scorer kept it — the prompt words those three cases differently.
+
+export function wordFixPrompt({ targetWord, heardWord, sentence, lang }) {
+  return {
+    system: 'You are a patient English coach for an Arabic speaker who practises by shadowing sentences. Answer with JSON only.',
+    prompt: [
+      `The sentence is: "${sentence}"`,
+      `The correct word is "${targetWord}".`,
+      heardWord === null
+        ? 'The learner did not say this word at all — it was skipped.'
+        : heardWord === undefined
+          ? 'The learner got this word wrong, but the exact word they said was not kept.'
+          : `The learner said "${heardWord}" instead of "${targetWord}".`,
+      'Explain this one word only: what kind of mistake it is, why, and how to fix it.',
+      `Write the explanation and the tip in ${langName(lang)}; keep the correction and the example in English.`,
+      'Reply as JSON: {"type": "<one of: spelling, pronunciation, grammar, wrong-word, missing>", "explanation": "<one or two short sentences>", "correction": "<the correct word as it belongs in this sentence>", "example": "<one simple example sentence using the word correctly>", "tip": "<one short practice tip>"}',
+    ].join('\n'),
+  };
+}
+
+const WORD_FIX_TYPES = ['spelling', 'pronunciation', 'grammar', 'wrong-word', 'missing'];
+
+export function readWordFix(json) {
+  const explanation = String(json?.explanation || '').trim();
+  const correction = String(json?.correction || '').trim();
+  if (!explanation && !correction) throw new Error('The AI reply was not understood');
+  return {
+    type: WORD_FIX_TYPES.includes(json?.type) ? json.type : 'wrong-word',
+    explanation,
+    correction,
+    example: String(json?.example || '').trim(),
+    tip: String(json?.tip || '').trim(),
+  };
+}
+
 // --- Speaking coach: feedback on one spoken answer -----------------------
 
 export function coachFeedbackPrompt({ topic, question, answer, level }) {

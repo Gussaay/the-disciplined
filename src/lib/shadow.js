@@ -110,9 +110,73 @@ export function soundex(word) {
 const isNumber = (w) => /^[0-9]+([.,][0-9]+)?$/.test(w);
 
 /**
+ * Word-level alignment of the target words against one heard word list:
+ * a small edit-distance DP whose substitution cost falls as two words
+ * grow more similar, so a near-miss pairs with the word actually said
+ * instead of vanishing, while a truly omitted word pairs with nothing.
+ * Returns one entry per target word: the aligned heard word, or null.
+ * Used only to EXPLAIN a verdict ("you said X") — never to score.
+ */
+function alignHeard(targetWords, heardWords) {
+  const m = targetWords.length;
+  const n = heardWords.length;
+  const subCost = (i, j) => (targetWords[i] === heardWords[j] ? 0 : 1 - similarity(targetWords[i], heardWords[j]));
+  const cost = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) cost[i][0] = i;
+  for (let j = 1; j <= n; j++) cost[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      cost[i][j] = Math.min(cost[i - 1][j - 1] + subCost(i - 1, j - 1), cost[i - 1][j] + 1, cost[i][j - 1] + 1);
+    }
+  }
+  const pairs = new Array(m).fill(null);
+  let i = m;
+  let j = n;
+  while (i > 0 && j > 0) {
+    if (Math.abs(cost[i][j] - (cost[i - 1][j - 1] + subCost(i - 1, j - 1))) < 1e-9) {
+      pairs[i - 1] = heardWords[j - 1];
+      i--;
+      j--;
+    } else if (Math.abs(cost[i][j] - (cost[i - 1][j] + 1)) < 1e-9) {
+      i--;
+    } else {
+      j--;
+    }
+  }
+  return pairs;
+}
+
+/** The alignment of the best alternative: most exact pairs, then the
+ *  highest total similarity of the pairs it makes. */
+function bestAlignment(targetWords, alternatives) {
+  let best = null;
+  for (const ws of alternatives) {
+    if (!ws.length) continue;
+    const pairs = alignHeard(targetWords, ws);
+    let exact = 0;
+    let simSum = 0;
+    pairs.forEach((p, i) => {
+      if (p) {
+        simSum += similarity(targetWords[i], p);
+        if (p === targetWords[i]) exact++;
+      }
+    });
+    if (!best || exact > best.exact || (exact === best.exact && simSum > best.simSum)) {
+      best = { pairs, exact, simSum };
+    }
+  }
+  return best?.pairs || null;
+}
+
+/**
  * Score one shadowed line. `heard` is one transcript or a list of
  * alternatives. Returns per-token statuses ('good' | 'close' | 'miss'),
  * the score 0..1, whether the line passed (>= 0.7), and the missed words.
+ * Each item also carries `heard`: the transcript word aligned to it (the
+ * word itself when good, null when nothing was said for it), so the UI
+ * can show the learner what they actually said. Results saved before
+ * this field existed simply have no `heard` — the UI treats that as
+ * "not kept", never as "not said".
  */
 export function scoreShadow(targetText, heard) {
   const alternatives = (Array.isArray(heard) ? heard : [heard]).filter(Boolean).map(shadowWords);
@@ -141,10 +205,18 @@ export function scoreShadow(targetText, heard) {
     return { ...tok, status: 'miss' };
   });
 
+  // Explanation only: which transcript word landed on each target word.
+  // Statuses above are untouched — this never feeds back into scoring.
+  const aligned = bestAlignment(tokens.map((t) => t.word), alternatives);
+  const withHeard = items.map((it, i) => ({
+    ...it,
+    heard: it.auto ? null : it.status === 'good' ? it.word : aligned ? aligned[i] : null,
+  }));
+
   const good = items.filter((it) => it.status === 'good').length;
   const score = items.length ? good / items.length : 0;
   return {
-    items,
+    items: withHeard,
     score,
     passed: score >= 0.7,
     missedWords: items.filter((it) => it.status !== 'good').map((it) => it.raw.replace(/[^A-Za-z'-]/g, '')).filter(Boolean),

@@ -18,6 +18,7 @@ import { recordingSupported, startRecording } from '../lib/voice';
 import { mergeShadowResult, scoreShadow } from '../lib/shadow';
 import { AiSetupNote } from './Ai';
 import { SaveWordButton } from './WordsBank';
+import WordFixSheet from './WordFix';
 
 const EMPTY = {};
 const SPEEDS = [1, 0.75, 0.5];
@@ -72,19 +73,40 @@ export function useShadowScorer() {
   return { phase, err, setErr, record, stopAndScore, canRecord: aiAvailable() && recordingSupported() };
 }
 
+const chipWord = (raw) => String(raw || '').replace(/[^A-Za-z'-]/g, '');
+
 /** The coloured-words verdict for one scored line, with fix-it chips.
  *  `hidePill` lets the host show the score pill itself (once, above the
- *  box) instead of inside the verdict. */
-export function ShadowResult({ result, hidePill = false }) {
+ *  box) instead of inside the verdict. With `onFixWord`, every wrong
+ *  word — in the line itself and in the chips — opens the word-fix
+ *  card; without it the chips fall back to just speaking the word. */
+export function ShadowResult({ result, hidePill = false, onFixWord = null, sentence = '' }) {
   const { L } = useLang();
+  const missedItems = result.items.filter((it) => it.status !== 'good' && !it.auto && chipWord(it.raw));
+  const openFix = (it) => onFixWord?.({ word: chipWord(it.raw), heard: it.heard, sentence });
   return (
     <>
       <p className="text-lg leading-loose" dir="ltr" lang="en">
-        {result.items.map((it, i) => (
-          <span key={i} style={{ color: STATUS_COLOR[it.status], fontWeight: it.status === 'good' ? 400 : 700 }}>
-            {it.raw}{' '}
-          </span>
-        ))}
+        {result.items.map((it, i) => {
+          const style = { color: STATUS_COLOR[it.status], fontWeight: it.status === 'good' ? 400 : 700 };
+          return onFixWord && it.status !== 'good' && !it.auto && chipWord(it.raw) ? (
+            <span key={i}>
+              <button
+                type="button"
+                onClick={() => openFix(it)}
+                style={style}
+                className="underline decoration-dotted underline-offset-4"
+                aria-label={L(`Why is the word ${chipWord(it.raw)} wrong?`, `لماذا كلمة ${chipWord(it.raw)} خاطئة؟`)}
+              >
+                {it.raw}
+              </button>{' '}
+            </span>
+          ) : (
+            <span key={i} style={style}>
+              {it.raw}{' '}
+            </span>
+          );
+        })}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2" dir="rtl">
         {!hidePill && (
@@ -95,19 +117,22 @@ export function ShadowResult({ result, hidePill = false }) {
             {Math.round(result.score * 100)}% {result.passed ? L('· Passed', '· ناجح') : L('· Try again', '· حاول مجدداً')}
           </span>
         )}
-        {result.missedWords.length > 0 && <span className="muted text-sm">{L('Fix these:', 'صحّح هذه:')}</span>}
-        {result.missedWords.map((w, i) => (
-          <span key={i} className="inline-flex items-center gap-1">
-            <button
-              onClick={() => speakLine(w, 0.5)}
-              className="rounded-full bg-amber-100 px-2.5 py-1 text-sm font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
-              aria-label={L(`Hear the word ${w}`, `اسمع كلمة ${w}`)}
-            >
-              {w} 🔊
-            </button>
-            <SaveWordButton word={w} />
-          </span>
-        ))}
+        {missedItems.length > 0 && <span className="muted text-sm">{L('Fix these:', 'صحّح هذه:')}</span>}
+        {missedItems.map((it, i) => {
+          const w = chipWord(it.raw);
+          return (
+            <span key={i} className="inline-flex items-center gap-1">
+              <button
+                onClick={() => (onFixWord ? openFix(it) : speakLine(w, 0.5))}
+                className="rounded-full bg-amber-100 px-2.5 py-1 text-sm font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
+                aria-label={onFixWord ? L(`Fix the word ${w}`, `صحّح كلمة ${w}`) : L(`Hear the word ${w}`, `اسمع كلمة ${w}`)}
+              >
+                {w} {onFixWord ? '🛠' : '🔊'}
+              </button>
+              <SaveWordButton word={w} />
+            </span>
+          );
+        })}
       </div>
     </>
   );
@@ -122,6 +147,7 @@ export default function ShadowStudio({ lines, scoreKey, onAllPassed }) {
   const [speed, setSpeed] = useState(1);
   const [blind, setBlind] = useState(false);
   const [fresh, setFresh] = useState({}); // idx -> this session's result
+  const [fixWord, setFixWord] = useState(null);
   const scorer = useShadowScorer();
   const firedRef = useRef(false);
 
@@ -161,7 +187,7 @@ export default function ShadowStudio({ lines, scoreKey, onAllPassed }) {
 
       <div className="mt-2 rounded-lg bg-brand-900/5 p-3 dark:bg-white/5">
         {result ? (
-          <ShadowResult result={result} />
+          <ShadowResult result={result} onFixWord={setFixWord} sentence={target} />
         ) : (
           <>
             <p className={`text-lg leading-relaxed ${blind ? 'select-none blur-sm' : ''}`} dir="ltr" lang="en">{target}</p>
@@ -233,6 +259,7 @@ export default function ShadowStudio({ lines, scoreKey, onAllPassed }) {
           <Check size={17} /> {L('Every line passed — exercise complete.', 'كل السطور ناجحة — اكتمل التمرين.')}
         </p>
       )}
+      <WordFixSheet fix={fixWord} onClose={() => setFixWord(null)} />
     </div>
   );
 }
