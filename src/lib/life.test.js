@@ -211,6 +211,6 @@ test('a second account on the same device does not inherit the first one\'s data
   assert.equal(claimFor('b'), 'reset');
   assert.equal(read('contacts'), undefined);
   assert.equal(changedAt('contacts'), 0);
-  // What never syncs (language, theme) stays with the device.
+  // Settings (language, theme) stay with the device across account switches.
   assert.deepEqual(read('settings'), { lang: 'ar' });
 });

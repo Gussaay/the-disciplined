@@ -20,11 +20,13 @@ const cache = new Map();
 const listeners = new Map();
 const changeListeners = new Set();
 
-/** Keys that are copied to the cloud. `settings` and `device` stay on the device. */
+/** Keys that are copied to the cloud: everything the person records, plus
+ * their settings. Only `device` (this phone's watch pairing) stays local. */
 export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'program', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
   'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
   'difficultLines', 'wordsBank', 'speakingLog', 'engCharacter', 'ieltsProgress', 'ieltsResults',
+  'gymActive', 'gymPhotos', 'trainerPlan', 'tasbih', 'ownText', 'settings',
 ];
 
 export function read(key) {
@@ -87,7 +89,7 @@ export function onLocalChange(fn) {
 /** Everything the person recorded, as one object (backup file). */
 export function exportAll() {
   const data = {};
-  for (const key of [...SYNC_KEYS, 'settings']) {
+  for (const key of SYNC_KEYS) {
     const v = read(key);
     if (v !== undefined) data[key] = v;
   }
@@ -99,7 +101,7 @@ export function importAll(file) {
     throw new Error('Not a backup file of this app');
   }
   let n = 0;
-  for (const key of [...SYNC_KEYS, 'settings']) {
+  for (const key of SYNC_KEYS) {
     if (file.data[key] !== undefined) {
       write(key, file.data[key]);
       n += 1;
@@ -136,7 +138,10 @@ export function claimFor(uid) {
   } catch { /* blocked */ }
   const action = ownerAction(previous, uid);
   if (action === 'reset') {
-    for (const key of [...SYNC_KEYS, 'gymActive']) {
+    // Settings (language, theme) belong to the device, not the account: they
+    // are backed up like everything else but survive an account switch.
+    for (const key of SYNC_KEYS) {
+      if (key === 'settings') continue;
       cache.set(key, undefined);
       try {
         storage().removeItem(PREFIX + key);
@@ -145,7 +150,9 @@ export function claimFor(uid) {
     }
     try {
       const kept = times();
-      for (const key of SYNC_KEYS) delete kept[key];
+      for (const key of SYNC_KEYS) {
+        if (key !== 'settings') delete kept[key];
+      }
       storage().setItem(META, JSON.stringify(kept));
     } catch { /* blocked */ }
   }
