@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { Meter, Page, Segmented } from '../components/ui';
 import { dayKey, lastDays, streak } from '../lib/dates';
+import { JUZ_STARTS, daysToFinish, finishKhatma, khatmaProgress } from '../lib/quranProgress';
 import surahs from '../data/surahs.json';
 
 const NONE = {};
@@ -19,6 +20,8 @@ export default function Quran() {
   const last = quran.last && surahs[quran.last.s - 1];
   const days = streak((key) => (Number(quran.log?.[key]) || 0) >= goal, today);
   const weekTotal = lastDays(7, today).reduce((s, key) => s + (Number(quran.log?.[key]) || 0), 0);
+  const khatma = khatmaProgress(quran);
+  const eta = daysToFinish(khatma.remaining, goal);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -42,6 +45,71 @@ export default function Quran() {
             <Bookmark size={18} />
             {L(`Continue: ${last.tr}, verse ${quran.last.a}`, `تابع: سورة ${last.name}، الآية ${quran.last.a}`)}
           </Link>
+        )}
+      </div>
+
+      <div className="card space-y-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="font-bold">{L('Your khatma', 'ختمتك')}</p>
+          {khatma.khatmas > 0 && (
+            <span className="rounded-full bg-gold-400/20 px-2 py-0.5 text-xs font-bold text-gold-600 dark:text-gold-300">
+              {khatma.khatmas === 1 ? L('One khatma completed', 'أتممت ختمة واحدة') : L(`${khatma.khatmas} khatmas completed`, `أتممت ${khatma.khatmas} ختمات`)}
+            </span>
+          )}
+        </div>
+        <Meter
+          label={L(`Juz ${khatma.juz} of 30 · ${khatma.juzName}`, `الجزء ${khatma.juz} من ٣٠ · ${khatma.juzName}`)}
+          value={khatma.read}
+          target={khatma.total}
+          unit={L('verses', 'آية')}
+          color="#C9A227"
+        />
+        <div className="grid grid-cols-10 gap-1">
+          {JUZ_STARTS.map(([s], i) => {
+            const j = i + 1;
+            const state = khatma.done || j < khatma.juz ? 'done' : j === khatma.juz ? 'current' : 'todo';
+            return (
+              <Link
+                key={j}
+                to={`/prayer/quran/${s}`}
+                aria-label={L(`Juz ${j}`, `الجزء ${j}`)}
+                className={`tabular flex h-8 items-center justify-center rounded-lg text-xs font-bold ${
+                  state === 'done'
+                    ? 'bg-brand-600 text-white dark:bg-brand-500'
+                    : state === 'current'
+                      ? 'bg-gold-400/25 text-gold-600 ring-2 ring-gold-400 dark:text-gold-300'
+                      : 'muted bg-brand-900/5 dark:bg-white/5'
+                }`}
+              >
+                {j}
+              </Link>
+            );
+          })}
+        </div>
+        {khatma.done ? (
+          <>
+            <p className="text-sm font-medium">
+              {L('You reached the end of An-Nas — the khatma is complete. May it be accepted. 🎉', 'وصلت إلى آخر سورة الناس — اكتملت الختمة، تقبلها الله. 🎉')}
+            </p>
+            <button className="btn-primary w-full" onClick={() => setQuran(finishKhatma(quran, today))}>
+              {L('Start a new khatma', 'ابدأ ختمة جديدة')}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="muted text-sm">
+              {L(
+                `${khatma.percent}% of the Qur’an · ${khatma.juzPercent}% through juz ${khatma.juz} · ${khatma.remaining} verses to go${eta ? ` · about ${eta} days at your daily goal` : ''}`,
+                `${khatma.percent}٪ من القرآن · أنجزت ${khatma.juzPercent}٪ من الجزء ${khatma.juz} · تبقّى ${khatma.remaining} آية${eta ? ` · نحو ${eta} يوم على هدفك اليومي` : ''}`,
+              )}
+            </p>
+            {!last && (
+              <Link to="/prayer/quran/1" className="btn-primary w-full">
+                <Bookmark size={18} />
+                {L('Begin: Al-Fatihah', 'ابدأ: سورة الفاتحة')}
+              </Link>
+            )}
+          </>
         )}
       </div>
 
