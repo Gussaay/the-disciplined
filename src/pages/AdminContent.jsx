@@ -9,9 +9,10 @@
 // content plug into the same screen as they move over.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Database, LogIn, Plus, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { Database, LogIn, Plus, ShieldCheck, Smartphone, Trash2, Upload } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth } from '../hooks/useAuth';
+import { useStore } from '../hooks/useStore';
 import { Field, Page, Section, Segmented, useToast } from '../components/ui';
 import { asArray, claimAdmin, publishContent, useContent, useIsAdmin } from '../lib/content';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
@@ -19,6 +20,53 @@ import { mergeCues, parseSrt, youtubeId } from '../lib/srt';
 import { uid } from '../lib/dates';
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const NONE = {};
+
+/** Every field of one device store, editable. Saving writes to the phone
+ * and — because every store key syncs — straight on to Firebase. Nested
+ * values are shown read-only so nothing in the store is hidden. */
+function DeviceFields({ storeKey, title }) {
+  const { L } = useLang();
+  const [obj, setObj] = useStore(storeKey, NONE);
+  const entries = Object.entries(obj || {});
+  const set = (k, v) => setObj({ ...(obj || {}), [k]: v });
+  return (
+    <div className="card space-y-3">
+      <p className="flex items-center gap-2 font-extrabold"><Smartphone size={17} /> {title}</p>
+      {!entries.length && <p className="muted text-sm">{L('Nothing stored yet.', 'لا شيء محفوظاً بعد.')}</p>}
+      {entries.map(([k, v]) => {
+        if (typeof v === 'boolean') {
+          return (
+            <div key={k} className="flex items-center justify-between gap-3">
+              <span className="text-sm font-bold" dir="ltr">{k}</span>
+              <button className="btn-soft" onClick={() => set(k, !v)}>{v ? L('On', 'مفعّل') : L('Off', 'موقوف')}</button>
+            </div>
+          );
+        }
+        if (typeof v === 'number') {
+          return (
+            <Field key={k} label={k}>
+              <input className="input" dir="ltr" type="number" value={v} onChange={(e) => set(k, e.target.value === '' ? 0 : Number(e.target.value))} />
+            </Field>
+          );
+        }
+        if (typeof v === 'string') {
+          return (
+            <Field key={k} label={k}>
+              <input className="input" dir="ltr" type={/key/i.test(k) ? 'password' : 'text'} value={v} onChange={(e) => set(k, e.target.value)} />
+            </Field>
+          );
+        }
+        return (
+          <div key={k}>
+            <p className="text-sm font-bold" dir="ltr">{k}</p>
+            <p className="muted break-all text-xs" dir="ltr">{JSON.stringify(v)}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 const validVideo = (v) => v && typeof v.youtubeId === 'string' && v.youtubeId.length === 11
   && Array.isArray(v.cues) && v.cues.length > 0
@@ -192,6 +240,17 @@ export default function AdminContent() {
             <textarea className="input min-h-28" dir="ltr" value={form.srt} onChange={(e) => setForm({ ...form, srt: e.target.value })} />
           </Field>
           <button onClick={addOne} className="btn-soft w-full"><Plus size={16} /> {L('Add to the editor', 'أضف إلى المحرر')}</button>
+        </div>
+      </Section>
+
+      <Section title={L('Devices', 'الأجهزة')}>
+        <p className="muted text-sm leading-relaxed">
+          {L('Every device setting in the app, fully editable here. Each change saves to the phone and syncs to Firebase at once — nothing is kept in app memory alone.', 'كل إعدادات الأجهزة في التطبيق، قابلة للتعديل الكامل هنا. كل تغيير يُحفظ في الهاتف ويُزامَن إلى قاعدة البيانات فوراً — لا شيء يبقى في ذاكرة التطبيق وحدها.')}
+        </p>
+        <div className="mt-2 space-y-3">
+          <DeviceFields storeKey="device" title={L('Phone & app', 'الهاتف والتطبيق')} />
+          <DeviceFields storeKey="watch" title={L('Paired watch', 'الساعة المرتبطة')} />
+          <DeviceFields storeKey="watchSettings" title={L('Watch settings', 'إعدادات الساعة')} />
         </div>
       </Section>
 

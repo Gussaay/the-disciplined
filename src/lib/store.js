@@ -20,13 +20,14 @@ const cache = new Map();
 const listeners = new Map();
 const changeListeners = new Set();
 
-/** Keys that are copied to the cloud: everything the person records, plus
- * their settings. Only `device` (this phone's watch pairing) stays local. */
+/** Keys that are copied to the cloud: everything the person records and
+ * every setting, the devices included — nothing is kept only in app
+ * memory or only on this phone. */
 export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'program', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
   'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
   'difficultLines', 'wordsBank', 'speakingLog', 'engCharacter', 'ieltsProgress', 'ieltsResults',
-  'gymActive', 'gymPhotos', 'trainerPlan', 'tasbih', 'ownText', 'settings',
+  'gymActive', 'gymPhotos', 'trainerPlan', 'tasbih', 'ownText', 'settings', 'device',
 ];
 
 export function read(key) {
