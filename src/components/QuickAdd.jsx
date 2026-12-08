@@ -13,6 +13,7 @@ import { AiSetupNote, useAiError } from './Ai';
 import { askAI, aiAvailable, transcribe } from '../lib/ai';
 import { recordingSupported, startRecording } from '../lib/voice';
 import { applyFood, applyGym, applyPrayer, applyTasks, quickAddPrompt, readQuickAdd } from '../lib/quickAdd';
+import { aiFoodFromItem, upsertCustom } from '../lib/mixes';
 import { EXERCISES } from '../data/equipment';
 import { FOODS, MEALS } from '../data/foods';
 import { PRAYERS } from '../lib/prayer';
@@ -41,6 +42,7 @@ export default function QuickAddButton({ variant = 'button', date: forDate }) {
   const [gymActive, setGymActive] = useStore('gymActive', null);
   const [gymSessions, setGymSessions] = useStore('gymSessions', EMPTY);
   const [foodLog, setFoodLog] = useStore('foodLog', NONE);
+  const [customFoods, setCustomFoods] = useStore('foodCustom', EMPTY);
   const [prayerLog, setPrayerLog] = useStore('prayerLog', NONE);
   const [tasks, setTasks] = useStore('tasks', EMPTY);
   // Entries land on the day the page is showing (the Food and Prayer
@@ -52,8 +54,12 @@ export default function QuickAddButton({ variant = 'button', date: forDate }) {
     if (!note) return;
     setBusy('sort');
     try {
-      const json = await askAI({ ...quickAddPrompt(note, { today, lang, exercises: EXERCISES, foods: FOODS }), json: true });
-      const found = readQuickAdd(json, { exercises: EXERCISES, foods: FOODS });
+      // His own saved foods are part of the catalogue, so a mix or a food
+      // the AI estimated before is matched by name, with his numbers.
+      const myFoods = customFoods.map((f) => ({ ...f, name: typeof f.name === 'string' ? { en: f.name, ar: f.name } : f.name }));
+      const catalogue = [...myFoods, ...FOODS];
+      const json = await askAI({ ...quickAddPrompt(note, { today, lang, exercises: EXERCISES, foods: catalogue }), json: true });
+      const found = readQuickAdd(json, { exercises: EXERCISES, foods: catalogue });
       if (!found.length) {
         toast(L('Nothing to log was found in it. Try again in other words.', 'لم أجد شيئاً لأسجّله فيه. حاول بكلمات أخرى.'), 'error');
         return;
@@ -101,7 +107,17 @@ export default function QuickAddButton({ variant = 'button', date: forDate }) {
       if (gym.sessions !== gymSessions) setGymSessions(gym.sessions);
     }
     const food = applyFood(proposals, { log: foodLog, today, hour: new Date().getHours() });
-    if (food.added) setFoodLog(food.log);
+    if (food.added) {
+      setFoodLog(food.log);
+      // A food the AI had to estimate becomes one of his saved foods, so
+      // the same words match it directly next time.
+      let nextCustom = customFoods;
+      for (const p of proposals) {
+        if (p.kind !== 'food' || !p.custom || !p.kcal) continue;
+        nextCustom = upsertCustom(nextCustom, aiFoodFromItem({ name: p.name, grams: p.grams, kcal: p.kcal }));
+      }
+      if (nextCustom !== customFoods) setCustomFoods(nextCustom);
+    }
     const prayer = applyPrayer(proposals, { log: prayerLog, today });
     if (prayer.added) setPrayerLog(prayer.log);
     const task = applyTasks(proposals, { tasks, today });

@@ -16,6 +16,8 @@ import { AiSetupNote, PhotoButton, useAiError } from './Ai';
 import { Field, NumberInput, Segmented, Sheet } from './ui';
 import { FromDatabase, MyMeals, useFoodDb } from './FoodDatabase';
 import PlanOptions from './PlanOptions';
+import MixBuilder from './MixBuilder';
+import { aiFoodFromItem, upsertCustom } from '../lib/mixes';
 
 const EMPTY = [];
 const NONE = {};
@@ -219,6 +221,7 @@ function FromAi({ mode, onAdd }) {
   const aiError = useAiError();
   const [log] = useStore('foodLog', NONE);
   const [memory, setMemory] = useStore('foodMemory', NONE);
+  const [custom, setCustom] = useStore('foodCustom', EMPTY);
   const { db } = useFoodDb();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -386,8 +389,8 @@ function FromAi({ mode, onAdd }) {
             {result.note && <p className="muted text-sm">{result.note}</p>}
             <p className="muted text-xs">
               {L(
-                'Amounts are the AI’s estimate; adjust the grams if you know better. Foods matched to the nutrition table use its exact values, vitamins and minerals included, and your matches are remembered for next time.',
-                'الكميات تقدير من الذكاء الاصطناعي، عدّل الجرامات إن كنت أدرى. الأصناف المطابقة لجدول التغذية تأخذ قيمه الدقيقة بما فيها الفيتامينات والمعادن، وتُحفظ مطابقاتك للمرة القادمة.',
+                'Amounts are the AI’s estimate; adjust the grams if you know better. Foods matched to the nutrition table use its exact values, vitamins and minerals included, and your matches are remembered for next time. Foods the AI estimates are saved to “My foods”, so next time you add them from your own list.',
+                'الكميات تقدير من الذكاء الاصطناعي، عدّل الجرامات إن كنت أدرى. الأصناف المطابقة لجدول التغذية تأخذ قيمه الدقيقة بما فيها الفيتامينات والمعادن، وتُحفظ مطابقاتك للمرة القادمة. والأصناف التي يقدّرها الذكاء تُحفظ في «أطعمتي» لتضيفها من قائمتك في المرة القادمة.',
               )}
             </p>
             <button
@@ -398,6 +401,15 @@ function FromAi({ mode, onAdd }) {
                   if (!off[i] && table[i]) mem = remember(mem, item.name, table[i].food, item.grams);
                 });
                 if (mem !== memory) setMemory(mem);
+                // Foods the AI estimated (no table match) become personal
+                // foods, so they are there in "My foods" from now on.
+                let nextCustom = custom;
+                result.items.forEach((item, i) => {
+                  if (off[i] || table[i]) return;
+                  const food = aiFoodFromItem(finalItem(item, i));
+                  if (food.name) nextCustom = upsertCustom(nextCustom, food);
+                });
+                if (nextCustom !== custom) setCustom(nextCustom);
                 onAdd(result.items.map(finalItem).filter((_, i) => !off[i]));
                 setResult(null);
                 setText('');
@@ -485,6 +497,7 @@ export default function AddFood({ open, onClose, onAdd, title, meal, current, on
           { value: 'list', label: L('Quick list', 'القائمة السريعة'), icon: '📋' },
           { value: 'db', label: L('Database', 'قاعدة الأغذية'), icon: '🔎' },
           { value: 'meals', label: L('My meals', 'وجباتي'), icon: '🍱' },
+          { value: 'mix', label: L('My mixes', 'خلطاتي'), icon: '🥣' },
           { value: 'text', label: L('Describe', 'وصف'), icon: '✍️' },
           { value: 'label', label: L('Label', 'ملصق'), icon: '🏷️' },
         ]}
@@ -493,6 +506,7 @@ export default function AddFood({ open, onClose, onAdd, title, meal, current, on
       {shown === 'list' && <FromList onAdd={onAdd} />}
       {shown === 'db' && <FromDatabase onAdd={onAdd} />}
       {shown === 'meals' && <MyMeals onAdd={onAdd} />}
+      {shown === 'mix' && <MixBuilder onAdd={onAdd} />}
       {shown === 'photo' && <FromAi key="photo" mode="photo" onAdd={onAdd} />}
       {shown === 'text' && <FromAi key="text" mode="text" onAdd={onAdd} />}
       {shown === 'label' && <FromLabel onAdd={onAdd} />}
