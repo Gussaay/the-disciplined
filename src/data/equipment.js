@@ -134,6 +134,12 @@ export const EQUIPMENT = [
     ],
   },
   {
+    id: 'lever_row', icon: '🏋️', name: { en: 'Chest-supported lever row', ar: 'جهاز التجديف بصدر مسنود (ليفر)' },
+    exercises: [
+      ['lever_row', 'Chest-supported lever row', 'تجديف ليفر بصدر مسنود', 'back', 'Lie with your chest flat on the inclined pad and your feet on the plates. Pull the handles to your lower ribs and squeeze the shoulder blades together. Lower slowly until the arms are straight.', 'استلقِ بصدرك ملاصقاً للمسند المائل وقدماك على مكان القدم. اسحب المقبضين إلى أسفل الأضلاع وضمّ لوحي الكتف معاً. أنزل ببطء حتى تستقيم الذراعان.'],
+    ],
+  },
+  {
     id: 'preacher_curl', icon: '💪', name: { en: 'Preacher curl', ar: 'جهاز البايسبس (بريتشر)' },
     exercises: [
       ['preacher_curl', 'Preacher curl', 'بايسبس بريتشر', 'biceps', 'Armpits on the top of the pad, the backs of the arms flat on it. Curl the handle up towards the shoulders and squeeze. Lower slowly until the arms are almost straight.', 'الإبطان على أعلى المسند وخلف الذراعين ملاصق له. ارفع المقبض نحو الكتفين واضغط. أنزل ببطء حتى تكاد الذراعان تستقيمان.'],

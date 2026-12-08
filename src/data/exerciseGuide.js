@@ -73,6 +73,7 @@ const T = {
   close_pulldown: [['lats'], ['biceps', 'mid_back'], 'pulldown'],
   seated_row: [['mid_back', 'lats'], ['rear_delt', 'biceps', 'traps'], 'seatedRow'],
   tbar_row: [['lats', 'mid_back'], ['rear_delt', 'biceps', 'traps', 'lower_back'], 'tbarRow'],
+  lever_row: [['lats', 'mid_back'], ['rear_delt', 'biceps', 'traps'], 'seatedRow'],
   triceps_pushdown: [['triceps'], [], 'pushdown'],
   cable_curl: [['biceps'], ['forearms'], 'curl'],
   cable_fly: [['chest'], ['front_delt'], 'fly'],
@@ -156,6 +157,10 @@ export const DESC = {
     'A plate-loaded rowing machine: plates go on the loading bar and you row the handles towards your body. It trains the lats and the middle back with heavy loads, and the chest-supported versions rest your trunk on a pad so the lower back stays out of it.',
     'جهاز تجديف يعمل بالأقراص: توضع الأقراص على عمود التحميل وتسحب المقبضين نحو جسمك. يدرّب العضلات العريضة ووسط الظهر بأوزان ثقيلة، وفي الأنواع ذات مسند الصدر يستريح جذعك على المسند فلا يتحمل أسفل الظهر العبء.',
   ],
+  lever_row: [
+    'A plate-loaded rowing machine with an inclined chest pad — the DHZ incline lever row is the common one. Your chest rests on the pad and your feet on the plates while you row the lever handles to your ribs. Because the pad carries your trunk, the lower back stays out of it and the lats and middle back take the whole load, strictly.',
+    'جهاز تجديف يعمل بالأقراص وفيه مسند صدر مائل — وأشهره جهاز التجديف المائل بالذراع من DHZ. يستريح صدرك على المسند وقدماك على مكان القدم بينما تسحب مقابض الذراع إلى أضلاعك. ولأن المسند يحمل جذعك يبقى أسفل الظهر خارج الجهد، وتتحمل العضلات العريضة ووسط الظهر الحمل كله بصرامة.',
+  ],
   calf_raise: [
     'A plate-loaded machine for the calves: you sit with pads resting on your thighs and press the platform away with the balls of your feet. Sitting with bent knees puts the work on the soleus, the deep calf muscle, with the outer calf (gastrocnemius) helping.',
     'جهاز للسمانة يعمل بالأقراص: تجلس والمسندان على فخذيك وتدفع المنصة بمقدمة قدميك. الجلوس مع ثني الركبتين يضع الجهد على عضلة النعلية العميقة في السمانة، وتساعدها العضلة الخارجية (ذات البطنين).',
@@ -183,6 +188,10 @@ export const SETUP = {
   tbar_row: [
     ['Load the same plates on the end of the bar and fit the clip.', 'ضع الأقراص على طرف البار وثبّتها بالمشبك.'],
     ['Stand on the foot plates over the bar and take the handles.', 'قف على مكان القدمين فوق البار وأمسك المقابض.'],
+  ],
+  lever_row: [
+    ['Load the plates evenly on the posts and fit the clips.', 'حمّل الأقراص بالتساوي على الأعمدة وثبّتها بالمشابك.'],
+    ['Set the seat so your chest lies flat on the pad and the handles hang level with your lower ribs.', 'اضبط المقعد حتى يلتصق صدرك بالمسند وتكون المقابض بمستوى أسفل أضلاعك.'],
   ],
   preacher_curl: [
     ['Load the same plates on both sides.', 'ضع أقراصاً متساوية على الجانبين.'],
