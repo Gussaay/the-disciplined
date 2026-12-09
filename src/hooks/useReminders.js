@@ -6,7 +6,8 @@ import { useStore } from './useStore';
 import { useLang } from '../i18n';
 import { PRAYERS, prayerTimes } from '../lib/prayer';
 import { needsContact, sortByDue } from '../lib/social';
-import { LOG_RANGE, remindersSupported, setRemindersDiag } from '../lib/notify';
+import { LOG_RANGE, PUSHUP_RANGE, remindersSupported, setRemindersDiag } from '../lib/notify';
+import { buildPushupItems, PUSHUP_DEFAULTS } from '../lib/pushup';
 import { buildLogReminders } from '../lib/reminderPlan';
 
 const NONE = {};
@@ -69,6 +70,7 @@ export function useReminders() {
   const [prayerSettings] = useStore('prayerSettings', NONE);
   const [contacts] = useStore('contacts', EMPTY);
   const [prayerLog] = useStore('prayerLog', NONE);
+  const [pushupAlarm] = useStore('pushupAlarm', PUSHUP_DEFAULTS);
   const [foodLog] = useStore('foodLog', NONE);
   const { L, pick, lang } = useLang();
   useEffect(() => {
@@ -85,4 +87,14 @@ export function useReminders() {
     setRemindersDiag(buildLogReminders({ prayerSettings, prayerLog, foodLog, L }), LOG_RANGE);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.reminders, prayerSettings, prayerLog, foodLog, lang]);
+
+  // The push-up alarm has its own switch on its own page (not the master
+  // reminders toggle): a week of alarms plus nags, rebuilt whenever the
+  // config or the history changes — finishing or skipping today is what
+  // cancels today's remaining nags.
+  useEffect(() => {
+    if (!remindersSupported) return;
+    setRemindersDiag(buildPushupItems({ config: pushupAlarm, L }), PUSHUP_RANGE);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pushupAlarm, lang]);
 }

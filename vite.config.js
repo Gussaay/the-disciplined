@@ -31,6 +31,10 @@ export default defineConfig({
       workbox: {
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
+        // The push-up alarm's MoveNet weights ship as one ~6.2 MB chunk;
+        // it must precache like everything else or the camera counter
+        // would need a connection on the web.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webp}'],
         runtimeCaching: [
           {

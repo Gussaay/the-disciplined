@@ -67,6 +67,7 @@ export async function setReminders(items, range = RANGE) {
       body: n.body,
       schedule: { at: n.at, allowWhileIdle: true },
       ...(n.channelId ? { channelId: n.channelId } : {}),
+      ...(n.extra ? { extra: n.extra } : {}),
     }));
   if (notifications.length) await LocalNotifications.schedule({ notifications });
   return notifications.length;
@@ -164,3 +165,5 @@ export async function openExactAlarmSettings() {
 export const TASK_RANGE = { from: 3000, to: 3999 };
 /** Logging reminders (prayer + food entry) live in their own range too. */
 export const LOG_RANGE = { from: 4000, to: 4999 };
+/** The push-up alarm and its nags live in their own range too. */
+export const PUSHUP_RANGE = { from: 5000, to: 5999 };

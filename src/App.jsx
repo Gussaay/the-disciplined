@@ -13,6 +13,7 @@ import BottomNav from './components/BottomNav';
 import ApkBanner from './components/ApkBanner';
 import AppLock from './components/AppLock';
 import AlarmSetupPrompt from './components/AlarmSetupPrompt';
+import PushupDueBanner from './components/PushupDueBanner';
 import Home from './pages/Home';
 import { useReminders } from './hooks/useReminders';
 import { useAuth } from './hooks/useAuth';
@@ -27,6 +28,7 @@ const GymDashboard = lazyPage(() => import('./pages/GymDashboard'));
 const GymOnline = lazyPage(() => import('./pages/GymOnline'));
 const GymTraining = lazyPage(() => import('./pages/GymTraining'));
 const GymKegel = lazyPage(() => import('./pages/GymKegel'));
+const PushupAlarm = lazyPage(() => import('./pages/PushupAlarm'));
 const GymProgram = lazyPage(() => import('./pages/GymProgram'));
 const Food = lazyPage(() => import('./pages/Food'));
 const FoodDatabasePage = lazyPage(() => import('./pages/FoodDatabasePage'));
@@ -48,6 +50,25 @@ const ShadowStoryPage = lazyPage(() => import('./pages/ShadowStoryPage'));
 const ShadowLessonPage = lazyPage(() => import('./pages/ShadowLessonPage'));
 
 /** Android hardware back: history first, then leave the app from the home screen. */
+
+/** Tapping a push-up alarm notification lands on the camera challenge. */
+function usePushupAlarmDeepLink() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!isNative) return undefined;
+    let sub;
+    (async () => {
+      try {
+        const { LocalNotifications } = await import('@capacitor/local-notifications');
+        sub = await LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+          if (notification?.extra?.kind === 'pushup') navigate('/gym/pushup-alarm', { state: { ring: true } });
+        });
+      } catch { /* web or an older native shell */ }
+    })();
+    return () => { sub?.remove?.(); };
+  }, [navigate]);
+}
+
 function useNativeBackButton() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -66,6 +87,7 @@ function useNativeBackButton() {
 export default function App() {
   useTheme();
   useNativeBackButton();
+  usePushupAlarmDeepLink();
   useReminders();
   useEffect(() => {
     startUpdates();
@@ -98,6 +120,7 @@ export default function App() {
           <Route path="/gym/online/machine/:id" element={<GymTraining kind="machine" />} />
           <Route path="/gym/online/routine/:id" element={<GymTraining kind="routine" />} />
           <Route path="/gym/kegel" element={<GymKegel />} />
+          <Route path="/gym/pushup-alarm" element={<PushupAlarm />} />
           <Route path="/gym/program" element={<GymProgram />} />
           <Route path="/food" element={<Food />} />
           <Route path="/food/database" element={<FoodDatabasePage />} />
@@ -125,6 +148,7 @@ export default function App() {
       <ApkBanner lifted={!hideNav} />
       <AppLock />
       <AlarmSetupPrompt />
+      <PushupDueBanner />
     </>
   );
 }

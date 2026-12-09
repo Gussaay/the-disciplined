@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, ClipboardList, Play, Sparkles, X } from 'lucide-react';
+import { Activity, AlarmClock, ClipboardList, Play, Sparkles, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
@@ -93,6 +93,17 @@ export default function Gym() {
       }
     >
       <GymTabs />
+
+      <Link to="/gym/pushup-alarm" className="card flex items-center gap-3 p-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+          <AlarmClock size={22} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-bold">{L('Push-up alarm', 'منبّه تمارين الضغط')}</span>
+          <span className="block text-sm text-slate-500">{L('An alarm that only stops when the camera counts your push-ups.', 'منبّه لا يتوقف حتى تعدّ الكاميرا تمارين ضغطك.')}</span>
+        </span>
+        <Play size={18} className="shrink-0 text-slate-400" />
+      </Link>
 
       {active && (
         <Link to="/gym/session" className="flex items-center gap-3 rounded-2xl p-4 text-white" style={{ background: COLOR }}>
