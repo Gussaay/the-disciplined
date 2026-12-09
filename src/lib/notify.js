@@ -167,3 +167,5 @@ export const TASK_RANGE = { from: 3000, to: 3999 };
 export const LOG_RANGE = { from: 4000, to: 4999 };
 /** The push-up alarm and its nags live in their own range too. */
 export const PUSHUP_RANGE = { from: 5000, to: 5999 };
+/** The focus timer's end-of-session notification, in its own range. */
+export const FOCUS_RANGE = { from: 6000, to: 6999 };

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell, CalendarDays, CalendarPlus, Camera, Check, ChevronRight, Circle, CircleCheck, FileUp, Mail, Mic, Plus, RefreshCw, Send, Sparkles, Square, Trash2,
+  Cat,
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -246,6 +247,16 @@ export default function Tasks() {
         </div>
         {recording && <p className="text-center text-sm font-bold text-red-600">{L('Listening… tap Stop when you finish', 'جارٍ الاستماع… اضغط إيقاف عند الانتهاء')}</p>}
       </div>
+
+      <Link to="/focus" className="card flex items-center gap-3 p-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-[#1D6059]">
+          <Cat size={22} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-bold">{L('Focus with the cat', 'ركّز مع القطة')}</span>
+          <span className="block text-sm text-slate-500">{L('Pomodoro sessions — finish one and she brings you a gift.', 'جلسات بومودورو — أنهِ جلسة وستجلب لك هدية.')}</span>
+        </span>
+      </Link>
 
       <Segmented
         value={view}

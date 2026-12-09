@@ -14,6 +14,7 @@ import ApkBanner from './components/ApkBanner';
 import AppLock from './components/AppLock';
 import AlarmSetupPrompt from './components/AlarmSetupPrompt';
 import PushupDueBanner from './components/PushupDueBanner';
+import FocusPill from './components/FocusPill';
 import Home from './pages/Home';
 import { useReminders } from './hooks/useReminders';
 import { useAuth } from './hooks/useAuth';
@@ -29,6 +30,7 @@ const GymOnline = lazyPage(() => import('./pages/GymOnline'));
 const GymTraining = lazyPage(() => import('./pages/GymTraining'));
 const GymKegel = lazyPage(() => import('./pages/GymKegel'));
 const PushupAlarm = lazyPage(() => import('./pages/PushupAlarm'));
+const Focus = lazyPage(() => import('./pages/Focus'));
 const GymProgram = lazyPage(() => import('./pages/GymProgram'));
 const Food = lazyPage(() => import('./pages/Food'));
 const FoodDatabasePage = lazyPage(() => import('./pages/FoodDatabasePage'));
@@ -121,6 +123,7 @@ export default function App() {
           <Route path="/gym/online/routine/:id" element={<GymTraining kind="routine" />} />
           <Route path="/gym/kegel" element={<GymKegel />} />
           <Route path="/gym/pushup-alarm" element={<PushupAlarm />} />
+          <Route path="/focus" element={<Focus />} />
           <Route path="/gym/program" element={<GymProgram />} />
           <Route path="/food" element={<Food />} />
           <Route path="/food/database" element={<FoodDatabasePage />} />
@@ -149,6 +152,7 @@ export default function App() {
       <AppLock />
       <AlarmSetupPrompt />
       <PushupDueBanner />
+      <FocusPill />
     </>
   );
 }
