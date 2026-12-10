@@ -50,9 +50,9 @@ function SectionTile({ to, color, Icon, title, tagline, bars }) {
   return (
     <Link
       to={to}
-      className="group relative rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm transition hover:shadow-lg active:scale-[0.98] dark:border-white/10 dark:bg-white/5"
+      className="group relative rounded-[1.4rem] border border-slate-100 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,61,62,0.05),0_14px_34px_-18px_rgba(15,61,62,0.30)] transition hover:shadow-lg active:scale-[0.98] dark:border-white/10 dark:bg-white/5"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: `${color}1F`, color }}>
+      <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[1.1rem]" style={{ background: `${color}1F`, color }}>
         <Icon size={24} />
       </div>
       <p className="mt-3 text-base font-extrabold leading-snug">{title}</p>
@@ -77,7 +77,7 @@ function LinkCard({ to, color, Icon, title, text }) {
   return (
     <Link
       to={to}
-      className="flex w-full items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition hover:shadow-md active:scale-[0.99] dark:border-white/10 dark:bg-white/5"
+      className="flex w-full items-center gap-3 rounded-[1.4rem] border border-slate-100 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,61,62,0.05),0_14px_34px_-18px_rgba(15,61,62,0.30)] transition hover:shadow-md active:scale-[0.99] dark:border-white/10 dark:bg-white/5"
     >
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: `${color}1F`, color }}>
         <Icon size={22} />
@@ -162,13 +162,6 @@ export default function Home() {
   const lastWeight = weightLog.reduce((a, b) => (!a || b.at > a.at ? b : a), null);
   const firstRun = !profile.setup;
 
-  const vitals = [
-    { to: '/watch', Icon: Footprints, value: watchLog[today]?.steps != null ? num(watchLog[today].steps) : '—', label: L('Steps', 'خطوات') },
-    { to: '/food', Icon: Flame, value: num(Math.round(eaten.kcal)), label: L(`of ${num(targets.kcal)} kcal`, `من ${num(targets.kcal)} سعرة`) },
-    { to: '/food', Icon: Droplets, value: (water[today] || 0) >= 1000 ? `${num((water[today] || 0) / 1000, 1)} ${L('L', 'لتر')}` : `${num(water[today] || 0)} ${L('ml', 'مل')}`, label: L('Water', 'الماء') },
-    { to: '/weight', Icon: Scale, value: lastWeight ? num(lastWeight.weight, 1) : '—', label: L('kg · weight', 'كجم · الوزن') },
-  ];
-
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 pb-28">
       <div className="pt-safe">
@@ -180,44 +173,95 @@ export default function Home() {
               <Flame size={24} className="text-gold-300" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-extrabold leading-tight">
+              <p className="truncate text-[21px] font-extrabold leading-tight">
                 {name ? L(`Peace be upon you, ${name}`, `السلام عليكم، ${name}`) : L('Peace be upon you', 'السلام عليكم')}
               </p>
-              <p className="text-sm leading-snug text-white/80">
+              <p className="mt-0.5 text-sm leading-snug text-white/80">
                 {date(now)} · <span className="text-gold-300">{hijri(now)}</span>
               </p>
-              <p className="tabular-nums mt-0.5 text-xs text-white/90">
-                <b>{days}</b> {L('day streak', 'يوم متتالٍ')}
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold ring-1 ring-white/20">
+                  <Flame size={13} className="text-gold-300" /> {days} {L('day streak', 'يوم متتالٍ')}
+                </span>
                 {nextPrayer && (
-                  <>
-                    {' · '}{L('next', 'التالي')} <b>{pick(nextPrayer.name)}</b> {time(state.next.at)} ({L('in', 'بعد')} {countdown(state.msLeft)})
-                  </>
+                  <Link to="/prayer" className="tabular inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold ring-1 ring-white/20">
+                    <MoonStar size={13} className="text-gold-300" /> {pick(nextPrayer.name)} {time(state.next.at)} · {L('in', 'بعد')} {countdown(state.msLeft)}
+                  </Link>
                 )}
-              </p>
+              </div>
             </div>
-            <Link to="/dashboard" aria-label={L("Today's commitment", 'التزام اليوم')} className="relative shrink-0">
+            <Link to="/dashboard" aria-label={L("Today's commitment", 'التزام اليوم')} className="relative shrink-0 text-center">
               <HeroRing value={score.overall} />
+              <span className="mt-0.5 block text-[10px] font-bold text-white/75">{L('commitment', 'الالتزام')}</span>
             </Link>
           </div>
         </section>
       </div>
 
-      <div className="space-y-3 pt-3">
+      <div className="space-y-4 pt-4">
         <UpdateBanner />
         <QuickAddButton variant="card" />
 
-        <div className="grid grid-cols-4 gap-2">
-          {vitals.map(({ to, Icon, value, label }) => (
-            <Link key={label} to={to} className="flex flex-col items-center gap-0.5 rounded-2xl border border-slate-100 bg-white px-1 py-2.5 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
-              <Icon size={17} className="text-brand-600" />
-              <span className="tabular max-w-full truncate text-sm font-extrabold">{value}</span>
-              <span className="max-w-full truncate text-[11px] text-slate-500">{label}</span>
+        <section className="card p-5">
+          <div className="flex items-baseline justify-between">
+            <p className="eyebrow">{L('Today', 'اليوم')}</p>
+            <Link to="/food" className="flex items-center gap-0.5 text-sm font-bold text-brand-700">
+              {L('Food', 'الغذاء')} <ChevronRight size={15} className="flip-rtl" />
             </Link>
-          ))}
-        </div>
+          </div>
+          <div className="mt-2 flex items-start gap-5">
+            <div className="shrink-0">
+              <p className="tabular text-[42px] font-extrabold leading-none">
+                {num(Math.max(0, targets.kcal - eaten.kcal))}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-500">
+                {eaten.kcal > targets.kcal
+                  ? L(`kcal over · eaten ${num(eaten.kcal)}`, `سعرة زائدة · أكلت ${num(eaten.kcal)}`)
+                  : L('kcal left', 'سعرة متبقية')}
+              </p>
+              <p className="tabular mt-0.5 text-xs text-slate-400">
+                {L('Eaten', 'المأكول')} {num(eaten.kcal)} · {L('Goal', 'الهدف')} {num(targets.kcal)}
+              </p>
+            </div>
+            <div className="min-w-0 flex-1 space-y-3 pt-1">
+              {[
+                { label: L('Protein', 'البروتين'), note: L('for muscle', 'للعَضَل'), value: eaten.protein, target: targets.protein, color: '#5E8C2A' },
+                { label: L('Carbs', 'الكربوهيدرات'), note: L('your energy', 'طاقتك'), value: eaten.carbs, target: targets.carbs, color: '#D9A441' },
+                { label: L('Fat', 'الدهون'), note: L('balance', 'التوازن'), value: eaten.fat, target: targets.fat, color: '#C96F2E' },
+              ].map((m) => (
+                <div key={m.label}>
+                  <div className="flex items-baseline justify-between gap-2 text-[13px]">
+                    <span className="font-bold">
+                      <span className="me-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: m.color }} />
+                      {m.label} <span className="font-medium text-slate-400">{m.note}</span>
+                    </span>
+                    <span className="tabular shrink-0 font-semibold text-slate-500">{Math.round(m.value)} / {m.target} {L('g', 'جم')}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                    <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(100, m.target ? (m.value / m.target) * 100 : 0)}%`, background: m.color }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center dark:border-white/10">
+            <Link to="/prayer" className="rounded-xl py-1">
+              <p className="tabular text-lg font-extrabold leading-none">{prayed.prayed}<span className="text-slate-400">/5</span></p>
+              <p className="mt-1 text-[11px] font-semibold text-slate-500">{L('Prayers', 'الصلوات')}</p>
+            </Link>
+            <Link to="/watch" className="rounded-xl py-1">
+              <p className="tabular text-lg font-extrabold leading-none">{watchLog[today]?.steps != null ? num(watchLog[today].steps) : '—'}</p>
+              <p className="mt-1 text-[11px] font-semibold text-slate-500">{L('Steps', 'الخطوات')}</p>
+            </Link>
+            <Link to="/food" className="rounded-xl py-1">
+              <p className="tabular text-lg font-extrabold leading-none">{(water[today] || 0) >= 1000 ? `${num((water[today] || 0) / 1000, 1)} ${L('L', 'لتر')}` : `${num(water[today] || 0)} ${L('ml', 'مل')}`}</p>
+              <p className="mt-1 text-[11px] font-semibold text-slate-500">{L('Water', 'الماء')}</p>
+            </Link>
+          </div>
+        </section>
 
         <div>
-          <h2 className="mb-2 text-lg font-extrabold text-slate-800 dark:text-white">{L('What would you like to do?', 'ماذا تريد أن تفعل؟')}</h2>
+          <h2 className="mb-3 text-xl font-extrabold text-slate-800 dark:text-white">{L('What would you like to do?', 'ماذا تريد أن تفعل؟')}</h2>
           <div className="grid grid-cols-2 gap-3">
             <SectionTile
               to="/english"
