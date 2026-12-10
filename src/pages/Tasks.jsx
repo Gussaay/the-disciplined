@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Bell, CalendarDays, CalendarPlus, Camera, Check, ChevronRight, Circle, CircleCheck, FileUp, Mail, Mic, Plus, RefreshCw, Send, Sparkles, Square, Trash2,
   Cat,
+  HeartHandshake,
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -248,15 +249,26 @@ export default function Tasks() {
         {recording && <p className="text-center text-sm font-bold text-red-600">{L('Listening… tap Stop when you finish', 'جارٍ الاستماع… اضغط إيقاف عند الانتهاء')}</p>}
       </div>
 
-      <Link to="/focus" className="card flex items-center gap-3 p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-[#1D6059]">
-          <Cat size={22} />
-        </span>
-        <span className="flex-1">
-          <span className="block font-bold">{L('Focus with the cat', 'ركّز مع القطة')}</span>
-          <span className="block text-sm text-slate-500">{L('Pomodoro sessions — finish one and she brings you a gift.', 'جلسات بومودورو — أنهِ جلسة وستجلب لك هدية.')}</span>
-        </span>
-      </Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Link to="/focus" className="card flex items-start gap-2.5 p-3.5 active:scale-[0.98]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#1D6059]">
+            <Cat size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-bold">{L('Focus with the cat', 'ركّز مع القطة')}</span>
+            <span className="block text-xs leading-snug text-slate-500">{L('Pomodoro — finish a session, earn a gift.', 'بومودورو — أنهِ جلسة واكسب هدية.')}</span>
+          </span>
+        </Link>
+        <Link to="/social" className="card flex items-start gap-2.5 p-3.5 active:scale-[0.98]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <HeartHandshake size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-bold">{L('People', 'الصلة')}</span>
+            <span className="block text-xs leading-snug text-slate-500">{L('Stay close to the people you love.', 'ابقَ قريباً ممن تحب.')}</span>
+          </span>
+        </Link>
+      </div>
 
       <Segmented
         value={view}

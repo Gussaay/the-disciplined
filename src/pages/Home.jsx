@@ -234,45 +234,61 @@ export default function Home() {
       <div className="space-y-3 px-4 pt-4">
         <UpdateBanner />
         <QuickAddButton variant="card" />
-        {goals.map((g) => (
-          <Link key={g.id} to={g.path} className="card flex animate-rise items-center gap-3 active:scale-[0.99]">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `${g.color}1F` }} aria-hidden>
-              {g.icon}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="truncate font-bold">{pick(g.name)}</p>
-                <span className="tabular text-sm font-bold" style={{ color: g.color }}>{Math.round(score[g.id] * 100)}%</span>
-              </div>
-              <p className="muted truncate text-sm">{status[g.id]}</p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
-                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${score[g.id] * 100}%`, background: g.color }} />
-              </div>
-            </div>
-            <ChevronRight size={18} className="muted flip-rtl shrink-0" />
-          </Link>
-        ))}
-        <ModuleLink
-          id="tasks"
+        <p className="eyebrow px-1">{L('Your sections', 'أقسامك')}</p>
+        <SectionCard
+          to="/english"
+          color={goalById('english').color}
+          Icon={Languages}
+          title={L('English', 'الإنجليزية')}
+          status={status.english}
+          pct={score.english}
+        />
+        <SectionCard
+          to="/tasks"
+          color={goalById('tasks').color}
+          Icon={ListChecks}
+          title={L('Tasks', 'المهام')}
           status={(() => {
             const open = tasks.filter((t) => !t.done && t.due && t.due <= today).length;
             return open ? L(`${open} of your tasks for today`, `${open} من مهامك لليوم`) : L('Your goals and your own tasks in one list', 'أهدافك ومهامك في قائمة واحدة');
           })()}
         />
-        <ModuleLink id="weight" status={lastWeight ? L(`${num(lastWeight.weight, 1)} kg${lastWeight.fat != null ? ` · fat ${num(lastWeight.fat, 1)}%` : ''}`, `${num(lastWeight.weight, 1)} كجم${lastWeight.fat != null ? ` · دهون ${num(lastWeight.fat, 1)}٪` : ''}`) : L('Read your Bluetooth scale', 'اقرأ ميزانك بالبلوتوث')} />
-        <ModuleLink
-          id="watch"
-          status={watch ? (watchLog[today]?.steps != null ? L(`${num(watchLog[today].steps)} steps today${watchLog[today].bpm ? ` · ${watchLog[today].bpm} bpm` : ''}`, `${num(watchLog[today].steps)} خطوة اليوم${watchLog[today].bpm ? ` · ${watchLog[today].bpm} نبضة` : ''}`) : L(`${watch.name || 'Watch'} linked`, `${watch.name || 'الساعة'} مرتبطة`)) : L('Link your watch without its app', 'اربط ساعتك بدون تطبيقها')}
+        <SectionCard
+          to="/prayer"
+          color={goalById('prayer').color}
+          Icon={MoonStar}
+          title={L('Prayer', 'الصلاة')}
+          status={status.prayer}
+          pct={score.prayer}
         />
-        <Link to="/dashboard" className="card flex items-center gap-3 active:scale-[0.99]">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-800 dark:bg-white/10 dark:text-white" aria-hidden>
-            <BarChart3 />
+        <Link to="/training" className="card animate-rise p-4 active:scale-[0.99]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: `${goalById('gym').color}1F`, color: goalById('gym').color }}>
+              <Dumbbell size={24} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">{L('Food & Training', 'الغذاء والتمرين')}</p>
+              <p className="muted truncate text-sm">{L('Gym, food, weight and watch — one body section', 'التمرين والغذاء والوزن والساعة — قسم واحد للجسم')}</p>
+            </div>
+            <ChevronRight size={18} className="muted flip-rtl shrink-0" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="font-bold">{L('Dashboard', 'لوحة المتابعة')}</p>
-            <p className="muted truncate text-sm">{L('Every goal over the week, month or three months', 'كل الأهداف خلال أسبوع أو شهر أو ثلاثة أشهر')}</p>
+          <div className="mt-3 space-y-2.5">
+            {[
+              { label: L('Training', 'التمرين'), value: score.gym, color: goalById('gym').color, text: status.gym },
+              { label: L('Food', 'الغذاء'), value: score.food, color: goalById('food').color, text: status.food },
+            ].map((row) => (
+              <div key={row.label}>
+                <div className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="font-semibold">{row.label}</span>
+                  <span className="tabular font-bold" style={{ color: row.color }}>{Math.round((row.value || 0) * 100)}%</span>
+                </div>
+                <p className="muted truncate text-xs">{row.text}</p>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
+                  <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(row.value || 0) * 100}%`, background: row.color }} />
+                </div>
+              </div>
+            ))}
           </div>
-          <ChevronRight size={18} className="muted flip-rtl shrink-0" />
         </Link>
 
         <div className="pt-2">
@@ -312,17 +328,23 @@ export default function Home() {
   );
 }
 
-function ModuleLink({ id, status }) {
-  const { pick } = useLang();
-  const m = goalById(id);
+function SectionCard({ to, color, Icon, title, status, pct }) {
   return (
-    <Link to={m.path} className="card flex items-center gap-3 active:scale-[0.99]">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `${m.color}1F` }} aria-hidden>
-        {m.icon}
+    <Link to={to} className="card flex animate-rise items-center gap-3 active:scale-[0.99]">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: `${color}1F`, color }}>
+        <Icon size={24} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-bold">{pick(m.name)}</p>
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="truncate font-bold">{title}</p>
+          {pct != null && <span className="tabular text-sm font-bold" style={{ color }}>{Math.round(pct * 100)}%</span>}
+        </div>
         <p className="muted truncate text-sm">{status}</p>
+        {pct != null && (
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
+            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct * 100}%`, background: color }} />
+          </div>
+        )}
       </div>
       <ChevronRight size={18} className="muted flip-rtl shrink-0" />
     </Link>

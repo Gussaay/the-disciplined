@@ -31,6 +31,9 @@ const GymTraining = lazyPage(() => import('./pages/GymTraining'));
 const GymKegel = lazyPage(() => import('./pages/GymKegel'));
 const PushupAlarm = lazyPage(() => import('./pages/PushupAlarm'));
 const Focus = lazyPage(() => import('./pages/Focus'));
+const ReadingLibrary = lazyPage(() => import('./pages/ReadingLibrary'));
+const ReadingStory = lazyPage(() => import('./pages/ReadingStory'));
+const TrainingHub = lazyPage(() => import('./pages/TrainingHub'));
 const GymProgram = lazyPage(() => import('./pages/GymProgram'));
 const Food = lazyPage(() => import('./pages/Food'));
 const FoodDatabasePage = lazyPage(() => import('./pages/FoodDatabasePage'));
@@ -124,6 +127,9 @@ export default function App() {
           <Route path="/gym/kegel" element={<GymKegel />} />
           <Route path="/gym/pushup-alarm" element={<PushupAlarm />} />
           <Route path="/focus" element={<Focus />} />
+          <Route path="/training" element={<TrainingHub />} />
+          <Route path="/english/reading" element={<ReadingLibrary />} />
+          <Route path="/english/reading/:id" element={<ReadingStory />} />
           <Route path="/gym/program" element={<GymProgram />} />
           <Route path="/food" element={<Food />} />
           <Route path="/food/database" element={<FoodDatabasePage />} />

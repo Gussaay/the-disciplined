@@ -708,10 +708,8 @@ export default function English() {
       ) : (
         <>
           <TodaysPractice setTab={setTab} />
-          <Segmented
-            value={tab}
-            onChange={setTab}
-            options={[
+          <div className="grid grid-cols-4 gap-2">
+            {[
               { value: 'today', label: L('Today', 'اليوم'), icon: '🎯' },
               { value: 'videos', label: L('Videos', 'الفيديوهات'), icon: '🎬' },
               { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
@@ -720,8 +718,23 @@ export default function English() {
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
               { value: 'progress', label: L('Progress', 'التقدم'), icon: '📈' },
-            ]}
-          />
+            ].map((t) => (
+              <button
+                key={t.value}
+                type="button"
+                onClick={() => setTab(t.value)}
+                className={`card flex flex-col items-center gap-1 px-1 py-3 text-center active:scale-[0.97] ${tab === t.value ? '!border-brand-600 !bg-brand-50' : ''}`}
+              >
+                <span className="text-xl" aria-hidden>{t.icon}</span>
+                <span className="w-full truncate text-xs font-bold">{t.label}</span>
+              </button>
+            ))}
+            <Link to="/english/reading" className="card relative flex flex-col items-center gap-1 px-1 py-3 text-center active:scale-[0.97]">
+              <span className="absolute right-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-px text-[9px] font-extrabold text-amber-900">{L('NEW', 'جديد')}</span>
+              <span className="text-xl" aria-hidden>📚</span>
+              <span className="w-full truncate text-xs font-bold">{L('Reading', 'القراءة')}</span>
+            </Link>
+          </div>
           {tab === 'today' && (
             <>
               <Today english={english} setEnglish={setEnglish} />
