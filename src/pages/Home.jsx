@@ -1,19 +1,25 @@
+// The main page, in the same pattern as Easy Pedia's and the child
+// health monitor's: a gradient hero card with the greeting, today's
+// headline numbers and the commitment ring; a "What would you like to
+// do?" grid of section tiles (icon tile, title, live status line);
+// then plain link rows for the rest. One tap from here into any
+// section — the sections themselves hold the detail.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3, BookOpen, ChevronRight, Droplets, Dumbbell, Flame, Footprints, Languages, ListChecks,
-  MoonStar, Scale, Settings as SettingsIcon, Sparkles, Users, UtensilsCrossed, Watch as WatchIcon,
+  MoonStar, Scale, Settings as SettingsIcon, Sparkles, Users, Watch as WatchIcon,
 } from 'lucide-react';
 import UpdateBanner from '../components/UpdateBanner';
 import QuickAddButton from '../components/QuickAdd';
 import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
-import { GOALS, goalById } from '../config';
+import { goalById } from '../config';
 import { Sheet } from '../components/ui';
 import ProfileForm from '../components/ProfileForm';
 import { commitment } from '../lib/score';
-import { dayKey, lastDays, streak, fromKey } from '../lib/dates';
+import { dayKey, streak } from '../lib/dates';
 import { sessionsThisWeek, trainedOn } from '../lib/gym';
 import { dailyTargets, totals } from '../lib/nutrition';
 import { PRAYERS, countdown, daySummary, prayerNow, prayerTimes } from '../lib/prayer';
@@ -23,37 +29,65 @@ import { dayProgress, studyStreak } from '../lib/english';
 const NONE = {};
 const EMPTY = [];
 
-/** Five arcs, one per goal, each filled by how far that goal went today. */
-function CommitmentRing({ parts, overall, label }) {
-  const size = 168;
-  const stroke = 13;
-  const r = (size - stroke) / 2;
+/** The small white-on-gradient ring from the hero (overall %). */
+function HeroRing({ value }) {
+  const r = 26;
   const c = 2 * Math.PI * r;
-  const gap = 10;
-  const arc = c / parts.length - gap;
+  const v = Math.max(0, Math.min(1, value || 0));
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={label}>
-      <svg width={size} height={size} className="-rotate-90">
-        {parts.map((p, i) => {
-          const offset = -(i * (arc + gap) + gap / 2);
-          return (
-            <g key={p.id}>
-              <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${arc} ${c - arc}`} strokeDashoffset={offset} />
-              {p.value > 0.02 && (
-                <circle
-                  cx={size / 2} cy={size / 2} r={r} fill="none" stroke={p.value >= 0.999 ? '#EBCB73' : '#FFFFFF'} strokeWidth={stroke} strokeLinecap="round"
-                  strokeDasharray={`${arc * Math.min(1, p.value)} ${c}`} strokeDashoffset={offset}
-                  style={{ transition: 'stroke-dasharray 0.6s ease' }}
-                />
-              )}
-            </g>
-          );
-        })}
+    <span className="relative block h-14 w-14 shrink-0">
+      <svg viewBox="0 0 64 64" className="h-14 w-14 -rotate-90" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="7" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke="white" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${c * v} ${c}`} />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="tabular text-4xl font-extrabold leading-none">{Math.round(overall * 100)}<span className="text-xl">%</span></span>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold">{Math.round(v * 100)}%</span>
+    </span>
+  );
+}
+
+/** One section tile: coloured icon tile, title, live status, mini bar. */
+function SectionTile({ to, color, Icon, title, tagline, bars }) {
+  return (
+    <Link
+      to={to}
+      className="group relative rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-sm transition hover:shadow-lg active:scale-[0.98] dark:border-white/10 dark:bg-white/5"
+    >
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: `${color}1F`, color }}>
+        <Icon size={24} />
       </div>
-    </div>
+      <p className="mt-3 text-base font-extrabold leading-snug">{title}</p>
+      <p className="mt-0.5 min-h-[2rem] text-xs leading-snug text-slate-500">{tagline}</p>
+      {bars?.map((b) => (
+        <div key={b.label} className="mt-2">
+          <div className="flex items-baseline justify-between text-[11px] font-semibold text-slate-400">
+            <span>{b.label}</span>
+            <span className="tabular" style={{ color: b.color }}>{Math.round((b.value || 0) * 100)}%</span>
+          </div>
+          <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
+            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(b.value || 0) * 100}%`, background: b.color }} />
+          </div>
+        </div>
+      ))}
+    </Link>
+  );
+}
+
+/** A plain white row: icon tile, title, one line, chevron. */
+function LinkCard({ to, color, Icon, title, text }) {
+  return (
+    <Link
+      to={to}
+      className="flex w-full items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition hover:shadow-md active:scale-[0.99] dark:border-white/10 dark:bg-white/5"
+    >
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ background: `${color}1F`, color }}>
+        <Icon size={22} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{title}</p>
+        <p className="truncate text-xs text-slate-500">{text}</p>
+      </div>
+      <ChevronRight size={20} className="flip-rtl shrink-0 text-slate-300" />
+    </Link>
   );
 }
 
@@ -103,7 +137,7 @@ export default function Home() {
   const eaten = totals(foodLog[today] || EMPTY);
   const prayed = daySummary(prayerLog[today]);
   const due = sortByDue(contacts, today).filter((x) => needsContact(x.info));
-  const study = dayProgress(english, english.log, fromKey(today));
+  const study = dayProgress(english, english.log, new Date(now.getFullYear(), now.getMonth(), now.getDate()));
 
   const status = {
     gym: trainedOn(gymSessions, today)
@@ -119,190 +153,160 @@ export default function Home() {
         ? L(`${due.length} waiting to hear from you`, `${due.length} بانتظار تواصلك`)
         : L('Everyone is up to date', 'تواصلت مع الجميع'),
     english: L(`${study.done} of ${study.total} tasks · ${studyStreak(english.log, today)} day streak`, `${study.done} من ${study.total} مهام · ${studyStreak(english.log, today)} أيام متتالية`),
+    tasks: (() => {
+      const open = tasks.filter((t) => !t.done && t.due && t.due <= today).length;
+      return open ? L(`${open} of your tasks for today`, `${open} من مهامك لليوم`) : L('Your goals and your own tasks in one list', 'أهدافك ومهامك في قائمة واحدة');
+    })(),
   };
 
-  const goals = GOALS.filter((g) => score.active.includes(g.id));
   const lastWeight = weightLog.reduce((a, b) => (!a || b.at > a.at ? b : a), null);
-  const week = lastDays(7, today).map((key) => ({ key, value: commitment(data, key).overall }));
   const firstRun = !profile.setup;
 
-  // The services grid: every section one tap from Home, one icon language
-  // (Lucide line icons at a fixed stroke, each in its goal's colour).
-  const services = [
-    { to: '/gym', g: 'gym', Icon: Dumbbell },
-    { to: '/food', g: 'food', Icon: UtensilsCrossed },
-    { to: '/prayer', g: 'prayer', Icon: MoonStar },
-    { to: '/prayer/quran', label: L('Quran', 'القرآن'), color: goalById('prayer').color, Icon: BookOpen },
-    { to: '/prayer/azkar', label: L('Azkar', 'الأذكار'), color: goalById('prayer').color, Icon: Sparkles },
-    { to: '/social', g: 'social', Icon: Users },
-    { to: '/english', g: 'english', Icon: Languages },
-    { to: '/tasks', g: 'tasks', Icon: ListChecks },
-    { to: '/weight', g: 'weight', Icon: Scale },
-    { to: '/watch', g: 'watch', Icon: WatchIcon },
-    { to: '/dashboard', label: L('Dashboard', 'لوحة المتابعة'), color: '#0F3D3E', Icon: BarChart3 },
-    { to: '/settings', label: L('Settings', 'الإعدادات'), color: '#0F3D3E', Icon: SettingsIcon },
-  ].map((s) => (s.g ? { ...s, label: pick(goalById(s.g).short || goalById(s.g).name), color: goalById(s.g).color } : s));
+  const vitals = [
+    { to: '/watch', Icon: Footprints, value: watchLog[today]?.steps != null ? num(watchLog[today].steps) : '—', label: L('Steps', 'خطوات') },
+    { to: '/food', Icon: Flame, value: num(Math.round(eaten.kcal)), label: L(`of ${num(targets.kcal)} kcal`, `من ${num(targets.kcal)} سعرة`) },
+    { to: '/food', Icon: Droplets, value: (water[today] || 0) >= 1000 ? `${num((water[today] || 0) / 1000, 1)} ${L('L', 'لتر')}` : `${num(water[today] || 0)} ${L('ml', 'مل')}`, label: L('Water', 'الماء') },
+    { to: '/weight', Icon: Scale, value: lastWeight ? num(lastWeight.weight, 1) : '—', label: L('kg · weight', 'كجم · الوزن') },
+  ];
 
   return (
-    <div className="mx-auto min-h-screen max-w-2xl pb-28">
-      <div className="pt-safe hero rounded-b-[2rem] text-white">
-        <div className="px-5 pb-6 pt-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-sm text-white/70">{date(now)}</p>
-              <p className="text-sm text-gold-300">{hijri(now)}</p>
-              <h1 className="mt-2 text-2xl font-extrabold">
-                {name ? L(`Peace be upon you, ${name}`, `السلام عليكم، ${name}`) : L('Peace be upon you', 'السلام عليكم')}
-              </h1>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <Link to="/dashboard" aria-label={L('Dashboard', 'لوحة المتابعة')} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
-                <BarChart3 size={20} />
-              </Link>
-              <Link to="/settings" aria-label={L('Settings', 'الإعدادات')} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
-                <SettingsIcon size={20} />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-5 flex items-center gap-5">
-            <CommitmentRing
-              parts={goals.map((g) => ({ id: g.id, value: score[g.id] }))}
-              overall={score.overall}
-              label={L(`Today's commitment ${Math.round(score.overall * 100)}%`, `التزام اليوم ${Math.round(score.overall * 100)}٪`)}
-            />
-            <div className="min-w-0 space-y-3">
-              <div>
-                <p className="text-sm text-white/70">{L('Today’s commitment', 'التزام اليوم')}</p>
-                <p className="flex items-center gap-1.5 text-lg font-bold">
-                  <Flame size={18} className="text-gold-300" />
-                  {L(`${days} day streak`, `${days} أيام متتالية`)}
-                </p>
-              </div>
-              {nextPrayer && (
-                <Link to="/prayer" className="block rounded-2xl bg-white/10 px-3 py-2 hover:bg-white/15">
-                  <p className="text-xs text-white/70">{L('Next prayer', 'الصلاة القادمة')}</p>
-                  <p className="font-bold">
-                    {pick(nextPrayer.name)} · <span className="tabular">{time(state.next.at)}</span>
-                  </p>
-                  <p className="tabular text-xs text-gold-300">
-                    {state.msLeft >= 3600000 ? L(`in ${countdown(state.msLeft)} h`, `بعد ${countdown(state.msLeft)} ساعة`) : L(`in ${countdown(state.msLeft)} min`, `بعد ${countdown(state.msLeft)} دقيقة`)}
-                  </p>
-                </Link>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-5 flex items-end gap-1.5" aria-label={L('Last 7 days', 'آخر 7 أيام')}>
-            {week.map((d) => (
-              <div key={d.key} className="flex flex-1 flex-col items-center gap-1">
-                <div className="flex h-8 w-full items-end">
-                  <div className="w-full rounded-sm" style={{ height: `${Math.max(8, d.value * 100)}%`, background: d.value >= 0.6 ? '#EBCB73' : 'rgba(255,255,255,0.3)' }} />
-                </div>
-                <span className={`text-[11px] ${d.key === today ? 'font-bold text-white' : 'text-white/60'}`}>
-                  {date(fromKey(d.key), { weekday: 'narrow' })}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-5 grid grid-cols-4 gap-2">
-            <Link to="/watch" className="glass flex flex-col items-center gap-0.5 px-1 py-2.5 text-center">
-              <Footprints size={17} className="text-gold-300" />
-              <span className="tabular max-w-full truncate text-sm font-extrabold">{watchLog[today]?.steps != null ? num(watchLog[today].steps) : '—'}</span>
-              <span className="text-[11px] text-white/70">{L('Steps', 'خطوات')}</span>
-            </Link>
-            <Link to="/food" className="glass flex flex-col items-center gap-0.5 px-1 py-2.5 text-center">
-              <Flame size={17} className="text-gold-300" />
-              <span className="tabular max-w-full truncate text-sm font-extrabold">{num(Math.round(eaten.kcal))}</span>
-              <span className="text-[11px] text-white/70">{L(`of ${num(targets.kcal)} kcal`, `من ${num(targets.kcal)} سعرة`)}</span>
-            </Link>
-            <Link to="/food" className="glass flex flex-col items-center gap-0.5 px-1 py-2.5 text-center">
-              <Droplets size={17} className="text-gold-300" />
-              <span className="tabular max-w-full truncate text-sm font-extrabold">{(water[today] || 0) >= 1000 ? `${num((water[today] || 0) / 1000, 1)} ${L('L', 'لتر')}` : `${num(water[today] || 0)} ${L('ml', 'مل')}`}</span>
-              <span className="text-[11px] text-white/70">{L('Water', 'الماء')}</span>
-            </Link>
-            <Link to="/weight" className="glass flex flex-col items-center gap-0.5 px-1 py-2.5 text-center">
-              <Scale size={17} className="text-gold-300" />
-              <span className="tabular max-w-full truncate text-sm font-extrabold">{lastWeight ? num(lastWeight.weight, 1) : '—'}</span>
-              <span className="text-[11px] text-white/70">{L('kg · weight', 'كجم · الوزن')}</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-3 px-4 pt-4">
-        <UpdateBanner />
-        <QuickAddButton variant="card" />
-        <p className="eyebrow px-1">{L('Your sections', 'أقسامك')}</p>
-        <SectionCard
-          to="/english"
-          color={goalById('english').color}
-          Icon={Languages}
-          title={L('English', 'الإنجليزية')}
-          status={status.english}
-          pct={score.english}
-        />
-        <SectionCard
-          to="/tasks"
-          color={goalById('tasks').color}
-          Icon={ListChecks}
-          title={L('Tasks', 'المهام')}
-          status={(() => {
-            const open = tasks.filter((t) => !t.done && t.due && t.due <= today).length;
-            return open ? L(`${open} of your tasks for today`, `${open} من مهامك لليوم`) : L('Your goals and your own tasks in one list', 'أهدافك ومهامك في قائمة واحدة');
-          })()}
-        />
-        <SectionCard
-          to="/prayer"
-          color={goalById('prayer').color}
-          Icon={MoonStar}
-          title={L('Prayer', 'الصلاة')}
-          status={status.prayer}
-          pct={score.prayer}
-        />
-        <Link to="/training" className="card animate-rise p-4 active:scale-[0.99]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: `${goalById('gym').color}1F`, color: goalById('gym').color }}>
-              <Dumbbell size={24} />
+    <div className="mx-auto min-h-screen max-w-2xl px-4 pb-28">
+      <div className="pt-safe">
+        <section className="relative mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-800 via-brand-600 to-teal-500 p-4 text-white shadow-lg shadow-brand-700/20">
+          <span className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
+          <span className="absolute -bottom-12 left-10 h-28 w-28 rounded-full bg-white/10" />
+          <div className="relative flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 shadow-md">
+              <Flame size={24} className="text-gold-300" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-bold">{L('Food & Training', 'الغذاء والتمرين')}</p>
-              <p className="muted truncate text-sm">{L('Gym, food, weight and watch — one body section', 'التمرين والغذاء والوزن والساعة — قسم واحد للجسم')}</p>
+              <p className="truncate text-base font-extrabold leading-tight">
+                {name ? L(`Peace be upon you, ${name}`, `السلام عليكم، ${name}`) : L('Peace be upon you', 'السلام عليكم')}
+              </p>
+              <p className="text-sm leading-snug text-white/80">
+                {date(now)} · <span className="text-gold-300">{hijri(now)}</span>
+              </p>
+              <p className="tabular-nums mt-0.5 text-xs text-white/90">
+                <b>{days}</b> {L('day streak', 'يوم متتالٍ')}
+                {nextPrayer && (
+                  <>
+                    {' · '}{L('next', 'التالي')} <b>{pick(nextPrayer.name)}</b> {time(state.next.at)} ({L('in', 'بعد')} {countdown(state.msLeft)})
+                  </>
+                )}
+              </p>
             </div>
-            <ChevronRight size={18} className="muted flip-rtl shrink-0" />
+            <Link to="/dashboard" aria-label={L("Today's commitment", 'التزام اليوم')} className="relative shrink-0">
+              <HeroRing value={score.overall} />
+            </Link>
           </div>
-          <div className="mt-3 space-y-2.5">
-            {[
-              { label: L('Training', 'التمرين'), value: score.gym, color: goalById('gym').color, text: status.gym },
-              { label: L('Food', 'الغذاء'), value: score.food, color: goalById('food').color, text: status.food },
-            ].map((row) => (
-              <div key={row.label}>
-                <div className="flex items-baseline justify-between gap-2 text-sm">
-                  <span className="font-semibold">{row.label}</span>
-                  <span className="tabular font-bold" style={{ color: row.color }}>{Math.round((row.value || 0) * 100)}%</span>
-                </div>
-                <p className="muted truncate text-xs">{row.text}</p>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
-                  <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(row.value || 0) * 100}%`, background: row.color }} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Link>
+        </section>
+      </div>
 
-        <div className="pt-2">
-          <p className="eyebrow px-1 pb-2">{L('All sections', 'كل الأقسام')}</p>
-          <div className="grid grid-cols-4 gap-2">
-            {services.map((s) => (
-              <Link key={s.to} to={s.to} className="card flex flex-col items-center gap-1.5 px-1 py-3 text-center active:scale-[0.97]">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: `${s.color}1F`, color: s.color }} aria-hidden>
-                  <s.Icon size={20} strokeWidth={1.8} />
-                </span>
-                <span className="w-full truncate text-xs font-bold">{s.label}</span>
-              </Link>
-            ))}
+      <div className="space-y-3 pt-3">
+        <UpdateBanner />
+        <QuickAddButton variant="card" />
+
+        <div className="grid grid-cols-4 gap-2">
+          {vitals.map(({ to, Icon, value, label }) => (
+            <Link key={label} to={to} className="flex flex-col items-center gap-0.5 rounded-2xl border border-slate-100 bg-white px-1 py-2.5 text-center shadow-sm dark:border-white/10 dark:bg-white/5">
+              <Icon size={17} className="text-brand-600" />
+              <span className="tabular max-w-full truncate text-sm font-extrabold">{value}</span>
+              <span className="max-w-full truncate text-[11px] text-slate-500">{label}</span>
+            </Link>
+          ))}
+        </div>
+
+        <div>
+          <h2 className="mb-2 text-lg font-extrabold text-slate-800 dark:text-white">{L('What would you like to do?', 'ماذا تريد أن تفعل؟')}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <SectionTile
+              to="/english"
+              color={goalById('english').color}
+              Icon={Languages}
+              title={L('English', 'الإنجليزية')}
+              tagline={status.english}
+              bars={[{ label: L('Today', 'اليوم'), value: score.english, color: goalById('english').color }]}
+            />
+            <SectionTile
+              to="/tasks"
+              color={goalById('tasks').color}
+              Icon={ListChecks}
+              title={L('Tasks', 'المهام')}
+              tagline={status.tasks}
+            />
+            <SectionTile
+              to="/prayer"
+              color={goalById('prayer').color}
+              Icon={MoonStar}
+              title={L('Prayer', 'الصلاة')}
+              tagline={status.prayer}
+              bars={[{ label: L('Today', 'اليوم'), value: score.prayer, color: goalById('prayer').color }]}
+            />
+            <SectionTile
+              to="/training"
+              color={goalById('gym').color}
+              Icon={Dumbbell}
+              title={L('Food & Training', 'الغذاء والتمرين')}
+              tagline={status.gym}
+              bars={[
+                { label: L('Training', 'التمرين'), value: score.gym, color: goalById('gym').color },
+                { label: L('Food', 'الغذاء'), value: score.food, color: goalById('food').color },
+              ]}
+            />
+            <SectionTile
+              to="/prayer/quran"
+              color={goalById('prayer').color}
+              Icon={BookOpen}
+              title={L('Quran', 'القرآن')}
+              tagline={L('Your khatma, your wird, your place', 'ختمتك ووردك وموضعك')}
+            />
+            <SectionTile
+              to="/social"
+              color={goalById('social').color}
+              Icon={Users}
+              title={L('People', 'الصلة')}
+              tagline={status.social}
+              bars={[{ label: L('Today', 'اليوم'), value: score.social, color: goalById('social').color }]}
+            />
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <LinkCard
+            to="/prayer/azkar"
+            color={goalById('prayer').color}
+            Icon={Sparkles}
+            title={L('Azkar & tasbih', 'الأذكار والتسبيح')}
+            text={L('Morning, evening, after prayer', 'الصباح والمساء وبعد الصلاة')}
+          />
+          <LinkCard
+            to="/watch"
+            color={goalById('watch').color}
+            Icon={WatchIcon}
+            title={L('My watch', 'ساعتي')}
+            text={watch ? (watchLog[today]?.steps != null ? L(`${num(watchLog[today].steps)} steps today`, `${num(watchLog[today].steps)} خطوة اليوم`) : L(`${watch.name || 'Watch'} linked`, `${watch.name || 'الساعة'} مرتبطة`)) : L('Link your watch without its app', 'اربط ساعتك بدون تطبيقها')}
+          />
+          <LinkCard
+            to="/weight"
+            color={goalById('weight').color}
+            Icon={Scale}
+            title={L('Weight & body', 'الوزن والجسم')}
+            text={lastWeight ? L(`${num(lastWeight.weight, 1)} kg`, `${num(lastWeight.weight, 1)} كجم`) : L('Read your Bluetooth scale', 'اقرأ ميزانك بالبلوتوث')}
+          />
+          <LinkCard
+            to="/dashboard"
+            color="#0F3D3E"
+            Icon={BarChart3}
+            title={L('Dashboard', 'لوحة المتابعة')}
+            text={L('Every goal over the week, month or three months', 'كل الأهداف خلال أسبوع أو شهر أو ثلاثة أشهر')}
+          />
+          <LinkCard
+            to="/settings"
+            color="#0F3D3E"
+            Icon={SettingsIcon}
+            title={L('Settings', 'الإعدادات')}
+            text={L('Profile, targets, reminders, account', 'الملف والأهداف والتنبيهات والحساب')}
+          />
         </div>
       </div>
 
@@ -325,28 +329,5 @@ export default function Home() {
         <ProfileForm value={draft || profile} onChange={setDraft} />
       </Sheet>
     </div>
-  );
-}
-
-function SectionCard({ to, color, Icon, title, status, pct }) {
-  return (
-    <Link to={to} className="card flex animate-rise items-center gap-3 active:scale-[0.99]">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: `${color}1F`, color }}>
-        <Icon size={24} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate font-bold">{title}</p>
-          {pct != null && <span className="tabular text-sm font-bold" style={{ color }}>{Math.round(pct * 100)}%</span>}
-        </div>
-        <p className="muted truncate text-sm">{status}</p>
-        {pct != null && (
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
-            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct * 100}%`, background: color }} />
-          </div>
-        )}
-      </div>
-      <ChevronRight size={18} className="muted flip-rtl shrink-0" />
-    </Link>
   );
 }
