@@ -29,6 +29,7 @@ import { SITUATIONS } from '../data/situations';
 import ShadowPractice from './ShadowPractice';
 import { speakLine } from './ShadowStudio';
 import TalkingCharacter, { CharacterPicker, speakInCharacter, stopCharacterSpeech } from './TalkingCharacter';
+import CallPractice from './CallPractice';
 
 const EMPTY_LOG = { coach: [], chats: [] };
 const COLOR = '#4B5FC4';
@@ -461,9 +462,10 @@ export default function Speaking({ english }) {
         options={[
           { value: 'coach', label: L('Speaking coach', 'مدرب المحادثة'), icon: '🎙️' },
           { value: 'chat', label: L('Conversation', 'محادثة'), icon: '💬' },
+          { value: 'call', label: L('Practice call', 'مكالمة تدريب'), icon: '📞' },
         ]}
       />
-      {mode === 'coach' ? <Coach english={english} character={character} /> : <Conversation english={english} character={character} />}
+      {mode === 'coach' ? <Coach english={english} character={character} /> : mode === 'call' ? <CallPractice english={english} character={character} /> : <Conversation english={english} character={character} />}
     </>
   );
 }
