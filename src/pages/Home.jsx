@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import UpdateBanner from '../components/UpdateBanner';
 import QuickAddButton from '../components/QuickAdd';
+import Companion from '../components/Companion';
 import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -201,6 +202,7 @@ export default function Home() {
       <div className="space-y-4 pt-4">
         <UpdateBanner />
         <QuickAddButton variant="card" />
+        <Companion />
 
         <section className="card p-5">
           <div className="flex items-baseline justify-between">
