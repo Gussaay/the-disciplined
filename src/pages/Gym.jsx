@@ -14,6 +14,7 @@ import { newSession } from '../lib/gymSession';
 import { dayKey, fromKey } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
 import { readWorkout, workoutPrompt } from '../lib/aiPrompts';
+import { readTodayTraining, todayTrainingPrompt, trainingSummary } from '../lib/todayTraining';
 
 const NONE = {};
 const EMPTY = [];
@@ -37,6 +38,7 @@ export default function Gym() {
   const [profile] = useStore('profile', NONE);
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState('');
+  const [todayPlan, setTodayPlan] = useState(null);
   const [offerOff, setOfferOff] = useState(() => {
     try { return Boolean(localStorage.getItem(OFFER_KEY)); } catch { return true; }
   });
@@ -62,6 +64,23 @@ export default function Gym() {
   // The programme day to do next: the one after the last finished day.
   const nextDay = plan ? plan.days[(Number(plan.next) || 0) % plan.days.length] : null;
   const nextIndex = plan ? (Number(plan.next) || 0) % plan.days.length : 0;
+
+
+  // Evidence-based suggestion for today, from real history/performance.
+  const suggestToday = async () => {
+    setBusy('today');
+    try {
+      const summary = trainingSummary(sessions, EXERCISES, today);
+      const json = await askAI({ ...todayTrainingPrompt(summary, EXERCISES, { lang }), json: true });
+      const parsed = readTodayTraining(json, EXERCISES);
+      if (!parsed) throw new Error(L('The coach could not build a plan. Try again.', 'تعذّر بناء الخطة. حاول مجدداً.'));
+      setTodayPlan(parsed);
+    } catch (error) {
+      aiError(error);
+    } finally {
+      setBusy('');
+    }
+  };
 
   const askProgram = async () => {
     setBusy('plan');
@@ -104,6 +123,49 @@ export default function Gym() {
         </span>
         <Play size={18} className="shrink-0 text-slate-400" />
       </Link>
+
+
+      {!active && (
+        <div className="card">
+          <div className="flex items-center gap-2">
+            <Sparkles size={18} style={{ color: COLOR }} />
+            <p className="flex-1 font-extrabold">{L("Suggest today's training", 'اقترح تمرين اليوم')}</p>
+          </div>
+          <p className="muted mt-1 text-sm">
+            {L('AI reads your last 14 days, muscle recovery and last performance, then builds today on progressive overload and weekly volume science.',
+               'الذكاء الاصطناعي يقرأ آخر 14 يوماً واستشفاء عضلاتك وآخر أداء، ويبني تمرين اليوم على التدرّج في الحمل وحجم التدريب الأسبوعي.')}
+          </p>
+          {!todayPlan ? (
+            <button onClick={suggestToday} disabled={busy === 'today' || !aiAvailable()} className="btn mt-3 w-full text-white disabled:opacity-50" style={{ background: COLOR }}>
+              {busy === 'today' ? L('Analysing your history…', 'جارٍ تحليل تاريخك…') : L('✨ Suggest today', '✨ اقترح تمرين اليوم')}
+            </button>
+          ) : (
+            <div className="mt-3 space-y-2">
+              <p className="font-bold">{todayPlan.title}</p>
+              <p className="text-sm text-slate-600">{todayPlan.rationale}</p>
+              <ul className="space-y-1.5">
+                {todayPlan.exercises.map((e) => (
+                  <li key={e.exerciseId} className="rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                    <span className="font-bold">{pick(EXERCISES[e.exerciseId]?.name)}</span>
+                    {' — '}{e.sets} × {e.reps}{e.weightKg ? ` · ${e.weightKg} kg` : ''} · {L('rest', 'راحة')} {e.restSec}s
+                    {e.why && <span className="block text-slate-500">{e.why}</span>}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => start(todayPlan.title, todayPlan.exercises.map((e) => EXERCISES[e.exerciseId]).filter(Boolean))}
+                  className="btn flex-1 text-white" style={{ background: COLOR }}>
+                  {L('Start this workout', 'ابدأ هذا التمرين')}
+                </button>
+                <button onClick={suggestToday} disabled={busy === 'today'} className="btn border border-slate-300 disabled:opacity-50">
+                  {L('Another', 'اقتراح آخر')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {active && (
         <Link to="/gym/session" className="flex items-center gap-3 rounded-2xl p-4 text-white" style={{ background: COLOR }}>
