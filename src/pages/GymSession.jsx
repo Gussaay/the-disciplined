@@ -15,6 +15,7 @@ import { PhotoButton, useAiError } from '../components/Ai';
 import { aiAvailable, askAI } from '../lib/ai';
 import { equipmentPrompt, readEquipment } from '../lib/aiPrompts';
 import ExerciseGuide from '../components/ExerciseGuide';
+import { PlankTimer, PushupCamera } from '../components/SessionTools';
 import KeywordsEditor from '../components/KeywordsEditor';
 import { EQUIPMENT, EXERCISES, MUSCLES, equipmentById } from '../data/equipment';
 import { estimateBurn, lastPerformance, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
@@ -411,6 +412,12 @@ export default function GymSession() {
   const setEditor = (i, e) => {
     const last = lastPerformance(sessions, e.exerciseId, active.id);
     const target = e.unit === 'kg' ? nextSuggestion(last, { step: suggestionStep(EXERCISES[e.exerciseId]) }) : null;
+    const fillSet = (patch) => {
+      const k = e.sets.findIndex((s) => !s.done);
+      patchExercise(i, (x) => (k >= 0
+        ? { ...x, sets: x.sets.map((s, j) => (j === k ? { ...s, ...patch, done: true } : s)) }
+        : { ...x, sets: [...x.sets, { ...patch, done: true }] }));
+    };
     return (
       <div>
         {howOf(e) && (
@@ -460,6 +467,8 @@ export default function GymSession() {
             />
           ))}
         </div>
+        {e.unit === 'time' && <PlankTimer onDone={(seconds) => fillSet({ seconds })} />}
+        {e.exerciseId === 'pushup' && <PushupCamera onDone={(reps) => fillSet({ reps, weight: 0 })} />}
         <button className="btn-ghost mt-1 w-full !min-h-[40px]" onClick={() => patchExercise(i, addSet)}>
           <Plus size={16} /> {L('Add set', 'إضافة مجموعة')}
         </button>
