@@ -71,6 +71,18 @@ export function Section({ title, action, children }) {
 /** A panel that slides up from the bottom; closes on the backdrop or Escape. */
 export function Sheet({ open, onClose, title, children, footer }) {
   const { L } = useLang();
+  // Keep the sheet inside the visible area when the keyboard opens, so
+  // inputs are never hidden behind it.
+  const [kbInset, setKbInset] = useState(0);
+  useEffect(() => {
+    if (!open || !window.visualViewport) return undefined;
+    const vv = window.visualViewport;
+    const update = () => setKbInset(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => { vv.removeEventListener('resize', update); vv.removeEventListener('scroll', update); setKbInset(0); };
+  }, [open]);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -84,7 +96,7 @@ export function Sheet({ open, onClose, title, children, footer }) {
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" style={{ paddingBottom: kbInset }} role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-black/50" aria-label={L('Close', 'إغلاق')} onClick={onClose} />
       <div className="relative flex max-h-[92dvh] w-full max-w-2xl animate-sheet flex-col rounded-t-3xl bg-paper shadow-2xl dark:bg-[#0F1B1A] sm:rounded-3xl">
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">

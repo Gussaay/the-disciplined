@@ -27,7 +27,7 @@ export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'program', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
   'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
   'difficultLines', 'wordsBank', 'speakingLog', 'engCharacter', 'ieltsProgress', 'ieltsResults',
-  'gymActive', 'gymPhotos', 'trainerPlan', 'tasbih', 'ownText', 'settings', 'device', 'pushupAlarm', 'focus', 'reading',
+  'aiFoodJobs', 'gymActive', 'gymPhotos', 'trainerPlan', 'tasbih', 'ownText', 'settings', 'device', 'pushupAlarm', 'focus', 'reading',
 ];
 
 export function read(key) {

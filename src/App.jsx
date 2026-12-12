@@ -90,6 +90,11 @@ function useNativeBackButton() {
 }
 
 export default function App() {
+  useEffect(() => {
+    let stop;
+    import('./lib/aiFoodJobs').then((m) => { stop = m.startAiFoodJobRunner(); });
+    return () => stop?.();
+  }, []);
   useTheme();
   useNativeBackButton();
   usePushupAlarmDeepLink();

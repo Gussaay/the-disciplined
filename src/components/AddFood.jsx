@@ -17,6 +17,7 @@ import { Field, NumberInput, Segmented, Sheet } from './ui';
 import { FromDatabase, MyMeals, useFoodDb } from './FoodDatabase';
 import PlanOptions from './PlanOptions';
 import MixBuilder from './MixBuilder';
+import UnifiedFoodSearch from './UnifiedFoodSearch';
 import { aiFoodFromItem, upsertCustom } from '../lib/mixes';
 
 const EMPTY = [];
@@ -487,6 +488,7 @@ export default function AddFood({ open, onClose, onAdd, title, meal, current, on
   }, [open]);
   return (
     <Sheet open={open} onClose={onClose} title={title}>
+      <UnifiedFoodSearch meal={meal} onAdd={onAdd} />
       {meal && onLogPlanMeal && <PlanOptions meal={meal} onLogMeal={onLogPlanMeal} onClose={onClose} />}
       <Segmented
         value={shown}
