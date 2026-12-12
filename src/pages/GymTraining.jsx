@@ -15,6 +15,7 @@ import { BODYWEIGHT_ROUTINES, youtubeSearchUrl } from '../data/bodyweight';
 import { REGIONS, targetsOf } from '../data/exerciseGuide';
 import { MUSCLE_SCIENCE } from '../data/muscleScience';
 import { TOOL_VIDEOS, ROUTINE_VIDEOS, BW_EXERCISE_VIDEOS } from '../data/toolVideos';
+import PushupAnatomy from '../components/PushupAnatomy';
 import { customExercise, newSession } from '../lib/gymSession';
 import { openUrl } from '../lib/native';
 
@@ -27,27 +28,45 @@ function Player({ video, pick }) {
   // evidenced `start` (where the demonstration begins). Tapping a clip
   // reloads the embed at that second with autoplay.
   const [seek, setSeek] = useState(null);
-  useEffect(() => { setSeek(null); }, [video?.youtubeId]);
+  const [showAnatomy, setShowAnatomy] = useState(false);
+  useEffect(() => { setSeek(null); setShowAnatomy(false); }, [video?.youtubeId]);
+  const shown = showAnatomy && video?.anatomy ? video.anatomy : video;
   if (!video) return null;
-  const start = seek ?? video.start;
-  const src = `https://www.youtube.com/embed/${video.youtubeId}?rel=0&playsinline=1`
+  const start = seek ?? shown.start;
+  const src = `https://www.youtube.com/embed/${shown.youtubeId}?rel=0&playsinline=1`
     + (start ? `&start=${start}` : '')
     + (seek != null ? '&autoplay=1' : '');
+  if (showAnatomy && video.anatomy) {
+    return (
+      <div>
+        <PushupAnatomy pick={pick} />
+        <button onClick={() => setShowAnatomy(false)} className="btn-ghost mt-2 w-full !min-h-[36px] text-xs">
+          ▶ {pick({ en: 'Back to form video', ar: 'عودة لفيديو الأداء' })}
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="overflow-hidden rounded-2xl bg-black shadow">
       <div className="aspect-video w-full">
         <iframe
-          key={`${video.youtubeId}:${start ?? 'top'}:${seek != null ? 'play' : 'idle'}`}
+          key={`${shown.youtubeId}:${start ?? 'top'}:${seek != null ? 'play' : 'idle'}`}
           className="h-full w-full"
           src={src}
-          title={video.title}
+          title={shown.title}
           allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
         />
       </div>
       <div className="bg-brand-900 px-3 py-2 text-white">
-        <p className="truncate text-sm font-bold leading-tight">{video.title}</p>
-        <p className="text-xs text-white/60">{video.channel}</p>
+        <p className="truncate text-sm font-bold leading-tight">{shown.title}</p>
+        <p className="text-xs text-white/60">{shown.channel}</p>
+        {video.anatomy && (
+          <button onClick={() => { setShowAnatomy(!showAnatomy); setSeek(null); }}
+            className="mt-2 rounded-full bg-amber-400/20 px-3 py-1.5 text-xs font-bold text-amber-200">
+            {showAnatomy ? '▶ ' + pick({ en: 'Form video', ar: 'فيديو الأداء' }) : '🦴 ' + pick({ en: '3D anatomy — muscles at work', ar: 'تشريح ثلاثي الأبعاد — العضلات العاملة' })}
+          </button>
+        )}
         {video.clips?.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-2">
             {video.clips.map((c) => (

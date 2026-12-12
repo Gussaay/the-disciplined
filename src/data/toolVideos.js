@@ -132,7 +132,7 @@ export const BW_EXERCISE_VIDEOS = {
     { en: 'Hand placement', ar: 'موضع اليدين', start: 184 },
     { en: 'Chest vs triceps focus', ar: 'التركيز: الصدر مقابل الترايسبس', start: 257 },
     { en: 'Tempo', ar: 'الإيقاع', start: 419 },
-  ] },
+  ], anatomy: { youtubeId: '2TBHv-DQLuE', title: 'PUSH UP | anatomy.of.motion', channel: 'anatomy.of.motion' } },
   'bw:glute-bridge': { youtubeId: 'wPM8icPu6H8', title: 'How To Do A Glute Bridge | The Right Way | Well+Good', channel: 'Well+Good', start: 25, clips: [
     { en: 'Single-leg variation', ar: 'شكل بساق واحدة', start: 92 },
   ] },
