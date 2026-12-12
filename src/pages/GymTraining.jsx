@@ -15,7 +15,6 @@ import { BODYWEIGHT_ROUTINES, youtubeSearchUrl } from '../data/bodyweight';
 import { REGIONS, targetsOf } from '../data/exerciseGuide';
 import { MUSCLE_SCIENCE } from '../data/muscleScience';
 import { TOOL_VIDEOS, ROUTINE_VIDEOS, BW_EXERCISE_VIDEOS } from '../data/toolVideos';
-import PushupAnatomy from '../components/PushupAnatomy';
 import { customExercise, newSession } from '../lib/gymSession';
 import { openUrl } from '../lib/native';
 
@@ -36,16 +35,6 @@ function Player({ video, pick }) {
   const src = `https://www.youtube.com/embed/${shown.youtubeId}?rel=0&playsinline=1`
     + (start ? `&start=${start}` : '')
     + (seek != null ? '&autoplay=1' : '');
-  if (showAnatomy && video.anatomy) {
-    return (
-      <div>
-        <PushupAnatomy pick={pick} />
-        <button onClick={() => setShowAnatomy(false)} className="btn-ghost mt-2 w-full !min-h-[36px] text-xs">
-          ▶ {pick({ en: 'Back to form video', ar: 'عودة لفيديو الأداء' })}
-        </button>
-      </div>
-    );
-  }
   return (
     <div className="overflow-hidden rounded-2xl bg-black shadow">
       <div className="aspect-video w-full">
