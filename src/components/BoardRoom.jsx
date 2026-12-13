@@ -4,6 +4,7 @@ import { useStore } from '../hooks/useStore';
 import { askAI, aiAvailable } from '../lib/ai';
 import { MANAGERS, boardPrompt, summaryPrompt, transcriptOf } from '../lib/board';
 import { fetchOfficeStatus, statusBlock, daysAgo } from '../lib/officeStatus';
+import { TEMPLATES, SKILLS, skillsBlock, thinkingBlock } from '../lib/officeExtras';
 
 // Easy Medical Services office (approved 2026-12-13): OpenBot-style
 // features in one place — board room, manager chats, chief of staff,
@@ -25,9 +26,13 @@ export default function BoardRoom() {
   const [routineText, setRoutineText] = useState('');
   const [minutes, setMinutes] = useStore('officeMinutes', EMPTY);
   const [status, setStatus] = useState(null);
+  const [skills, setSkills] = useStore('officeSkills', EMPTY);
+  const [thinking, setThinking] = useStore('officeThinking', 'normal');
+  const [usage, setUsage] = useStore('officeUsage', 0);
+  const [decisions, setDecisions] = useStore('officeDecisions', EMPTY);
   useEffect(() => { if (open && !status) fetchOfficeStatus().then(setStatus).catch(() => {}); }, [open, status]);
 
-  const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status);
+  const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status) + skillsBlock(skills) + thinkingBlock(thinking);
   const runBoard = async (t) => {
     const subject = (t || topic).trim();
     if (!subject || busy) return;
@@ -37,15 +42,16 @@ export default function BoardRoom() {
       for (const m of MANAGERS) {
         setBusy(m.name);
         const p = boardPrompt(m, subject, transcriptOf(spoken));
-        const text = await askAI({ system: p.system + memBlock, prompt: p.prompt });
+        const text = await askAI({ system: p.system + memBlock, prompt: p.prompt }); setUsage(u => u + 1);
         spoken.push({ name: m.name, ar: m.ar, emoji: m.emoji, color: m.color, text: String(text).trim() });
         setMessages([...spoken]);
       }
       setBusy('Musa');
-      const sum = await askAI(summaryPrompt(subject, transcriptOf(spoken)));
+      const sum = await askAI(summaryPrompt(subject, transcriptOf(spoken))); setUsage(u => u + 1);
       spoken.push({ name: 'Musa — الخلاصة', emoji: '🧭', color: '#0f766e', text: String(sum).trim() });
       setMessages([...spoken]);
       setMinutes([{ date: new Date().toISOString().slice(0, 10), topic: subject, body: transcriptOf(spoken) }, ...minutes].slice(0, 30));
+      setDecisions([{ date: new Date().toISOString().slice(0, 10), topic: subject, state: 'pending' }, ...decisions].slice(0, 30));
     } catch {
       spoken.push({ name: 'Musa', emoji: '🧭', color: '#b91c1c', text: L('AI unavailable — check your key in Settings.', 'الذكاء غير متاح — تحقق من مفتاحك في الإعدادات.') });
       setMessages([...spoken]);
@@ -72,7 +78,7 @@ export default function BoardRoom() {
     setBusy('');
   };
   const chief = { id: 'chief', name: 'Chief of Staff', ar: 'رئيس الأركان', emoji: '⭐', color: '#b45309' };
-  const tabs = [['board', L('Board', 'المجلس')], ['chat', L('Managers', 'المديرون')], ['routines', L('Routines', 'الروتين')], ['memory', L('Memory', 'الذاكرة')], ['minutes', L('Minutes', 'المحاضر')], ['apps', L('Apps', 'التطبيقات')]];
+  const tabs = [['board', L('Board', 'المجلس')], ['chat', L('Managers', 'المديرون')], ['routines', L('Routines', 'الروتين')], ['memory', L('Memory', 'الذاكرة')], ['minutes', L('Minutes', 'المحاضر')], ['apps', L('Apps', 'التطبيقات')], ['more', L('More', 'المزيد')]];
   return (
     <section className="card p-5">
       <button className="flex w-full items-center justify-between" onClick={() => setOpen(!open)}>
@@ -92,6 +98,11 @@ export default function BoardRoom() {
             <div className="mt-3">
               <div className="flex flex-wrap gap-1">
                 {MANAGERS.map(m => <span key={m.id} className="rounded-full px-2 py-1 text-xs font-bold text-white" style={{ background: m.color }}>{m.emoji} {m.ar}</span>)}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {TEMPLATES.map(t => (
+                  <button key={t.id} onClick={() => setTopic(t.topic)} className="rounded-full bg-brand-900/5 px-3 py-1 text-xs font-bold dark:bg-white/10">📋 {t.name}</button>
+                ))}
               </div>
               <textarea className="input mt-3 min-h-[70px]" value={topic} onChange={(e) => setTopic(e.target.value)}
                 placeholder={L('Meeting topic…', 'موضوع الاجتماع… مثال: تسعير التطبيقات الخمسة')} />
@@ -174,8 +185,45 @@ export default function BoardRoom() {
                 <details key={i} className="mt-2 rounded-xl bg-brand-900/5 p-3 text-sm dark:bg-white/5">
                   <summary className="cursor-pointer font-bold">{m.date} — {m.topic}</summary>
                   <p className="mt-2 whitespace-pre-wrap leading-6">{m.body}</p>
+                  <button className="btn-ghost mt-2" onClick={() => { const text = `${m.date} — ${m.topic}\n${m.body}`; if (navigator.share) navigator.share({ text }).catch(() => {}); else navigator.clipboard?.writeText(text); }}>{L('Share / copy', 'مشاركة / نسخ')}</button>
                 </details>
               ))}
+            </div>
+          )}
+
+          {tab === 'more' && (
+            <div className="mt-3 space-y-3 text-sm">
+              <div>
+                <p className="font-extrabold">{L('Skills', 'المهارات')}</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {SKILLS.map(sk => (
+                    <button key={sk.id} onClick={() => setSkills(skills.includes(sk.id) ? skills.filter(x => x !== sk.id) : [...skills, sk.id])}
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${skills.includes(sk.id) ? 'bg-brand-600 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>{sk.name}</button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="font-extrabold">{L('Thinking depth', 'عمق التفكير')}</p>
+                <div className="mt-1 flex gap-1">
+                  {[['fast', L('Fast', 'سريع')], ['normal', L('Normal', 'عادي')], ['deep', L('Deep', 'عميق')]].map(([id, label]) => (
+                    <button key={id} onClick={() => setThinking(id)} className={`rounded-full px-3 py-1 text-xs font-bold ${thinking === id ? 'bg-brand-600 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>{label}</button>
+                  ))}
+                </div>
+              </div>
+              <p><b>{L('Usage', 'الاستخدام')}:</b> {usage} {L('AI calls from the office', 'مكالمة ذكاء من المكتب')}</p>
+              <div>
+                <p className="font-extrabold">{L('Decisions awaiting you', 'قرارات بانتظارك')}</p>
+                {decisions.filter(d => d.state === 'pending').length === 0 && <p className="muted">{L('None.', 'لا شيء.')}</p>}
+                {decisions.map((d, i) => d.state === 'pending' && (
+                  <div key={i} className="mt-2 rounded-xl bg-brand-900/5 p-3 dark:bg-white/5">
+                    <p>{d.date} — {d.topic}</p>
+                    <div className="mt-2 flex gap-2">
+                      <button className="btn-primary flex-1" onClick={() => setDecisions(decisions.map((x, j) => j === i ? { ...x, state: 'approved' } : x))}>{L('Approve', 'موافقة')}</button>
+                      <button className="btn-ghost flex-1" onClick={() => setDecisions(decisions.map((x, j) => j === i ? { ...x, state: 'rejected' } : x))}>{L('Reject', 'رفض')}</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
