@@ -30,6 +30,23 @@ export default function BoardRoom({ alwaysOpen = false }) {
   const [thinking, setThinking] = useStore('officeThinking', 'normal');
   const [usage, setUsage] = useStore('officeUsage', 0);
   const [decisions, setDecisions] = useStore('officeDecisions', EMPTY);
+  const [officeSecret, setOfficeSecret] = useStore('officeSecret', '');
+  const [replies, setReplies] = useState([]);
+  const [serverMsg, setServerMsg] = useState('');
+  const OFFICE_URL = 'https://easy-office-180200171366.europe-west1.run.app';
+  const officeFetch = async (path, options = {}) => {
+    const r = await fetch(OFFICE_URL + path, { ...options, headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret } });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  };
+  const sendToMusa = async () => {
+    try {
+      await officeFetch('/inbox', { method: 'POST', body: JSON.stringify({ minutes, decisions, memory }) });
+      const j = await officeFetch('/replies');
+      setReplies(j.replies || []);
+      setServerMsg(L('Sent to Musa. Replies below.', 'اتبعت لموسى. الردود تحت.'));
+    } catch { setServerMsg(L('Server rejected — check the office secret.', 'الخادم رفض — تحقق من كلمة سر المكتب.')); }
+  };
   useEffect(() => { if (open && !status) fetchOfficeStatus().then(setStatus).catch(() => {}); }, [open, status]);
 
   const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status) + skillsBlock(skills) + thinkingBlock(thinking);
@@ -211,6 +228,21 @@ export default function BoardRoom({ alwaysOpen = false }) {
                     <button key={id} onClick={() => setThinking(id)} className={`rounded-full px-3 py-1 text-xs font-bold ${thinking === id ? 'bg-brand-600 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>{label}</button>
                   ))}
                 </div>
+              </div>
+              <div>
+                <p className="font-extrabold">{L('Direct link to Musa (Cloud Run)', 'الربط المباشر مع موسى (Cloud Run)')}</p>
+                <input className="input mt-1" type="password" value={officeSecret} onChange={(e) => setOfficeSecret(e.target.value)}
+                  placeholder={L('Office secret you set on the server', 'كلمة سر المكتب اللي حطيتها على الخادم')} />
+                <button className="btn-primary mt-2 w-full" disabled={!officeSecret} onClick={sendToMusa}>
+                  {L('Send minutes & decisions to Musa, fetch replies', 'ابعت المحاضر والقرارات لموسى وهات الردود')}
+                </button>
+                {serverMsg && <p className="muted mt-1">{serverMsg}</p>}
+                {replies.map((r, i) => (
+                  <div key={i} className="mt-2 rounded-xl bg-brand-900/5 p-3 dark:bg-white/5">
+                    <b>🧭 Musa</b> <span className="muted">{String(r.at || '').slice(0, 10)}</span>
+                    <p className="mt-1 whitespace-pre-wrap">{r.text || JSON.stringify(r)}</p>
+                  </div>
+                ))}
               </div>
               <p><b>{L('Usage', 'الاستخدام')}:</b> {usage} {L('AI calls from the office', 'مكالمة ذكاء من المكتب')}</p>
               <div>
