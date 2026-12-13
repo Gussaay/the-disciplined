@@ -17,6 +17,8 @@ import PushupDueBanner from './components/PushupDueBanner';
 import FocusPill from './components/FocusPill';
 import Home from './pages/Home';
 import Office from './pages/Office';
+import OfficeChat from './pages/OfficeChat';
+import OfficeMeet from './pages/OfficeMeet';
 import { useReminders } from './hooks/useReminders';
 import { useAuth } from './hooks/useAuth';
 import { useStore } from './hooks/useStore';
@@ -157,6 +159,8 @@ export default function App() {
           <Route path="/watch" element={<Watch />} />
           <Route path="/admin/content" element={<AdminContent />} />
           <Route path="/office" element={<Office />} />
+          <Route path="/office/chat" element={<OfficeChat />} />
+          <Route path="/office/meet" element={<OfficeMeet />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
