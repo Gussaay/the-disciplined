@@ -189,7 +189,7 @@ export default function BoardRoom() {
                     <p className="mt-1 font-bold">
                       {status[m.id].siteUp ? '🟢 ' + L('Site up', 'الموقع شغال') : '🔴 ' + L('Site down', 'الموقع واقع')}
                       {' · '}{L('last push', 'آخر تحديث كود')}: {daysAgo(status[m.id].lastPush) === 0 ? L('today', 'النهارده') : `${daysAgo(status[m.id].lastPush)} ${L('day(s) ago', 'يوم')}`}
-                      {' · '}{L('open issues', 'قضايا مفتوحة')}: {status[m.id].openIssues ?? '—'}
+                      {' · '}{L('open issues', 'قضايا مفتوحة')}: {status[m.id].openIssues ?? '—'}{status[m.id].version ? ` · ${L('live version', 'النسخة الحية')} ${status[m.id].version}` : ''}
                     </p>
                   )}
                 </div>
