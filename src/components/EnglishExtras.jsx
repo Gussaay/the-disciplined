@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { askAI, aiAvailable } from '../lib/ai';
+import { parseIssues, writingScore, applyFix, segments } from '../lib/grammar';
 
 // Perfect Talk-inspired additions (approved preview 2026-12-13):
 // pronunciation coach, core-4000 words, writing course, live radio,
@@ -171,6 +172,83 @@ export function WritingCourse() {
         {!aiAvailable() && <p className="muted mt-1 text-xs">{L('Needs your AI key (Settings).', 'يحتاج مفتاح الذكاء الخاص بك (الإعدادات).')}</p>}
         {result && <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-brand-900/5 p-3 text-sm dark:bg-white/5">{result}</pre>}
       </div>
+    </div>
+  );
+}
+
+// Grammarly-style check (approved preview 2026-12-13): underlines,
+// correction cards, score, tone goal, rephrase. Editing only.
+export function GrammarCheck() {
+  const { L } = useLang();
+  const [text, setText] = useState('');
+  const [issues, setIssues] = useState([]);
+  const [tone, setTone] = useState('academic');
+  const [busy, setBusy] = useState(false);
+  const [rephrases, setRephrases] = useState([]);
+  const check = async () => {
+    if (!text.trim() || busy) return;
+    setBusy(true); setIssues([]); setRephrases([]);
+    try {
+      const out = await askAI({
+        system: 'You are a Grammarly-style English writing checker for an Arabic speaker. Return ONLY a JSON array, no other text. Each item: {"original":"exact substring from the text","correction":"fixed substring","type":"grammar|clarity|tone","reason":"short reason in Arabic"}. Original must match the text exactly. Do not change meaning, numbers or names. Medical terms are not errors.',
+        prompt: `Tone goal: ${tone}. Check this text:\n${text}`,
+      });
+      setIssues(parseIssues(out));
+    } catch { /* keep empty */ }
+    setBusy(false);
+  };
+  const rephrase = async () => {
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    try {
+      const out = await askAI({
+        system: 'Rewrite the sentence three ways, same meaning, numbers unchanged. Return ONLY a JSON array of three strings.',
+        prompt: text,
+      });
+      const m = String(out).match(/\[[\s\S]*\]/);
+      setRephrases(m ? JSON.parse(m[0]).slice(0, 3) : []);
+    } catch { setRephrases([]); }
+    setBusy(false);
+  };
+  const color = { grammar: '#e11d48', clarity: '#2563eb', tone: '#7c3aed' };
+  const score = writingScore(text, issues);
+  return (
+    <div className="card mt-2">
+      <p className="font-extrabold">✓ {L('Grammar check', 'فحص القواعد والأسلوب')}</p>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {[['academic', L('Academic', 'أكاديمي')], ['formal', L('Formal', 'رسمي')], ['friendly', L('Friendly', 'ودود')]].map(([t, label]) => (
+          <button key={t} onClick={() => setTone(t)} className={`rounded-full px-3 py-1 text-xs font-bold ${tone === t ? 'bg-brand-600 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>{label}</button>
+        ))}
+        {issues.length > 0 && <span className="ms-auto font-extrabold">{score}/100</span>}
+      </div>
+      <textarea className="input mt-2 min-h-[110px]" dir="ltr" value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="Paste or write English text…" />
+      <div className="mt-2 flex gap-2">
+        <button className="btn-primary flex-1" disabled={busy || !text.trim()} onClick={check}>{busy ? '…' : L('Check', 'افحص')}</button>
+        <button className="btn-ghost flex-1" disabled={busy || !text.trim()} onClick={rephrase}>{L('Rephrase ×3', 'إعادة صياغة ×3')}</button>
+      </div>
+      {!aiAvailable() && <p className="muted mt-1 text-xs">{L('Needs your AI key (Settings).', 'يحتاج مفتاح الذكاء الخاص بك (الإعدادات).')}</p>}
+      {issues.length > 0 && (
+        <p className="mt-2 rounded-xl bg-brand-900/5 p-3 text-sm leading-7 dark:bg-white/5" dir="ltr">
+          {segments(text, issues).map((s, i) => s.issue
+            ? <span key={i} style={{ textDecoration: 'underline wavy', textDecorationColor: color[s.issue.type], textUnderlineOffset: 3 }}>{s.text}</span>
+            : <span key={i}>{s.text}</span>)}
+        </p>
+      )}
+      {issues.map((issue, i) => (
+        <div key={i} className="mt-2 rounded-xl border p-3 text-sm" style={{ borderColor: color[issue.type] }}>
+          <p dir="ltr"><s>{issue.original}</s> → <b>{issue.correction}</b></p>
+          {issue.reason && <p className="muted mt-1">{issue.reason}</p>}
+          <div className="mt-2 flex gap-2">
+            <button className="btn-primary flex-1" onClick={() => { setText(applyFix(text, issue)); setIssues(issues.filter((_, j) => j !== i)); }}>{L('Accept', 'قبول')}</button>
+            <button className="btn-ghost flex-1" onClick={() => setIssues(issues.filter((_, j) => j !== i))}>{L('Dismiss', 'تجاهل')}</button>
+          </div>
+        </div>
+      ))}
+      {rephrases.map((r, i) => (
+        <button key={i} className="mt-2 block w-full rounded-xl bg-brand-900/5 p-3 text-start text-sm dark:bg-white/5" dir="ltr"
+          onClick={() => { setText(r); setRephrases([]); }}>{r}</button>
+      ))}
     </div>
   );
 }

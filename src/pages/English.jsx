@@ -18,7 +18,7 @@ import Stories from '../components/Stories';
 import WordsBankSection from '../components/WordsBank';
 import Speaking from '../components/Speaking';
 import OwnText from '../components/OwnText';
-import { PronunciationCoach, Core4000, WritingCourse, LiveRadio, IeltsTimedMock } from '../components/EnglishExtras';
+import { PronunciationCoach, Core4000, WritingCourse, GrammarCheck, LiveRadio, IeltsTimedMock } from '../components/EnglishExtras';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { STORIES } from '../data/stories';
@@ -781,7 +781,7 @@ export default function English() {
           )}
           {tab === 'pronounce' && <PronunciationCoach />}
           {tab === 'core4000' && <Core4000 />}
-          {tab === 'writing' && <WritingCourse />}
+          {tab === 'writing' && <><WritingCourse /><GrammarCheck /></>}
           {tab === 'radio' && <LiveRadio />}
           {tab === 'words' && (
             <>
