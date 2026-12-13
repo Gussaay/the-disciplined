@@ -58,7 +58,7 @@ export default function OfficeChat() {
     rec.start();
   };
   return (
-    <div className="flex min-h-[85vh] flex-col">
+    <div className="flex min-h-[85vh] flex-col pb-24">
       <header className="sticky top-0 z-10 flex items-center gap-3 p-3 text-white" style={{ background: '#075e54' }}>
         <Link to="/office" className="text-xl">→</Link>
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg">🏢</div>
@@ -88,7 +88,7 @@ export default function OfficeChat() {
         ))}
         <div ref={bottomRef} />
       </div>
-      <div className="sticky bottom-0 flex items-center gap-2 p-2" style={{ background: 'var(--chat-bar, rgba(0,0,0,0.05))' }}>
+      <div className="sticky bottom-20 flex items-center gap-2 p-2" style={{ background: 'var(--chat-bar, rgba(0,0,0,0.05))' }}>
         <button className="btn-ghost" onClick={voice} title={L('Voice', 'صوت')}>🎤</button>
         <input className="input flex-1 rounded-full" value={input} onChange={(e) => setInput(e.target.value)}
           placeholder={L('Message the board…', 'رسالة للمجلس…')} onKeyDown={(e) => e.key === 'Enter' && send()} />

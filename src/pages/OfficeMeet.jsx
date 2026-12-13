@@ -49,7 +49,7 @@ export default function OfficeMeet() {
     }
     try {
       await runDiscussion(topic, { managers: MANAGERS,
-        onTyping: setSpeaking,
+        onTyping: (m) => { setSpeaking(m); if (m) setCaption(`${m.ar} ${L('is preparing a reply…', 'بيجهز رده…')}`); },
         onMessage: async (msg) => { setCaption(`${msg.ar}: ${msg.text}`); await speakAs(MANAGERS.find(m => m.name === msg.name), msg.text); },
       });
     } catch {
@@ -78,7 +78,7 @@ export default function OfficeMeet() {
     </div>
   );
   return (
-    <div className="min-h-[90vh] rounded-2xl p-3" style={{ background: '#111' }}>
+    <div className="min-h-[90vh] rounded-2xl p-3 pb-28" style={{ background: '#111' }}>
       <div className="flex items-center justify-between text-white">
         <p className="font-extrabold">📹 {L('Board meeting', 'اجتماع المجلس')}</p>
         <p className="text-sm opacity-80">{mm}:{ss}</p>
