@@ -13,7 +13,7 @@ import {
 import UpdateBanner from '../components/UpdateBanner';
 import QuickAddButton from '../components/QuickAdd';
 import Companion from '../components/Companion';
-import BoardRoom from '../components/BoardRoom';
+
 import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
@@ -204,7 +204,10 @@ export default function Home() {
         <UpdateBanner />
         <QuickAddButton variant="card" />
         <Companion />
-        <BoardRoom />
+        <Link to="/office" className="card flex items-center justify-between p-5">
+          <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
+          <span className="muted text-sm">{L('Board · Managers · Decisions', 'المجلس · المديرون · القرارات')} ←</span>
+        </Link>
 
         <section className="card p-5">
           <div className="flex items-baseline justify-between">

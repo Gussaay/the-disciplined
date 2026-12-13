@@ -16,6 +16,7 @@ import AlarmSetupPrompt from './components/AlarmSetupPrompt';
 import PushupDueBanner from './components/PushupDueBanner';
 import FocusPill from './components/FocusPill';
 import Home from './pages/Home';
+import Office from './pages/Office';
 import { useReminders } from './hooks/useReminders';
 import { useAuth } from './hooks/useAuth';
 import { useStore } from './hooks/useStore';
@@ -155,6 +156,7 @@ export default function App() {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/watch" element={<Watch />} />
           <Route path="/admin/content" element={<AdminContent />} />
+          <Route path="/office" element={<Office />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

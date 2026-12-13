@@ -10,9 +10,9 @@ import { TEMPLATES, SKILLS, skillsBlock, thinkingBlock } from '../lib/officeExtr
 // features in one place — board room, manager chats, chief of staff,
 // routines, shared memory, saved minutes (artifacts), apps status.
 const EMPTY = [];
-export default function BoardRoom() {
+export default function BoardRoom({ alwaysOpen = false }) {
   const { L } = useLang();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(alwaysOpen);
   const [tab, setTab] = useState('board');
   const [topic, setTopic] = useState('');
   const [messages, setMessages] = useState([]);
@@ -81,10 +81,12 @@ export default function BoardRoom() {
   const tabs = [['board', L('Board', 'المجلس')], ['chat', L('Managers', 'المديرون')], ['routines', L('Routines', 'الروتين')], ['memory', L('Memory', 'الذاكرة')], ['minutes', L('Minutes', 'المحاضر')], ['apps', L('Apps', 'التطبيقات')], ['more', L('More', 'المزيد')]];
   return (
     <section className="card p-5">
-      <button className="flex w-full items-center justify-between" onClick={() => setOpen(!open)}>
-        <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
-        <span>{open ? '−' : '+'}</span>
-      </button>
+      {!alwaysOpen && (
+        <button className="flex w-full items-center justify-between" onClick={() => setOpen(!open)}>
+          <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
+          <span>{open ? '−' : '+'}</span>
+        </button>
+      )}
       {open && (
         <div className="mt-3">
           <div className="flex flex-wrap gap-1">
