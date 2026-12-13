@@ -51,9 +51,13 @@ export default function BoardRoom({ alwaysOpen = false, tab: tabProp, onTabChang
   };
   useEffect(() => { if (open && !status) fetchOfficeStatus().then(setStatus).catch(() => {}); }, [open, status]);
   useEffect(() => {
-    if (open && officeSecret) officeFetch('/replies').then(j => setReplies(j.replies || [])).catch(() => {});
+    if (!open || !officeSecret) return undefined;
+    const load = () => officeFetch('/replies').then(j => setReplies(j.replies || [])).catch(() => {});
+    load();
+    const t = setInterval(load, 20000);
+    return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, officeSecret]);
 
   const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status) + skillsBlock(skills) + thinkingBlock(thinking);
   const runBoard = async (t) => {
@@ -141,6 +145,12 @@ export default function BoardRoom({ alwaysOpen = false, tab: tabProp, onTabChang
                 <div key={i} className="mt-3 rounded-xl border-s-4 bg-brand-900/5 p-3 dark:bg-white/5" style={{ borderColor: m.color }}>
                   <p className="text-sm font-extrabold" style={{ color: m.color }}>{m.emoji} {m.ar || m.name}</p>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6">{m.text}</p>
+                </div>
+              ))}
+              {replies.map((r, i) => (
+                <div key={`musa-${i}`} className="mt-3 rounded-xl border-s-4 bg-teal-50 p-3 dark:bg-teal-900/20" style={{ borderColor: '#0f766e' }}>
+                  <p className="text-sm font-extrabold" style={{ color: '#0f766e' }}>🧭 {L('Musa — operations manager', 'موسى — مدير العمليات')}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6">{r.text || ''}</p>
                 </div>
               ))}
             </div>
