@@ -20,6 +20,7 @@ import Office from './pages/Office';
 import OfficeChat from './pages/OfficeChat';
 import OfficeMeet from './pages/OfficeMeet';
 import OfficeManagers from './pages/OfficeManagers';
+import BoardDirectors from './pages/BoardDirectors';
 import { useReminders } from './hooks/useReminders';
 import { useAuth } from './hooks/useAuth';
 import { useStore } from './hooks/useStore';
@@ -163,6 +164,7 @@ export default function App() {
           <Route path="/office/chat" element={<OfficeChat />} />
           <Route path="/office/meet" element={<OfficeMeet />} />
           <Route path="/office/managers" element={<OfficeManagers />} />
+          <Route path="/office/board" element={<BoardDirectors />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
