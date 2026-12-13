@@ -48,6 +48,10 @@ export default function BoardRoom({ alwaysOpen = false }) {
     } catch { setServerMsg(L('Server rejected — check the office secret.', 'الخادم رفض — تحقق من كلمة سر المكتب.')); }
   };
   useEffect(() => { if (open && !status) fetchOfficeStatus().then(setStatus).catch(() => {}); }, [open, status]);
+  useEffect(() => {
+    if (open && officeSecret) officeFetch('/replies').then(j => setReplies(j.replies || [])).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status) + skillsBlock(skills) + thinkingBlock(thinking);
   const runBoard = async (t) => {
@@ -69,6 +73,9 @@ export default function BoardRoom({ alwaysOpen = false }) {
       setMessages([...spoken]);
       setMinutes([{ date: new Date().toISOString().slice(0, 10), topic: subject, body: transcriptOf(spoken) }, ...minutes].slice(0, 30));
       setDecisions([{ date: new Date().toISOString().slice(0, 10), topic: subject, state: 'pending' }, ...decisions].slice(0, 30));
+      if (officeSecret) {
+        try { await officeFetch('/inbox', { method: 'POST', body: JSON.stringify({ topic: subject, transcript: transcriptOf(spoken) }) }); } catch { /* Musa can still be told in chat */ }
+      }
     } catch {
       spoken.push({ name: 'Musa', emoji: '🧭', color: '#b91c1c', text: L('AI unavailable — check your key in Settings.', 'الذكاء غير متاح — تحقق من مفتاحك في الإعدادات.') });
       setMessages([...spoken]);
