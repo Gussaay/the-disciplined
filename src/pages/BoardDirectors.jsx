@@ -14,6 +14,8 @@ const MEMBERS = {
   instinct: { ar: 'غسان', emoji: '🦉', color: '#7c3aed' },
   omar: { ar: 'عمر', emoji: '✳️', color: '#d97706' },
   claude: { ar: 'عمر', emoji: '✳️', color: '#d97706' },
+  nadir: { ar: 'نادر', emoji: '♊', color: '#2563eb' },
+  gemini: { ar: 'نادر', emoji: '♊', color: '#2563eb' },
 };
 const who = (m) => MEMBERS[String(m.from || 'musa').toLowerCase()] || MEMBERS.musa;
 export default function BoardDirectors() {
@@ -80,7 +82,7 @@ export default function BoardDirectors() {
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg">👑</div>
         <div className="flex-1">
           <p className="font-extrabold">{L('Board of directors', 'اجتماع مجلس الإدارة')}</p>
-          <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر</p>
+          <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر، نادر</p>
         </div>
         <span title={L('Notifications on', 'الإشعارات شغالة')}>🔔</span>
       </header>
