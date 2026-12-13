@@ -25,10 +25,17 @@ export default function BoardDirectors() {
   const [officeSecret] = useStore('officeSecret', '');
   const bottomRef = useRef(null);
   const seenRef = useRef(0);
+  const firstLoadRef = useRef(true);
+  const [open, setOpen] = useState({});
   useEffect(() => {
     if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
   }, []);
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
+  useEffect(() => {
+    if (messages.length && firstLoadRef.current) {
+      firstLoadRef.current = false;
+      bottomRef.current?.scrollIntoView();
+    }
+  }, [messages]);
   useEffect(() => {
     if (!officeSecret) return undefined;
     const load = async () => {
@@ -101,7 +108,17 @@ export default function BoardDirectors() {
               <div className={`flex ${mine ? 'justify-start' : 'justify-end'}`}>
                 <div className="max-w-[85%] rounded-2xl p-3 shadow-sm" style={{ background: mine ? '#dcf8c6' : '#fff', color: '#111' }}>
                   {!mine && <p className="text-xs font-extrabold" style={{ color: member.color }}>{member.emoji} {member.ar}</p>}
-                  <p className="whitespace-pre-wrap text-sm leading-6">{m.text || ''}</p>
+                  <p className="whitespace-pre-wrap text-sm leading-6">
+                    {String(m.text || '').length > 300 && !open[i]
+                      ? `${String(m.text).slice(0, 300)}…`
+                      : m.text || ''}
+                  </p>
+                  {String(m.text || '').length > 300 && (
+                    <button className="text-xs font-bold" style={{ color: member.color }}
+                      onClick={() => setOpen(o => ({ ...o, [i]: !o[i] }))}>
+                      {open[i] ? L('Show less', 'إظهار أقل') : L('Read more', 'اقرأ المزيد')}
+                    </button>
+                  )}
                   <p className="mt-1 text-end text-[10px] opacity-50">
                     {d.toLocaleDateString('ar-EG')} · {d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
