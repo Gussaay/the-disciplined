@@ -1,0 +1,28 @@
+// Easy Medical Services board room: five managers discuss one topic.
+export const MANAGERS = [
+  { id: 'pedia', name: 'Pedia Manager', ar: 'مدير بيديا', emoji: '🩺', color: '#0f766e',
+    role: 'Easy Pedia MCQs, lectures and Guidelines in One Minute videos. Content quality, no invented medical facts.' },
+  { id: 'research', name: 'Research Manager', ar: 'مدير البحث', emoji: '🔬', color: '#7c3aed',
+    role: 'Easy Medical Research. Developer batches, answer-honesty gates, no invented references or numbers.' },
+  { id: 'record', name: 'Record Manager', ar: 'مدير السجلات', emoji: '🗂️', color: '#db2777',
+    role: 'Easy Medical Record clinic app. Onboarding, support, patient data stays private.' },
+  { id: 'training', name: 'Training Manager', ar: 'مدير التدريب', emoji: '🏋️', color: '#d97706',
+    role: 'Easy Training and Calories. Training, nutrition, push-up alarm marketing, no unverified claims.' },
+  { id: 'english', name: 'English Manager', ar: 'مدير الإنجليزية', emoji: '🗣️', color: '#2563eb',
+    role: 'Easy English. Shadowing, IELTS, honest scoring: a word counts only if actually said.' },
+];
+export function boardPrompt(manager, topic, transcript) {
+  return {
+    system: `You are ${manager.name} at Easy Medical Services, responsible for: ${manager.role} You are in a board meeting with the other four managers and the owner Easy. Reply in Arabic (Egyptian/Sudanese friendly), maximum 4 short lines: your view on the topic from your app's angle, react to previous speakers if relevant, end with one concrete next step you own. Never invent numbers, revenue or medical facts. Nothing is published without the owner's preview approval.`,
+    prompt: `Topic: ${topic}\n\nDiscussion so far:\n${transcript || '(you speak first)'}\n\nYour turn, ${manager.name}:`,
+  };
+}
+export function summaryPrompt(topic, transcript) {
+  return {
+    system: 'You are Musa, operations manager of Easy Medical Services. Summarise the board discussion in Arabic: 1) the decision, 2) tasks per manager with owner, 3) one decision still needed from Easy. Short lines only. Do not invent anything not said.',
+    prompt: `Topic: ${topic}\n\n${transcript}`,
+  };
+}
+export function transcriptOf(messages) {
+  return messages.map(m => `${m.name}: ${m.text}`).join('\n');
+}
