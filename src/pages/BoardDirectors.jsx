@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 
-// Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghayan
+// Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
 // (Instinct), Omar (Claude). WhatsApp-style, latest at bottom, date and
 // time on every message, notification for each new message.
 const SERVER = 'https://easy-office-180200171366.europe-west1.run.app';
 const MEMBERS = {
   qusay: { ar: 'د. قصي', emoji: '👨‍⚕️', color: '#0f766e' },
   musa: { ar: 'موسى', emoji: '🧭', color: '#0f766e' },
-  ghayan: { ar: 'غيان', emoji: '🦉', color: '#7c3aed' },
-  instinct: { ar: 'غيان', emoji: '🦉', color: '#7c3aed' },
+  ghassan: { ar: 'غسان', emoji: '🦉', color: '#7c3aed' },
+  instinct: { ar: 'غسان', emoji: '🦉', color: '#7c3aed' },
   omar: { ar: 'عمر', emoji: '✳️', color: '#d97706' },
   claude: { ar: 'عمر', emoji: '✳️', color: '#d97706' },
 };
@@ -80,7 +80,7 @@ export default function BoardDirectors() {
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg">👑</div>
         <div className="flex-1">
           <p className="font-extrabold">{L('Board of directors', 'اجتماع مجلس الإدارة')}</p>
-          <p className="text-xs opacity-80">د. قصي، موسى، غيان، عمر</p>
+          <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر</p>
         </div>
         <span title={L('Notifications on', 'الإشعارات شغالة')}>🔔</span>
       </header>
