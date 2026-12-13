@@ -46,6 +46,7 @@ export default function Office() {
       <div className="grid grid-cols-2 gap-2">
         <Link to="/office/chat" className="btn-primary text-center">💬 {L('Board chat', 'محادثة المجلس')}</Link>
         <Link to="/office/meet" className="btn-primary text-center">📹 {L('Board meeting', 'اجتماع المجلس')}</Link>
+        <Link to="/office/managers" className="btn-ghost text-center">👥 {L('Manage managers', 'إدارة المديرين')}</Link>
       </div>
       <BoardRoom alwaysOpen tab={tab} onTabChange={setTab} />
 

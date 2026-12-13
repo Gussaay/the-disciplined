@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
-import { MANAGERS } from '../lib/board';
-import { runDiscussion, speak } from '../lib/officeChat';
+import { activeManagers, speakAs } from '../lib/managers';
+import { runDiscussion } from '../lib/officeChat';
 
 // Google Meet-style board meeting (approved preview 2026-12-13):
 // tiles, speaking highlight, manager voices, Dr Qusay voice input.
@@ -16,6 +16,8 @@ export default function OfficeMeet() {
   const [seconds, setSeconds] = useState(0);
   const [camOn, setCamOn] = useState(false);
   const [officeSecret] = useStore('officeSecret', '');
+  const [customManagers] = useStore('officeManagers', []);
+  const MANAGERS = activeManagers(customManagers);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   useEffect(() => {
@@ -46,9 +48,9 @@ export default function OfficeMeet() {
       }).catch(() => {});
     }
     try {
-      await runDiscussion(topic, {
+      await runDiscussion(topic, { managers: MANAGERS,
         onTyping: setSpeaking,
-        onMessage: async (msg) => { setCaption(`${msg.ar}: ${msg.text}`); await speak(msg.text); },
+        onMessage: async (msg) => { setCaption(`${msg.ar}: ${msg.text}`); await speakAs(MANAGERS.find(m => m.name === msg.name), msg.text); },
       });
     } catch {
       setCaption(L('AI unavailable — check your key in Settings.', 'الذكاء غير متاح — تحقق من مفتاحك في الإعدادات.'));
@@ -68,7 +70,9 @@ export default function OfficeMeet() {
   const tile = (id, emoji, label, color) => (
     <div key={id} className="flex aspect-video flex-col items-center justify-center rounded-2xl"
       style={{ background: '#202124', outline: speaking?.id === id ? '3px solid #34a853' : 'none' }}>
-      <div className="flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ background: color }}>{emoji}</div>
+      {MANAGERS.find(m => m.id === id)?.photo
+        ? <img src={MANAGERS.find(m => m.id === id).photo} alt="" className="h-14 w-14 rounded-full object-cover" />
+        : <div className="flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ background: color }}>{emoji}</div>}
       <p className="mt-2 text-sm font-bold text-white">{label}</p>
       {speaking?.id === id && <p className="text-xs text-green-400">🎙️ {L('speaking', 'بيتكلم')}</p>}
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
-import { MANAGERS } from '../lib/board';
+import { activeManagers, speakAs } from '../lib/managers';
 import { runDiscussion } from '../lib/officeChat';
 
 // WhatsApp-style board chat (approved preview 2026-12-13).
@@ -14,6 +14,8 @@ export default function OfficeChat() {
   const [typing, setTyping] = useState(null);
   const [busy, setBusy] = useState(false);
   const [officeSecret] = useStore('officeSecret', '');
+  const [customManagers] = useStore('officeManagers', []);
+  const MANAGERS = activeManagers(customManagers);
   const [replies, setReplies] = useState([]);
   const bottomRef = useRef(null);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, typing, replies]);
@@ -38,7 +40,7 @@ export default function OfficeChat() {
       }).catch(() => {});
     }
     try {
-      await runDiscussion(topic, {
+      await runDiscussion(topic, { managers: MANAGERS,
         onTyping: setTyping,
         onMessage: (msg) => setMessages(m => [...m, msg]),
       });

@@ -2,9 +2,9 @@
 import { askAI } from './ai';
 import { MANAGERS, boardPrompt, transcriptOf } from './board';
 
-export async function runDiscussion(topic, { onMessage, onTyping, extra = '' } = {}) {
+export async function runDiscussion(topic, { onMessage, onTyping, extra = '', managers = MANAGERS } = {}) {
   const spoken = [];
-  for (const m of MANAGERS) {
+  for (const m of managers) {
     onTyping && onTyping(m);
     const p = boardPrompt(m, topic, transcriptOf(spoken));
     const text = await askAI({ system: p.system + extra, prompt: p.prompt });

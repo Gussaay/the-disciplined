@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useLang } from '../i18n';
+import { useStore } from '../hooks/useStore';
+import { effectiveManagers, newManager, speakAs } from '../lib/managers';
+
+// Manager administration (approved 2026-12-13): names, pictures,
+// instructions, voice type from device voice list, pitch, rate, on/off.
+const COLORS = ['#0f766e', '#7c3aed', '#db2777', '#d97706', '#2563eb', '#b91c1c', '#15803d', '#334155'];
+const EMOJIS = ['🩺', '🔬', '🗂️', '🏋️', '🗣️', '🧑‍💼', '👩‍💼', '👨‍💼', '🦉', '🤖'];
+export default function OfficeManagers() {
+  const { L } = useLang();
+  const [custom, setCustom] = useStore('officeManagers', []);
+  const [voices, setVoices] = useState([]);
+  const managers = effectiveManagers(custom);
+  useEffect(() => {
+    const load = () => setVoices(window.speechSynthesis?.getVoices() || []);
+    load();
+    window.speechSynthesis?.addEventListener?.('voiceschanged', load);
+    return () => window.speechSynthesis?.removeEventListener?.('voiceschanged', load);
+  }, []);
+  const update = (id, patch) => setCustom(managers.map(m => (m.id === id ? { ...m, ...patch } : m)));
+  const photo = (id, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => update(id, { photo: String(reader.result) });
+    reader.readAsDataURL(file);
+  };
+  return (
+    <div className="space-y-3">
+      <header className="card flex items-center gap-3 p-4">
+        <Link to="/office" className="text-xl">→</Link>
+        <div className="flex-1">
+          <h1 className="text-lg font-extrabold">{L('Manager administration', 'إدارة المديرين')}</h1>
+          <p className="text-sm opacity-70">{L('Names, pictures, instructions and voices — saved and synced.', 'الأسماء والصور والتعليمات والأصوات — تتحفظ وتتزامن.')}</p>
+        </div>
+        <button className="btn-primary" onClick={() => setCustom([...managers, newManager()])}>＋ {L('Manager', 'مدير')}</button>
+      </header>
+      {managers.map(m => (
+        <section key={m.id} className="card space-y-3 p-4">
+          <div className="flex items-center gap-3">
+            {m.photo
+              ? <img src={m.photo} alt="" className="h-14 w-14 rounded-full object-cover" />
+              : <div className="flex h-14 w-14 items-center justify-center rounded-full text-2xl" style={{ background: m.color }}>{m.emoji}</div>}
+            <div className="flex-1">
+              <p className="font-extrabold">{m.ar}</p>
+              <p className="text-sm opacity-70">{m.name}</p>
+            </div>
+            <label className="flex items-center gap-1 text-sm">
+              <input type="checkbox" checked={m.enabled !== false} onChange={(e) => update(m.id, { enabled: e.target.checked })} />
+              {L('Active', 'نشط')}
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input className="input" value={m.ar} onChange={(e) => update(m.id, { ar: e.target.value })} placeholder={L('Arabic name', 'الاسم بالعربي')} />
+            <input className="input" value={m.name} onChange={(e) => update(m.id, { name: e.target.value })} placeholder="English name" />
+          </div>
+          <textarea className="input w-full" rows={3} value={m.role || ''} onChange={(e) => update(m.id, { role: e.target.value })}
+            placeholder={L('Role and instructions…', 'المنصب والتعليمات…')} />
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="btn-ghost cursor-pointer">🖼️ {L('Picture', 'صورة')}
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => photo(m.id, e.target.files?.[0])} />
+            </label>
+            {m.photo && <button className="btn-ghost" onClick={() => update(m.id, { photo: '' })}>✕</button>}
+            {EMOJIS.map(e => (
+              <button key={e} className="text-xl" style={m.emoji === e ? { outline: '2px solid #0f766e', borderRadius: 8 } : undefined}
+                onClick={() => update(m.id, { emoji: e })}>{e}</button>
+            ))}
+            {COLORS.map(c => (
+              <button key={c} className="h-7 w-7 rounded-full" style={{ background: c, outline: m.color === c ? '3px solid #111' : 'none' }}
+                onClick={() => update(m.id, { color: c })} />
+            ))}
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-bold">🎙️ {L('Voice type', 'نوع الصوت')}</label>
+            <div className="flex gap-2">
+              <select className="input flex-1" value={m.voiceName || ''} onChange={(e) => update(m.id, { voiceName: e.target.value })}>
+                <option value="">{L('Device default Arabic voice', 'صوت الجهاز الافتراضي')}</option>
+                {voices.map(v => <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>)}
+              </select>
+              <button className="btn-ghost" onClick={() => speakAs(m, `أهلاً دكتور قصي، أنا ${m.ar}`)}>▶️ {L('Test', 'تجربة')}</button>
+            </div>
+            <label className="block text-sm">{L('Pitch', 'درجة الصوت')}: {Number(m.pitch ?? 1).toFixed(1)}
+              <input type="range" min="0.5" max="1.8" step="0.1" className="w-full" value={m.pitch ?? 1}
+                onChange={(e) => update(m.id, { pitch: Number(e.target.value) })} />
+            </label>
+            <label className="block text-sm">{L('Speed', 'السرعة')}: {Number(m.rate ?? 1).toFixed(1)}
+              <input type="range" min="0.6" max="1.6" step="0.1" className="w-full" value={m.rate ?? 1}
+                onChange={(e) => update(m.id, { rate: Number(e.target.value) })} />
+            </label>
+          </div>
+          <button className="text-sm font-bold text-red-600" onClick={() => setCustom(managers.filter(x => x.id !== m.id))}>
+            🗑️ {L('Delete manager', 'حذف المدير')}
+          </button>
+        </section>
+      ))}
+      <button className="btn-ghost w-full" onClick={() => setCustom([])}>↩️ {L('Restore default managers', 'استعادة المديرين الافتراضيين')}</button>
+    </div>
+  );
+}
