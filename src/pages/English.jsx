@@ -26,6 +26,7 @@ import { asArray, useContent } from '../lib/content';
 import { shadowPerformance } from '../lib/shadow';
 import { removeDifficultLine } from '../lib/difficult';
 import { todaysPractice } from '../lib/coach';
+import { weeklyReport, levelReadiness } from '../lib/weeklyReport';
 
 // The IELTS section carries its own data files (units, passages,
 // charts), so it loads as its own chunk only when the tab is opened.
@@ -560,6 +561,8 @@ function Progress({ english, setEnglish }) {
     .map((s) => ({ title: pick(s.title), level: s.level, perf: shadowPerformance(book, s.id, (s.sentences || []).length) }))
     .filter((r) => r.perf.attempted > 0)
     .sort((a, b) => b.perf.passed - a.perf.passed || b.perf.avg - a.perf.avg);
+  const report = weeklyReport(english.log, today);
+  const readiness = levelReadiness([...videoRows, ...storyRows], english.level);
   const perfRow = (r) => (
     <div key={r.title} className="flex items-center gap-3 py-2">
       <span className="chip shrink-0" style={{ background: '#4B5FC4', color: '#fff' }}>{r.level}</span>
@@ -576,6 +579,20 @@ function Progress({ english, setEnglish }) {
   );
   return (
     <>
+      <div className="card" style={{ background: 'linear-gradient(135deg,#4B5FC4,#2F7D4F)', color: '#fff' }}>
+        <p className="font-bold">{L('📋 Your week', '📋 أسبوعك')}</p>
+        <p className="mt-1 text-sm opacity-95">
+          {L(`${report.thisWeek.minutes} min over ${report.thisWeek.activeDays} active days`, `${report.thisWeek.minutes} دقيقة في ${report.thisWeek.activeDays} أيام نشطة`)}
+          {report.delta != null && L(` · ${report.delta >= 0 ? '▲' : '▼'} ${Math.abs(report.delta)}% vs last week`, ` · ${report.delta >= 0 ? '▲' : '▼'} ${Math.abs(report.delta)}٪ عن الأسبوع الماضي`)}
+        </p>
+        {readiness.total > 0 && (
+          <p className="mt-1 text-sm opacity-95">
+            {readiness.ready
+              ? L(`🎓 Level ${readiness.level}: ${readiness.pct}% of lines passed — ready for the level final!`, `🎓 المستوى ${readiness.level}: نجحت في ${readiness.pct}٪ من السطور — جاهز لامتحان المستوى!`)
+              : L(`🎓 Level ${readiness.level}: ${readiness.pct}% of lines passed — ${readiness.remaining} more lines to be final-ready (80%).`, `🎓 المستوى ${readiness.level}: نجحت في ${readiness.pct}٪ من السطور — باقي ${readiness.remaining} سطراً للجاهزية لامتحان المستوى (80٪).`)}
+          </p>
+        )}
+      </div>
       <div className="grid grid-cols-2 gap-2 text-center">
         {[
           [studyStreak(english.log, today), L('day streak', 'أيام متتالية'), true],
