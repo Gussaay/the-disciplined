@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import BoardRoom from '../components/BoardRoom';
@@ -8,6 +9,7 @@ import { MANAGERS } from '../lib/board';
 // minutes, apps, more — arranged inside BoardRoom tabs.
 export default function Office() {
   const { L } = useLang();
+  const [tab, setTab] = useState('board');
   return (
     <div className="space-y-4 p-4">
       <header className="card p-5" style={{ background: 'linear-gradient(135deg,#0f766e,#134e4a)', color: '#fff' }}>
@@ -26,21 +28,22 @@ export default function Office() {
 
       <nav className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
         {[
-          ['🏛️', L('Board room', 'غرفة المجلس')],
-          ['👥', L('Managers', 'مكاتب المديرين')],
-          ['🔁', L('Routines', 'الروتين')],
-          ['🧠', L('Memory', 'الذاكرة')],
-          ['📝', L('Minutes', 'المحاضر')],
-          ['⚖️', L('Decisions', 'القرارات')],
-        ].map(([icon, label]) => (
-          <div key={label} className="card p-3">
+          ['board', '🏛️', L('Board room', 'غرفة المجلس')],
+          ['chat', '👥', L('Managers', 'مكاتب المديرين')],
+          ['routines', '🔁', L('Routines', 'الروتين')],
+          ['memory', '🧠', L('Memory', 'الذاكرة')],
+          ['minutes', '📝', L('Minutes', 'المحاضر')],
+          ['more', '⚖️', L('Decisions', 'القرارات')],
+        ].map(([id, icon, label]) => (
+          <button key={id} onClick={() => setTab(id)}
+            className="card p-3" style={tab === id ? { outline: '2px solid #0f766e' } : undefined}>
             <div className="text-xl">{icon}</div>
             <div className="mt-1">{label}</div>
-          </div>
+          </button>
         ))}
       </nav>
 
-      <BoardRoom alwaysOpen />
+      <BoardRoom alwaysOpen tab={tab} onTabChange={setTab} />
 
       <Link to="/" className="btn-ghost block text-center">{L('Back to The Disciplined', 'رجوع إلى The Disciplined')}</Link>
     </div>

@@ -10,10 +10,12 @@ import { TEMPLATES, SKILLS, skillsBlock, thinkingBlock } from '../lib/officeExtr
 // features in one place — board room, manager chats, chief of staff,
 // routines, shared memory, saved minutes (artifacts), apps status.
 const EMPTY = [];
-export default function BoardRoom({ alwaysOpen = false }) {
+export default function BoardRoom({ alwaysOpen = false, tab: tabProp, onTabChange }) {
   const { L } = useLang();
   const [open, setOpen] = useState(alwaysOpen);
-  const [tab, setTab] = useState('board');
+  const [tabState, setTabState] = useState('board');
+  const tab = tabProp || tabState;
+  const setTab = (t) => { setTabState(t); onTabChange && onTabChange(t); };
   const [topic, setTopic] = useState('');
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState('');
