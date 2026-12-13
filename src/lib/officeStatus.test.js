@@ -5,7 +5,7 @@ import { daysAgo, statusBlock, fetchOfficeStatus } from './officeStatus.js';
 test('daysAgo and status block', () => {
   assert.equal(daysAgo(new Date(Date.now() - 2 * 86400000).toISOString()), 2);
   const b = statusBlock({ pedia: { siteUp: true, lastPush: new Date().toISOString(), openIssues: 3 } });
-  assert.match(b, /pedia: site up, last code push today, open issues 3/);
+  assert.match(b, /pedia: site up, live version unknown, last code push today, open issues 3/);
 });
 test('fetch status with stub', async () => {
   const stub = async (url) => url.includes('api.github.com')
