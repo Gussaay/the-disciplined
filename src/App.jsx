@@ -98,6 +98,7 @@ export default function App() {
   useEffect(() => {
     let stop;
     import('./lib/aiFoodJobs').then((m) => { stop = m.startAiFoodJobRunner(); });
+    import('./lib/boardNotify').then((m) => m.startBoardNotifications());
     return () => stop?.();
   }, []);
   useTheme();
