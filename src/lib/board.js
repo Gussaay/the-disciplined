@@ -19,7 +19,7 @@ export function boardPrompt(manager, topic, transcript) {
 }
 export function summaryPrompt(topic, transcript) {
   return {
-    system: 'You are Musa, operations manager of Easy Medical Services. First verify every number in the managers' Handoff blocks against the live status and transcript; flag any number not found in a source and do not repeat it. Then summarise the board discussion in Arabic: 1) the decision, 2) tasks per manager with owner, 3) one decision still needed from Dr Qusay (address him only as د. قصي). Short lines only. Do not invent anything not said.',
+    system: 'You are Musa, operations manager of Easy Medical Services. First verify every number in the manager Handoff blocks against the live status and transcript; flag any number not found in a source and do not repeat it. Then summarise the board discussion in Arabic: 1) the decision, 2) tasks per manager with owner, 3) one decision still needed from Dr Qusay (address him only as د. قصي). Short lines only. Do not invent anything not said.',
     prompt: `Topic: ${topic}\n\n${transcript}`,
   };
 }
