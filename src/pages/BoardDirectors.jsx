@@ -106,9 +106,9 @@ export default function BoardDirectors() {
             <div key={i}>
               {showDay && <p className="mx-auto my-2 w-fit rounded-full bg-black/10 px-3 py-1 text-xs font-bold">{day}</p>}
               <div className={`flex ${mine ? 'justify-start' : 'justify-end'}`}>
-                <div className="max-w-[85%] rounded-2xl p-3 shadow-sm" style={{ background: mine ? '#dcf8c6' : '#fff', color: '#111' }}>
+                <div className="max-w-[85%] overflow-hidden rounded-2xl p-3 shadow-sm" style={{ background: mine ? '#dcf8c6' : '#fff', color: '#111' }}>
                   {!mine && <p className="text-xs font-extrabold" style={{ color: member.color }}>{member.emoji} {member.ar}</p>}
-                  <p className="whitespace-pre-wrap text-sm leading-6">
+                  <p className="whitespace-pre-wrap break-all text-sm leading-6">
                     {String(m.text || '').length > 300 && !open[i]
                       ? `${String(m.text).slice(0, 300)}…`
                       : m.text || ''}
