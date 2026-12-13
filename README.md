@@ -337,3 +337,99 @@ Claude read the log against the code and answer on the issue, using the
 Claude Code, signed in to your Claude plan). Without it, `GEMINI_API_KEY` is
 used. Comment `@claude …` on the issue to ask a follow-up. Only the repository
 owner's issues and comments start it.
+
+## Code work log — 2026-12-13 (Dr Qusay / Musa)
+
+Everything below was built, tested and published on 2026-12-13 after a
+preview image approved by Dr Qusay. Test suite after this work: **303/303**
+(`npm test`, node:test), production build clean
+(`node node_modules/vite/bin/vite.js build`).
+
+### English — Perfect Talk additions (`src/components/EnglishExtras.jsx`)
+- Pronunciation coach: 9 chapters, American/British text-to-speech.
+- Core 4000 words: first 4 units, Arabic meaning, example, Know button,
+  progress saved.
+- Writing course A1–C2 with AI correction (meaning preserved).
+- Live radio (SomaFM streams).
+- Timed IELTS mock: real section timings, raw score → predicted band.
+
+### English — Grammarly-style check (`src/lib/grammar.js`, `GrammarCheck`)
+- AI returns JSON issues; wavy underlines: red grammar, blue clarity,
+  purple tone. Correction cards with Arabic reason, Accept applies the
+  fix in the text, Dismiss removes the card.
+- Writing score /100, tone goals (academic/formal/friendly),
+  rephrase ×3 (meaning and numbers unchanged), medical terms exempt.
+- Language editing only — never a detector-beating humanizer.
+
+### English — weekly report (`src/lib/weeklyReport.js`)
+- Last-7-days minutes, active days, change vs previous week; level
+  readiness = share of successful shadowing lines, lines left to 80%.
+
+### Prayer — Sakina-inspired additions (`src/components/SakinaExtras.jsx`)
+- Adhan-ago line with iqama countdown (5–30 min, stored `iqamaMins`).
+- Sajda verses collection (15 locations), zakat calculator
+  (cash/gold/silver minus debts, 2.5%, nisab and hawl notes).
+- Gold bookmark ribbon in Quran, Hisn al-Muslim source subtitle in Azkar.
+- Sakina has no licence: ideas only, no code or data copied.
+
+### Easy Medical Services office (`/office`, `src/pages/Office.jsx`,
+`src/components/BoardRoom.jsx`, `src/lib/board.js`)
+A separate administration page for Dr Qusay's five apps, with the
+OpenBot feature set in one place:
+- **Board room**: five manager personas (Pedia, Research, Record,
+  Training, English) discuss one topic in turn, each seeing the
+  transcript so far; Musa's summary closes with decision, tasks and
+  the decision needed from Dr Qusay.
+- **Managers**: one-to-one chat with any manager or the Chief of Staff.
+- **Routines**: saved recurring meeting topics, run with one tap.
+- **Memory**: shared facts every manager knows in every meeting/chat.
+- **Minutes**: every meeting auto-saved (date, topic, full transcript),
+  share/copy button.
+- **Apps**: live status per app — site up/down, live version and
+  release notes from `/latest/update.json`, last GitHub push, open
+  issues (`src/lib/officeStatus.js`, read-only, no keys). The live
+  status is injected into board and chat prompts.
+- **More**: meeting templates, skill toggles (concise, numbers-only,
+  devil's advocate, actionable tasks), thinking depth, AI usage
+  counter, human-approval gate (approve/reject decisions)
+  (`src/lib/officeExtras.js`).
+- Office data syncs to Firebase cloud backup (`SYNC_KEYS` in
+  `src/lib/store.js`): memory, routines, minutes, decisions, skills,
+  thinking, usage, office secret.
+
+### Office mailbox server (`office-server/`, Cloud Run)
+- `office-server/server.js`: zero-dependency Node server, mailbox
+  between the Office page and Musa. Endpoints: `GET /health`,
+  `POST/GET /inbox` (minutes and decisions from the office),
+  `POST/GET /replies` (Musa's replies). Protected by the
+  `x-office-secret` header (`OFFICE_SECRET` env var); CORS enabled.
+- Deployed by Dr Qusay on Cloud Run, project `disciplined-3e309`,
+  region `europe-west1`:
+  `https://easy-office-180200171366.europe-west1.run.app`
+- The Office page auto-sends each meeting's minutes to `/inbox` and
+  auto-fetches `/replies` on open — no button press needed. Musa reads
+  and replies directly using the secret held in the Secure Vault
+  (custom connector `custom.easy-office`); the secret never appears
+  in chat, code or this README.
+- Known limit: mailbox storage is in-memory; a cold restart clears it.
+  Originals stay in the app and in Firebase sync, so nothing is lost.
+
+### Deploying the office server again
+```
+cd office-server
+gcloud run deploy easy-office --source . --region europe-west1 \
+  --allow-unauthenticated --set-env-vars OFFICE_SECRET=<secret>
+```
+Run it from inside `office-server/` — deploying from the repo root
+fails the build.
+
+## Repository map (2026-12-13)
+
+- `src/pages/` — 34 screens, including `Office.jsx` (administration).
+- `src/components/` — 46 components, including `BoardRoom.jsx`,
+  `EnglishExtras.jsx`, `SakinaExtras.jsx`, `Companion.jsx`,
+  `UnifiedFoodSearch.jsx`, `ShadowPractice.jsx`.
+- `src/lib/` — logic with unit tests beside it; newest modules:
+  `board.js`, `grammar.js`, `officeExtras.js`, `officeStatus.js`,
+  `weeklyReport.js`.
+- `office-server/` — Cloud Run mailbox server (see above).
