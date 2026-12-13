@@ -9,6 +9,7 @@ const send = (res, code, obj) => { res.writeHead(code, {'content-type':'applicat
 createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   if (req.url === '/health') return send(res, 200, { ok: true, service: 'easy-office' });
+  if (req.url === '/signal') return send(res, 200, { inbox: inbox.length, latest: inbox.length ? inbox[inbox.length-1].at : null });
   if (!secret || req.headers['x-office-secret'] !== secret) return send(res, 401, { error: 'unauthorized' });
   let body = '';
   for await (const chunk of req) body += chunk;
