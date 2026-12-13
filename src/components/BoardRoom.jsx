@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { askAI, aiAvailable } from '../lib/ai';
 import { MANAGERS, boardPrompt, summaryPrompt, transcriptOf } from '../lib/board';
+import { fetchOfficeStatus, statusBlock, daysAgo } from '../lib/officeStatus';
 
 // Easy Medical Services office (approved 2026-12-13): OpenBot-style
 // features in one place — board room, manager chats, chief of staff,
@@ -23,8 +24,10 @@ export default function BoardRoom() {
   const [routines, setRoutines] = useStore('officeRoutines', EMPTY);
   const [routineText, setRoutineText] = useState('');
   const [minutes, setMinutes] = useStore('officeMinutes', EMPTY);
+  const [status, setStatus] = useState(null);
+  useEffect(() => { if (open && !status) fetchOfficeStatus().then(setStatus).catch(() => {}); }, [open, status]);
 
-  const memBlock = memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '';
+  const memBlock = (memory.length ? `\nShared office memory:\n- ${memory.join('\n- ')}` : '') + statusBlock(status);
   const runBoard = async (t) => {
     const subject = (t || topic).trim();
     if (!subject || busy) return;
@@ -182,6 +185,13 @@ export default function BoardRoom() {
                 <div key={m.id} className="rounded-xl bg-brand-900/5 p-3 dark:bg-white/5">
                   <b style={{ color: m.color }}>{m.emoji} {m.ar}</b>
                   <p className="muted mt-1">{m.role}</p>
+                  {status?.[m.id] && (
+                    <p className="mt-1 font-bold">
+                      {status[m.id].siteUp ? '🟢 ' + L('Site up', 'الموقع شغال') : '🔴 ' + L('Site down', 'الموقع واقع')}
+                      {' · '}{L('last push', 'آخر تحديث كود')}: {daysAgo(status[m.id].lastPush) === 0 ? L('today', 'النهارده') : `${daysAgo(status[m.id].lastPush)} ${L('day(s) ago', 'يوم')}`}
+                      {' · '}{L('open issues', 'قضايا مفتوحة')}: {status[m.id].openIssues ?? '—'}
+                    </p>
+                  )}
                 </div>
               ))}
               <p className="muted">{L('Connected tools (GitHub, Gmail, Drive) live with Musa; managers plan and report here, Musa executes and verifies.', 'الأدوات المتصلة (GitHub وGmail وDrive) عند موسى؛ المديرون يخططون ويقررون هنا، وموسى ينفذ ويتحقق.')}</p>
