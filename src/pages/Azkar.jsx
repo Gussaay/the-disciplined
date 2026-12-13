@@ -168,7 +168,7 @@ export default function Azkar() {
   }
 
   return (
-    <Page title={L('Azkar', 'الأذكار')} subtitle={L('From Hisn al-Muslim', 'من حصن المسلم')} back="/prayer">
+    <Page title={L('Azkar', 'الأذكار')} subtitle={L('From Hisn al-Muslim — every collection with its source', 'من حصن المسلم — كل مجموعة بمصدرها')} back="/prayer">
       <Tasbih />
       <Section title={L('Every day', 'كل يوم')}>
         <div className="grid grid-cols-2 gap-2">

@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { Field, Page, Section, Sheet, useToast } from '../components/ui';
 import QuickAddButton from '../components/QuickAdd';
+import { AdhanAgo, SajdaVerses, ZakatCalculator } from '../components/SakinaExtras';
 import {
   CITIES, DEFAULT_PLACE, METHODS, PRAYERS, countdown, daySummary, prayerNow, prayerStreak, prayerTimes, qiblaDirection, weekSummary,
 } from '../lib/prayer';
@@ -121,6 +122,9 @@ export default function Prayer() {
         </div>
       )}
 
+      {isToday && <AdhanAgo times={todayTimes} now={now} />}
+      <SajdaVerses />
+      <ZakatCalculator />
       <div className="flex items-center justify-between">
         <button className="btn-ghost !px-3" aria-label={L('Previous day', 'اليوم السابق')} onClick={() => setDay(addDays(day, -1))}>
           <ChevronLeft className="flip-rtl" />

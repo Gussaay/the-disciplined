@@ -41,7 +41,8 @@ export default function Quran() {
           <Segmented value={goal} onChange={(g) => setQuran({ ...quran, goal: g })} options={[10, 20, 50, 100].map((n) => ({ value: n, label: String(n) }))} />
         </div>
         {last && (
-          <Link to={`/prayer/quran/${quran.last.s}`} className="btn-primary w-full">
+          <Link to={`/prayer/quran/${quran.last.s}`} className="relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-l from-brand-700 to-brand-900 px-4 py-3 font-extrabold text-white">
+            <span className="absolute -top-1 end-4 rounded-b-lg bg-gold-400 px-2 pb-2 pt-1 text-[11px] font-extrabold text-brand-900">🔖 {L('I stopped here', 'وقفتي هنا')}</span>
             <Bookmark size={18} />
             {L(`Continue: ${last.tr}, verse ${quran.last.a}`, `تابع: سورة ${last.name}، الآية ${quran.last.a}`)}
           </Link>
