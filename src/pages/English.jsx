@@ -18,6 +18,7 @@ import Stories from '../components/Stories';
 import WordsBankSection from '../components/WordsBank';
 import Speaking from '../components/Speaking';
 import OwnText from '../components/OwnText';
+import { PronunciationCoach, Core4000, WritingCourse, LiveRadio, IeltsTimedMock } from '../components/EnglishExtras';
 import { correctionPrompt, readCorrection, tutorSystem } from '../lib/aiPrompts';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { STORIES } from '../data/stories';
@@ -735,6 +736,10 @@ export default function English() {
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
               { value: 'progress', label: L('Progress', 'التقدم'), icon: '📈' },
+              { value: 'pronounce', label: L('Pronounce', 'النطق'), icon: '🎙️' },
+              { value: 'core4000', label: L('Core 4000', 'الأساسية'), icon: '📚' },
+              { value: 'writing', label: L('Writing', 'الكتابة'), icon: '✍️' },
+              { value: 'radio', label: L('Radio', 'الراديو'), icon: '📻' },
             ].map((t) => (
               <button
                 key={t.value}
@@ -767,10 +772,17 @@ export default function English() {
           )}
           {tab === 'speak' && <Speaking english={english} />}
           {tab === 'ielts' && (
-            <Suspense fallback={<SkeletonCard lines={3} />}>
-              <Ielts english={english} />
-            </Suspense>
+            <>
+              <IeltsTimedMock />
+              <Suspense fallback={<SkeletonCard lines={3} />}>
+                <Ielts english={english} />
+              </Suspense>
+            </>
           )}
+          {tab === 'pronounce' && <PronunciationCoach />}
+          {tab === 'core4000' && <Core4000 />}
+          {tab === 'writing' && <WritingCourse />}
+          {tab === 'radio' && <LiveRadio />}
           {tab === 'words' && (
             <>
               <Words english={english} setEnglish={setEnglish} />
