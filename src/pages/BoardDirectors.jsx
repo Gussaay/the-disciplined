@@ -23,6 +23,7 @@ export default function BoardDirectors() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [officeSecret] = useStore('officeSecret', '');
+  const [archive, setArchive] = useStore('boardArchive', []);
   const bottomRef = useRef(null);
   const seenRef = useRef(0);
   const firstLoadRef = useRef(true);
@@ -36,6 +37,7 @@ export default function BoardDirectors() {
       bottomRef.current?.scrollIntoView();
     }
   }, [messages]);
+  useEffect(() => { if (archive?.length) setMessages(archive); }, []);
   useEffect(() => {
     if (!officeSecret) return undefined;
     const load = async () => {
@@ -55,7 +57,12 @@ export default function BoardDirectors() {
           new Notification(`اجتماع مجلس الإدارة — ${who(last).ar}`, { body: String(last.text || '').slice(0, 120) });
         }
         seenRef.current = all.length;
-        setMessages(all);
+        setArchive(prev => {
+          const map = new Map([...(prev || []), ...all].map(m => [`${m.at}|${m.from}|${m.text}`, m]));
+          const merged = [...map.values()].sort((a, b) => new Date(a.at) - new Date(b.at));
+          setMessages(merged);
+          return merged.slice(-500);
+        });
       } catch { /* keep last */ }
     };
     load();
@@ -94,14 +101,21 @@ export default function BoardDirectors() {
   let lastDay = '';
   return (
     <div className="flex min-h-[85vh] flex-col pb-24">
-      <header className="sticky top-0 z-10 flex items-center gap-3 p-3 text-white" style={{ background: '#075e54' }}>
+      <header className="sticky top-0 z-10 flex items-center gap-3 p-3 text-white" style={{ background: 'linear-gradient(135deg,#064e3b,#0f766e)' }}>
         <Link to="/office" className="text-xl">→</Link>
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-lg">👑</div>
         <div className="flex-1">
           <p className="font-extrabold">{L('Board of directors', 'اجتماع مجلس الإدارة')}</p>
           <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر، نادر</p>
         </div>
-        <span title={L('Notifications on', 'الإشعارات شغالة')}>🔔</span>
+        <button className="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-black" onClick={async () => {
+          const topic = input.trim() || L('Board meeting now', 'اجتماع مجلس الإدارة الآن');
+          setInput('');
+          await fetch(`${SERVER}/inbox`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
+            body: JSON.stringify({ type: 'meeting-start', topic, at: new Date().toISOString() }) }).catch(() => {});
+          await fetch(`${SERVER}/inbox`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
+            body: JSON.stringify({ type: 'board', from: 'qusay', text: `📣 ${topic}`, at: new Date().toISOString() }) }).catch(() => {});
+        }}>{L('Start meeting', 'ابدأ اجتماع')}</button>
       </header>
       <div className="flex-1 space-y-2 p-3" style={{ background: 'rgba(0,0,0,0.03)' }}>
         {!officeSecret && <p className="text-sm">{L('Set the office secret in Office → More first.', 'حط كلمة سر المكتب في المكتب ← المزيد أولاً.')}</p>}
@@ -116,7 +130,7 @@ export default function BoardDirectors() {
             <div key={i}>
               {showDay && <p className="mx-auto my-2 w-fit rounded-full bg-black/10 px-3 py-1 text-xs font-bold">{day}</p>}
               <div className={`flex ${mine ? 'justify-start' : 'justify-end'}`}>
-                <div className="max-w-[85%] overflow-hidden rounded-2xl p-3 shadow-sm" style={{ background: mine ? '#dcf8c6' : '#fff', color: '#111' }}>
+                <div className="max-w-[85%] overflow-hidden rounded-2xl p-3 shadow-sm" style={{ background: mine ? '#d1fae5' : '#fff', border: '1px solid rgba(0,0,0,0.06)', color: '#111' }}>
                   {!mine && <p className="text-xs font-extrabold" style={{ color: member.color }}>{member.emoji} {member.ar}</p>}
                   <p className="whitespace-pre-wrap break-all text-sm leading-6">
                     {String(m.text || '').length > 300 && !open[i]
@@ -144,7 +158,7 @@ export default function BoardDirectors() {
         <button className="btn-ghost" onClick={voice}>🎤</button>
         <input className="input flex-1 rounded-full" value={input} onChange={(e) => setInput(e.target.value)}
           placeholder={L('Message the board…', 'رسالة لمجلس الإدارة…')} onKeyDown={(e) => e.key === 'Enter' && send()} />
-        <button className="flex h-11 w-11 items-center justify-center rounded-full text-white" style={{ background: '#075e54' }}
+        <button className="flex h-11 w-11 items-center justify-center rounded-full text-white" style={{ background: 'linear-gradient(135deg,#064e3b,#0f766e)' }}
           disabled={!input.trim()} onClick={send}>➤</button>
       </div>
     </div>
