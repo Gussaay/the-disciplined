@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
+import { runDiscussion } from '../lib/officeChat';
+import { activeManagers } from '../lib/managers';
+import { fetchOfficeStatus, statusBlock } from '../lib/officeStatus';
 
 // Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
 // (Instinct), Omar (Claude). WhatsApp-style, latest at bottom, date and
@@ -24,6 +27,9 @@ export default function BoardDirectors() {
   const [input, setInput] = useState('');
   const [officeSecret] = useStore('officeSecret', '');
   const [archive, setArchive] = useStore('boardArchive', []);
+  const [customManagers] = useStore('officeManagers', []);
+  const [agentMemory, setAgentMemory] = useStore('agentMemory', {});
+  const [running, setRunning] = useState(false);
   const bottomRef = useRef(null);
   const seenRef = useRef(0);
   const firstLoadRef = useRef(true);
@@ -108,14 +114,24 @@ export default function BoardDirectors() {
           <p className="font-extrabold">{L('Board of directors', 'اجتماع مجلس الإدارة')}</p>
           <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر، نادر</p>
         </div>
-        <button className="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-black" onClick={async () => {
+        <button disabled={running} className="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-black" onClick={async () => {
           const topic = input.trim() || L('Board meeting now', 'اجتماع مجلس الإدارة الآن');
-          setInput('');
-          await fetch(`${SERVER}/inbox`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
-            body: JSON.stringify({ type: 'meeting-start', topic, at: new Date().toISOString() }) }).catch(() => {});
-          await fetch(`${SERVER}/inbox`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
-            body: JSON.stringify({ type: 'board', from: 'qusay', text: `📣 ${topic}`, at: new Date().toISOString() }) }).catch(() => {});
-        }}>{L('Start meeting', 'ابدأ اجتماع')}</button>
+          setInput(''); setRunning(true);
+          const post = async (from, text) => {
+            const msg = { type: 'board', from, text, at: new Date().toISOString() };
+            setMessages(m => [...m, msg]);
+            setArchive(prev => [...(prev || []), msg].slice(-500));
+            await fetch(`${SERVER}/inbox`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret }, body: JSON.stringify(msg) }).catch(() => {});
+          };
+          await post('qusay', `📣 ${topic}`);
+          let extra = '';
+          try { extra = statusBlock(await fetchOfficeStatus()); } catch { /* no live status */ }
+          const memoryBlock = Object.entries(agentMemory || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
+          await runDiscussion(topic, { managers: activeManagers(customManagers), extra: ` Live status (code-computed, use only these numbers): ${extra} Agent memory: ${memoryBlock}`,
+            onMessage: async (msg) => { await post(msg.name?.toLowerCase() || 'musa', msg.text);
+              setAgentMemory(prev => ({ ...(prev || {}), [msg.ar]: String(msg.text).slice(0, 300) })); } });
+          setRunning(false);
+        }}>{running ? L('Meeting running…', 'الاجتماع شغال…') : L('Start meeting', 'ابدأ اجتماع')}</button>
       </header>
       <div className="flex-1 space-y-2 p-3" style={{ background: 'rgba(0,0,0,0.03)' }}>
         {!officeSecret && <p className="text-sm">{L('Set the office secret in Office → More first.', 'حط كلمة سر المكتب في المكتب ← المزيد أولاً.')}</p>}
