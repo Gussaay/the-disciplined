@@ -73,6 +73,16 @@ export default function BoardDirectors() {
       body: JSON.stringify({ type: 'board', from: 'qusay', text, at: new Date().toISOString() }),
     }).catch(() => {});
   };
+  const remove = async (m) => {
+    if (!officeSecret || !window.confirm(L('Delete this message?', 'تمسح الرسالة دي؟'))) return;
+    setMessages(list => list.filter(x => !(x.at === m.at && x.text === m.text)));
+    const path = String(m.from || '').toLowerCase() === 'qusay' ? '/inbox' : '/replies';
+    await fetch(`${SERVER}${path}`, {
+      method: 'DELETE',
+      headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
+      body: JSON.stringify({ at: m.at, text: m.text }),
+    }).catch(() => {});
+  };
   const voice = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return;
@@ -119,6 +129,7 @@ export default function BoardDirectors() {
                       {open[i] ? L('Show less', 'إظهار أقل') : L('Read more', 'اقرأ المزيد')}
                     </button>
                   )}
+                  <button className="float-start text-[10px] opacity-40" onClick={() => remove(m)}>🗑</button>
                   <p className="mt-1 text-end text-[10px] opacity-50">
                     {d.toLocaleDateString('ar-EG')} · {d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
