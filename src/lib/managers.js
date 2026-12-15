@@ -4,7 +4,7 @@ import { MANAGERS } from './board';
 
 export function effectiveManagers(custom) {
   if (!Array.isArray(custom) || !custom.length) return MANAGERS.map(m => ({ ...m, enabled: true }));
-  return custom;
+  return custom.map(m => m.knowledge ? m : { ...m, knowledge: MANAGERS.find(d => d.id === m.id)?.knowledge || '' });
 }
 export function activeManagers(custom) {
   return effectiveManagers(custom).filter(m => m.enabled !== false);
