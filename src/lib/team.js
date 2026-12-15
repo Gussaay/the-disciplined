@@ -60,3 +60,25 @@ export function meetingAssistantPrompt(topic, transcript) {
     prompt: `Topic: ${topic}\n\nTranscript:\n${transcript}`,
   };
 }
+
+// Automation completion (approved 2026-12-15): meeting tasks auto-enter the
+// task queue; final-decision template for Dr Qusay.
+export function tasksFromMinutes(minutes, managers) {
+  const lines = String(minutes || '').split('\n');
+  const out = [];
+  let inTasks = false;
+  for (const line of lines) {
+    if (/المهام/.test(line)) { inTasks = true; continue; }
+    if (inTasks && /المتابعة|القرارات/.test(line)) break;
+    if (!inTasks) continue;
+    const text = line.replace(/^[-•*\d.)\s]+/, '').trim();
+    if (text.length < 8) continue;
+    const owner = managers.find(m => text.includes(m.ar) || text.toLowerCase().includes(m.id));
+    out.push(newTask(text, owner?.id || managers[0]?.id || ''));
+  }
+  return out;
+}
+export function finalDecisionBlock({ decision, evidence, done, missing }) {
+  return ['🏁 القرار الأخير', `القرار: ${decision || '—'}`, `الدليل: ${evidence || '—'}`,
+    `اتنفذ: ${done || '—'}`, `ناقص: ${missing || 'لا شيء'}`].join('\n');
+}

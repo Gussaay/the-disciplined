@@ -5,7 +5,7 @@ import { useStore } from '../hooks/useStore';
 import { runDiscussion } from '../lib/officeChat';
 import { activeManagers } from '../lib/managers';
 import { fetchOfficeStatus, statusBlock } from '../lib/officeStatus';
-import { tasksBlock, qualityReviewPrompt, contextBlock, specialistsBlock, meetingAssistantPrompt } from '../lib/team';
+import { tasksBlock, qualityReviewPrompt, contextBlock, specialistsBlock, meetingAssistantPrompt, tasksFromMinutes } from '../lib/team';
 import { askAI } from '../lib/ai';
 
 // Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
@@ -31,7 +31,7 @@ export default function BoardDirectors() {
   const [archive, setArchive] = useStore('boardArchive', []);
   const [customManagers] = useStore('officeManagers', []);
   const [agentMemory, setAgentMemory] = useStore('agentMemory', {});
-  const [officeTasks] = useStore('officeTasks', []);
+  const [officeTasks, setOfficeTasks] = useStore('officeTasks', []);
   const [emergencyStop] = useStore('officeEmergencyStop', false);
   const [officeContext] = useStore('officeContext', {});
   const [running, setRunning] = useState(false);
@@ -144,6 +144,8 @@ export default function BoardDirectors() {
                 const mp = meetingAssistantPrompt(topic, spoken.map(m => `${m.ar}: ${m.text}`).join('\n'));
                 const minutes = await askAI({ system: mp.system, prompt: mp.prompt });
                 await post('musa', `📋 مساعد الاجتماع:\n${String(minutes).trim()}`);
+                const auto = tasksFromMinutes(String(minutes), activeManagers(customManagers));
+                if (auto.length) setOfficeTasks(prev => [...(prev || []), ...auto]);
               } catch { /* review optional */ }
             });
           setRunning(false);
