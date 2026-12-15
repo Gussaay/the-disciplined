@@ -42,7 +42,7 @@ export default function OfficeMeet() {
     if (!topic.trim() || busy) return;
     setBusy(true); setSeconds(0);
     if (officeSecret) {
-      fetch('https://easy-office-180200171366.europe-west1.run.app/inbox', {
+      fetch('https://us-central1-disciplined-3e309.cloudfunctions.net/office/inbox', {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
         body: JSON.stringify({ type: 'meeting-start', topic }),
       }).catch(() => {});
