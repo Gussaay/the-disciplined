@@ -57,6 +57,15 @@ export const office = onRequest({ cors: true }, async (req, res) => {
       await add(db, 'replies', item);
       return res.json({ ok: true });
     }
+    if (path === '/webhook' && req.method === 'POST') {
+      const payload = req.body || {};
+      const dedupeKey = hash(JSON.stringify(payload));
+      const ref = db.collection('office_trigger_log').doc(dedupeKey);
+      if ((await ref.get()).exists) return res.json({ ok: true, duplicate: true, dedupeKey });
+      await ref.set({ payload: JSON.stringify(payload).slice(0, 8000), at: new Date().toISOString(), status: 'received' });
+      await add(db, 'inbox', { type: 'webhook', from: 'webhook', text: `Webhook: ${JSON.stringify(payload).slice(0, 500)}`, at: new Date().toISOString() });
+      return res.json({ ok: true, dedupeKey });
+    }
     if (!name) return res.status(404).json({ error: 'not found' });
     if (req.method === 'GET') return res.json({ [name]: await list(db, name), storage: 'firestore' });
     if (req.method === 'POST') {

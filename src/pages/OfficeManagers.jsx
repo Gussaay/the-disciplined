@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
-import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS } from '../lib/team';
+import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -16,6 +16,8 @@ export default function OfficeManagers() {
   const [emergencyStop, setEmergencyStop] = useStore('officeEmergencyStop', false);
   const [officeContext, setOfficeContext] = useStore('officeContext', {});
   const ctx = { ...DEFAULT_CONTEXT, ...(officeContext || {}) };
+  const [savedTriggers, setSavedTriggers] = useStore('officeTriggers', []);
+  const triggers = effectiveTriggers(savedTriggers);
   const [taskText, setTaskText] = useState('');
   const [taskManager, setTaskManager] = useState('');
   const [voices, setVoices] = useState([]);
@@ -52,6 +54,14 @@ export default function OfficeManagers() {
               onChange={(e) => setOfficeContext({ ...ctx, [key]: e.target.value })} />
           </label>
         ))}
+        <h3 className="font-extrabold">{L('Automation triggers', 'محفزات الأتمتة')}</h3>
+        {triggers.map(t => (
+          <div key={t.id} className="flex items-center gap-2 text-sm">
+            <button className="btn-ghost" onClick={() => setSavedTriggers(triggers.map(x => x.id === t.id ? { ...x, on: !x.on } : x))}>{t.on ? '✅' : '⏸️'}</button>
+            <span><b>{t.ar}</b> ← {t.action}</span>
+          </div>
+        ))}
+        <p className="text-xs opacity-70">{L('Webhook: POST /office/webhook with office secret; dedupe key per event, execution log in Firestore.', 'Webhook: POST على /office/webhook بكلمة سر المكتب؛ مفتاح منع تكرار لكل حدث وسجل تنفيذ في Firestore.')}</p>
         <h3 className="font-extrabold">{L('Specialist roles', 'الأدوار المتخصصة')}</h3>
         {SPECIALISTS.map(sp => <p key={sp.id} className="text-sm"><b>{sp.ar}:</b> {sp.role}</p>)}
       </section>

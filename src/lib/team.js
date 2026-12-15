@@ -82,3 +82,17 @@ export function finalDecisionBlock({ decision, evidence, done, missing }) {
   return ['🏁 القرار الأخير', `القرار: ${decision || '—'}`, `الدليل: ${evidence || '—'}`,
     `اتنفذ: ${done || '—'}`, `ناقص: ${missing || 'لا شيء'}`].join('\n');
 }
+
+// Automation triggers (approved 2026-12-15): event -> agent action, with
+// idempotency and execution log, n8n-style inside our own app.
+export const DEFAULT_TRIGGERS = [
+  { id: 'board-message', ar: 'رسالة مجلس جديدة', action: 'موسى يقرأ ويتحقق ويرد، وإيميل لغسان', on: true },
+  { id: 'email-reply', ar: 'رد إيميل من غسان/عمر/نادر', action: 'ينشر مضمونه في المجلس', on: true },
+  { id: 'scheduled-weekly', ar: 'مجدول أسبوعي', action: 'متابعة المعلّق وتقرير القرار الأخير', on: true },
+  { id: 'webhook', ar: 'Webhook خارجي', action: 'يوقظ الوكيل بالحمولة مع منع تكرار', on: true },
+  { id: 'unanswered-48h', ar: 'سؤال بلا رد 48 ساعة', action: 'تصعيد بمتابعة وإيميل', on: true },
+];
+export function effectiveTriggers(saved) {
+  const map = new Map((Array.isArray(saved) ? saved : []).map(t => [t.id, t]));
+  return DEFAULT_TRIGGERS.map(t => ({ ...t, ...(map.get(t.id) || {}) }));
+}
