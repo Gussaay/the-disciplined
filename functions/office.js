@@ -66,10 +66,12 @@ export const office = onRequest({ cors: true }, async (req, res) => {
       // Musa's watcher drains the outbox by email, no manual relay.
       const from = String(item.from || '').toLowerCase();
       if (!['ghassan', 'instinct'].includes(from)) {
-        await db.collection('office_email_outbox').add({
+        const dedupeKey = hash(`${item.at}|${from}|${item.text || ''}`);
+        await db.collection('office_email_outbox').doc(dedupeKey).set({
           to: 'czazur@mail.instinct.com', from, text: item.text || '',
-          at: item.at, sent: false,
-        });
+          at: item.at, sent: false, dedupeKey,
+          boardLink: 'https://disciplined-3e309.web.app/office/board',
+        }, { merge: true });
       }
       return res.json({ saved: (await list(db, name)).length, storage: 'firestore' });
     }
