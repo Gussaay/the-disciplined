@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
-import { newTask, cycleStatus, TASK_STATUS_AR } from '../lib/team';
+import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -14,6 +14,8 @@ export default function OfficeManagers() {
   const [custom, setCustom] = useStore('officeManagers', []);
   const [tasks, setTasks] = useStore('officeTasks', []);
   const [emergencyStop, setEmergencyStop] = useStore('officeEmergencyStop', false);
+  const [officeContext, setOfficeContext] = useStore('officeContext', {});
+  const ctx = { ...DEFAULT_CONTEXT, ...(officeContext || {}) };
   const [taskText, setTaskText] = useState('');
   const [taskManager, setTaskManager] = useState('');
   const [voices, setVoices] = useState([]);
@@ -41,6 +43,18 @@ export default function OfficeManagers() {
         </div>
         <button className="btn-primary" onClick={() => setCustom([...managers, newManager()])}>＋ {L('Manager', 'مدير')}</button>
       </header>
+      <section className="card space-y-3 p-4">
+        <h2 className="font-extrabold">{L('Company context files', 'ملفات سياق الشركة')}</h2>
+        <p className="text-sm opacity-70">{L('Profile, projects and rules — injected into every meeting. Unknown stays unknown.', 'الملف والمشاريع والقواعد — تدخل كل اجتماع. غير المعروف يبقى غير معروف.')}</p>
+        {[['profile', L('Profile', 'الملف الشخصي')], ['projects', L('Projects', 'المشاريع')], ['rules', L('Rules', 'القواعد')]].map(([key, label]) => (
+          <label key={key} className="block text-sm font-bold">{label} ({key}.md)
+            <textarea className="input mt-1 w-full" rows={3} value={ctx[key] || ''}
+              onChange={(e) => setOfficeContext({ ...ctx, [key]: e.target.value })} />
+          </label>
+        ))}
+        <h3 className="font-extrabold">{L('Specialist roles', 'الأدوار المتخصصة')}</h3>
+        {SPECIALISTS.map(sp => <p key={sp.id} className="text-sm"><b>{sp.ar}:</b> {sp.role}</p>)}
+      </section>
       {managers.map(m => (
         <section key={m.id} className="card space-y-3 p-4">
           <div className="flex items-center gap-3">

@@ -5,7 +5,7 @@ import { useStore } from '../hooks/useStore';
 import { runDiscussion } from '../lib/officeChat';
 import { activeManagers } from '../lib/managers';
 import { fetchOfficeStatus, statusBlock } from '../lib/officeStatus';
-import { tasksBlock, qualityReviewPrompt } from '../lib/team';
+import { tasksBlock, qualityReviewPrompt, contextBlock, specialistsBlock, meetingAssistantPrompt } from '../lib/team';
 import { askAI } from '../lib/ai';
 
 // Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
@@ -33,6 +33,7 @@ export default function BoardDirectors() {
   const [agentMemory, setAgentMemory] = useStore('agentMemory', {});
   const [officeTasks] = useStore('officeTasks', []);
   const [emergencyStop] = useStore('officeEmergencyStop', false);
+  const [officeContext] = useStore('officeContext', {});
   const [running, setRunning] = useState(false);
   const bottomRef = useRef(null);
   const seenRef = useRef(0);
@@ -132,7 +133,7 @@ export default function BoardDirectors() {
           let extra = '';
           try { extra = statusBlock(await fetchOfficeStatus()); } catch { /* no live status */ }
           const memoryBlock = Object.entries(agentMemory || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
-          await runDiscussion(topic, { managers: activeManagers(customManagers), extra: ` Live status (code-computed, use only these numbers): ${extra} Agent memory: ${memoryBlock}${tasksBlock(officeTasks, activeManagers(customManagers))}`,
+          await runDiscussion(topic, { managers: activeManagers(customManagers), extra: ` Live status (code-computed, use only these numbers): ${extra} Agent memory: ${memoryBlock}${tasksBlock(officeTasks, activeManagers(customManagers))}${contextBlock(officeContext)}${specialistsBlock()}`,
             onMessage: async (msg) => { await post(msg.name?.toLowerCase() || 'musa', msg.text);
               setAgentMemory(prev => ({ ...(prev || {}), [msg.ar]: String(msg.text).slice(0, 300) })); } })
             .then(async (spoken) => {
@@ -140,6 +141,9 @@ export default function BoardDirectors() {
                 const qp = qualityReviewPrompt(topic, spoken.map(m => `${m.ar}: ${m.text}`).join('\n'), extra);
                 const review = await askAI({ system: qp.system, prompt: qp.prompt });
                 await post('musa', `🛡️ ${String(review).trim()}`);
+                const mp = meetingAssistantPrompt(topic, spoken.map(m => `${m.ar}: ${m.text}`).join('\n'));
+                const minutes = await askAI({ system: mp.system, prompt: mp.prompt });
+                await post('musa', `📋 مساعد الاجتماع:\n${String(minutes).trim()}`);
               } catch { /* review optional */ }
             });
           setRunning(false);

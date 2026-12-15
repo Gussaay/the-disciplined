@@ -29,3 +29,34 @@ export function qualityReviewPrompt(topic, transcript, liveStatus) {
     prompt: `Topic: ${topic}\n\nLive status (code-computed): ${liveStatus || '(none)'}\n\nMeeting output:\n${transcript}`,
   };
 }
+
+// Context files + specialists + meeting assistant (approved 2026-12-15,
+// from Claude team guide study; original wording).
+export const DEFAULT_CONTEXT = {
+  profile: 'د. قصي الطيب، طبيب أطفال وباحث، مؤسس Easy Medical Services. خمسة تطبيقات: Easy Pedia MCQs، Easy Medical Research، Easy Medical Record، Easy Training and Calories، Easy English، ومعها Tajweed Keys وعمل صحة الطفل/IMNCI بالسودان. يخاطب د. قصي فقط. عربي أو إنجليزي حسب كلامه.',
+  projects: 'Easy Research: نسخة البحث فقط للإطلاق هذا الأسبوع بقرار عمر، الإجابات مقفولة حتى يكتمل المحتوى، تدقيق غسان لسجل 318 سطراً ثم اعتماد د. قصي ثم إدخال عمر. المكتب: سيرفر Google ثابت ومديرون بمكتبة معرفة ومهام ورقيب جودة. Easy Pedia: استئناف حساب Play المحذوف لتحقق الهوية قبل أي نشر جديد.',
+  rules: 'معاينة بصورة قبل أي بطاقة اعتماد، والنشر بعد اعتماد المعاينة فقط. لا أرقام أو مراجع أو حقائق طبية مخترعة؛ الأرقام من الحالة الحية المحسوبة بالكود. لا قرار بالنيابة عن د. قصي؛ القرار يكتبه بنفسه. ما يرسله د. قصي لموسى خاصاً لا يذهب للمجلس إلا بأمره. لا تحديثات استباقية. الناقص يقال صراحة كغير معروف بدل التخمين، وكل قرار يربط بمصدره وتاريخه.',
+};
+export function contextBlock(ctx) {
+  const c = { ...DEFAULT_CONTEXT, ...(ctx || {}) };
+  const parts = [['profile', c.profile], ['projects', c.projects], ['rules', c.rules]]
+    .filter(([, v]) => String(v || '').trim())
+    .map(([k, v]) => `${k}.md: ${String(v).trim()}`);
+  return parts.length ? ` Company context files (owner-approved; unknown stays unknown, never guess): ${parts.join(' | ')}` : '';
+}
+export const SPECIALISTS = [
+  { id: 'email-agent', ar: 'وكيل البريد', role: 'يفرز الرسائل المقدمة ويكتب مسودات رد للمراجعة، ويستبعد العروض حسب قواعد د. قصي. لا يرسل شيئاً بنفسه.' },
+  { id: 'researcher', ar: 'الباحث', role: 'يقترح أفكاراً مع أسباب اختيارها ومراجع فعلية عند توفر البحث، ولا يخترع مرجعاً أو رقماً.' },
+  { id: 'editor', ar: 'المحرر', role: 'يحوّل السكربت إلى خطة مشاهد وكابشن وتعليمات مونتاج، ولا يدّعي تصدير فيديو فعلي.' },
+  { id: 'meeting-assistant', ar: 'مساعد الاجتماع', role: 'يستخرج القرارات والمهام والمتابعة من نص الاجتماع مع مواضعها ودليلها، ولا يحوّل اقتراحاً إلى قرار ولا يخترع اسماً أو موعداً.' },
+];
+export function specialistsBlock() {
+  return ' Specialist roles under the managers (delegate to them by name when a task fits): ' +
+    SPECIALISTS.map(s => `${s.ar} (${s.id}): ${s.role}`).join(' | ');
+}
+export function meetingAssistantPrompt(topic, transcript) {
+  return {
+    system: 'You are مساعد الاجتماع, meeting assistant for Easy Medical Services. From the meeting transcript only, extract in Arabic: 1) القرارات — only what was actually decided, never turn a suggestion into a decision; 2) المهام — task, owner, deadline, and the evidence line from the transcript for each; a deadline not stated is «غير محدد», never invented; 3) المتابعة — one short follow-up draft, not sent. Address the owner only as د. قصي. Short lines, table-like. If no decision was made, say so plainly.',
+    prompt: `Topic: ${topic}\n\nTranscript:\n${transcript}`,
+  };
+}
