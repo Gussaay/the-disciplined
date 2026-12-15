@@ -113,3 +113,9 @@ export const AUTONOMY_TIERS = [
 export function auditEntry(action, by, decision, reason) {
   return { id: `a${Date.now()}`, at: new Date().toISOString(), action, by, decision, reason };
 }
+
+// Six business stages per app (approved 2026-12-15).
+export const BUSINESS_STAGES = ['اكتشاف الفرصة', 'اختبار الفكرة', 'التنفيذ', 'التسويق', 'البيع', 'دعم العملاء'];
+export const DEFAULT_APP_STAGES = {
+  pedia: 2, research: 2, record: 2, training: 2, english: 2,
+};

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
-import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers, HARD_FLOORS, AUTONOMY_TIERS } from '../lib/team';
+import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers, HARD_FLOORS, AUTONOMY_TIERS, BUSINESS_STAGES, DEFAULT_APP_STAGES } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -20,6 +20,7 @@ export default function OfficeManagers() {
   const triggers = effectiveTriggers(savedTriggers);
   const [auditLog] = useStore('officeAuditLog', []);
   const [autonomy, setAutonomy] = useStore('officeAutonomy', {});
+  const [appStages, setAppStages] = useStore('officeAppStages', {});
   const [taskText, setTaskText] = useState('');
   const [taskManager, setTaskManager] = useState('');
   const [voices, setVoices] = useState([]);
@@ -77,6 +78,19 @@ export default function OfficeManagers() {
         ))}
         <p className="text-xs font-bold">{L('Audit log', 'سجل التدقيق')} ({auditLog.length})</p>
         {auditLog.slice(-10).reverse().map(a => <p key={a.id} className="text-xs opacity-80">{a.at?.slice(0, 16)} · {a.by} · {a.action} · {a.decision} · {a.reason}</p>)}
+        <h3 className="font-extrabold">{L('Business stages per app', 'مراحل البيزنس لكل تطبيق')}</h3>
+        {managers.filter(m => m.active !== false).map(m => {
+          const stage = appStages[m.id] ?? DEFAULT_APP_STAGES[m.id] ?? 0;
+          return (
+            <div key={m.id} className="text-sm">
+              <div className="flex items-center gap-2"><span className="flex-1">{m.emoji} {m.name}</span><b>{BUSINESS_STAGES[stage]}</b>
+                <button className="btn-ghost" onClick={() => setAppStages({ ...appStages, [m.id]: Math.min(5, stage + 1) })}>⬆️</button>
+                <button className="btn-ghost" onClick={() => setAppStages({ ...appStages, [m.id]: Math.max(0, stage - 1) })}>⬇️</button>
+              </div>
+              <div className="flex gap-1">{BUSINESS_STAGES.map((s2, i) => <span key={s2} className="flex-1 text-center text-[10px] rounded px-1 py-0.5" style={{ background: i <= stage ? '#0d9488' : '#e5e7eb', color: i <= stage ? '#fff' : '#374151' }}>{s2}</span>)}</div>
+            </div>
+          );
+        })}
         <h3 className="font-extrabold">{L('Specialist roles', 'الأدوار المتخصصة')}</h3>
         {SPECIALISTS.map(sp => <p key={sp.id} className="text-sm"><b>{sp.ar}:</b> {sp.role}</p>)}
       </section>
