@@ -12,7 +12,7 @@ export function activeManagers(custom) {
 export function newManager() {
   return {
     id: `m-${Date.now()}`, name: 'New Manager', ar: 'مدير جديد', emoji: '🧑‍💼',
-    color: '#0f766e', role: '', photo: '', enabled: true,
+    color: '#0f766e', role: '', knowledge: '', photo: '', enabled: true,
     voiceName: '', pitch: 1, rate: 1,
   };
 }

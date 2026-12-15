@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
+import { newTask, cycleStatus, TASK_STATUS_AR } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -11,6 +12,10 @@ const EMOJIS = ['🩺', '🔬', '🗂️', '🏋️', '🗣️', '🧑‍💼', 
 export default function OfficeManagers() {
   const { L } = useLang();
   const [custom, setCustom] = useStore('officeManagers', []);
+  const [tasks, setTasks] = useStore('officeTasks', []);
+  const [emergencyStop, setEmergencyStop] = useStore('officeEmergencyStop', false);
+  const [taskText, setTaskText] = useState('');
+  const [taskManager, setTaskManager] = useState('');
   const [voices, setVoices] = useState([]);
   const managers = effectiveManagers(custom);
   useEffect(() => {
@@ -57,6 +62,9 @@ export default function OfficeManagers() {
           </div>
           <textarea className="input w-full" rows={3} value={m.role || ''} onChange={(e) => update(m.id, { role: e.target.value })}
             placeholder={L('Role and instructions…', 'المنصب والتعليمات…')} />
+          <label className="text-sm font-bold">📚 {L('Knowledge library', 'مكتبة المعرفة')} {m.knowledge ? '✅' : ''}</label>
+          <textarea className="input w-full" rows={3} value={m.knowledge || ''} onChange={(e) => update(m.id, { knowledge: e.target.value })}
+            placeholder={L('Sources and experience this manager must stay inside…', 'المصادر والخبرة اللي المدير يلتزم بيها…')} />
           <div className="flex flex-wrap items-center gap-2">
             <label className="btn-ghost cursor-pointer">🖼️ {L('Picture', 'صورة')}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => photo(m.id, e.target.files?.[0])} />
@@ -94,6 +102,33 @@ export default function OfficeManagers() {
           </button>
         </section>
       ))}
+      <section className="card space-y-3 p-4">
+        <h2 className="font-extrabold">🗂️ {L('Delegated task queue', 'قائمة المهام الموزعة')}</h2>
+        <div className="flex gap-2">
+          <input className="input flex-1" value={taskText} onChange={(e) => setTaskText(e.target.value)}
+            placeholder={L('New task…', 'مهمة جديدة…')} />
+          <select className="input" value={taskManager || managers[0]?.id || ''} onChange={(e) => setTaskManager(e.target.value)}>
+            {managers.map(m => <option key={m.id} value={m.id}>{m.ar}</option>)}
+          </select>
+          <button className="btn-primary" onClick={() => { if (!taskText.trim()) return;
+            setTasks([...(tasks || []), newTask(taskText, taskManager || managers[0]?.id)]); setTaskText(''); }}>＋</button>
+        </div>
+        {(tasks || []).map(t => (
+          <div key={t.id} className="flex items-center gap-2 text-sm">
+            <button className="rounded-full bg-black/5 px-2 py-1 text-xs font-bold"
+              onClick={() => setTasks(tasks.map(x => x.id === t.id ? cycleStatus(x) : x))}>
+              {TASK_STATUS_AR[t.status] || t.status}</button>
+            <span className="flex-1">{t.text} — <b>{managers.find(m => m.id === t.managerId)?.ar || t.managerId}</b></span>
+            <button className="text-red-600" onClick={() => setTasks(tasks.filter(x => x.id !== t.id))}>🗑️</button>
+          </div>
+        ))}
+        {!(tasks || []).length && <p className="text-sm opacity-60">{L('No tasks yet.', 'لا مهام بعد.')}</p>}
+        <p className="text-xs opacity-60">🛡️ {L('Quality reviewer checks manager output before it reaches you.', 'رقيب الجودة يراجع مخرجات المديرين قبل ما توصلك.')}</p>
+      </section>
+      <button className="w-full rounded-2xl p-3 font-extrabold text-white" style={{ background: emergencyStop ? '#15803d' : '#b91c1c' }}
+        onClick={() => setEmergencyStop(!emergencyStop)}>
+        {emergencyStop ? L('▶️ Resume the team', '▶️ شغّل الفريق') : L('🛑 Emergency stop — whole team', '🛑 إيقاف طارئ — الفريق كله')}
+      </button>
       <button className="btn-ghost w-full" onClick={() => setCustom([])}>↩️ {L('Restore default managers', 'استعادة المديرين الافتراضيين')}</button>
     </div>
   );

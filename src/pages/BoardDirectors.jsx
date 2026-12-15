@@ -5,6 +5,8 @@ import { useStore } from '../hooks/useStore';
 import { runDiscussion } from '../lib/officeChat';
 import { activeManagers } from '../lib/managers';
 import { fetchOfficeStatus, statusBlock } from '../lib/officeStatus';
+import { tasksBlock, qualityReviewPrompt } from '../lib/team';
+import { askAI } from '../lib/ai';
 
 // Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
 // (Instinct), Omar (Claude). WhatsApp-style, latest at bottom, date and
@@ -29,6 +31,8 @@ export default function BoardDirectors() {
   const [archive, setArchive] = useStore('boardArchive', []);
   const [customManagers] = useStore('officeManagers', []);
   const [agentMemory, setAgentMemory] = useStore('agentMemory', {});
+  const [officeTasks] = useStore('officeTasks', []);
+  const [emergencyStop] = useStore('officeEmergencyStop', false);
   const [running, setRunning] = useState(false);
   const bottomRef = useRef(null);
   const seenRef = useRef(0);
@@ -115,6 +119,7 @@ export default function BoardDirectors() {
           <p className="text-xs opacity-80">د. قصي، موسى، غسان، عمر، نادر</p>
         </div>
         <button disabled={running} className="rounded-full bg-amber-400 px-3 py-1 text-xs font-extrabold text-black" onClick={async () => {
+          if (emergencyStop) { window.alert(L('Emergency stop is on — resume the team in Manager administration.', 'الإيقاف الطارئ شغال — شغّل الفريق من إدارة المديرين.')); return; }
           const topic = input.trim() || L('Board meeting now', 'اجتماع مجلس الإدارة الآن');
           setInput(''); setRunning(true);
           const post = async (from, text) => {
@@ -127,9 +132,16 @@ export default function BoardDirectors() {
           let extra = '';
           try { extra = statusBlock(await fetchOfficeStatus()); } catch { /* no live status */ }
           const memoryBlock = Object.entries(agentMemory || {}).map(([k, v]) => `${k}: ${v}`).join(' | ');
-          await runDiscussion(topic, { managers: activeManagers(customManagers), extra: ` Live status (code-computed, use only these numbers): ${extra} Agent memory: ${memoryBlock}`,
+          await runDiscussion(topic, { managers: activeManagers(customManagers), extra: ` Live status (code-computed, use only these numbers): ${extra} Agent memory: ${memoryBlock}${tasksBlock(officeTasks, activeManagers(customManagers))}`,
             onMessage: async (msg) => { await post(msg.name?.toLowerCase() || 'musa', msg.text);
-              setAgentMemory(prev => ({ ...(prev || {}), [msg.ar]: String(msg.text).slice(0, 300) })); } });
+              setAgentMemory(prev => ({ ...(prev || {}), [msg.ar]: String(msg.text).slice(0, 300) })); } })
+            .then(async (spoken) => {
+              try {
+                const qp = qualityReviewPrompt(topic, spoken.map(m => `${m.ar}: ${m.text}`).join('\n'), extra);
+                const review = await askAI({ system: qp.system, prompt: qp.prompt });
+                await post('musa', `🛡️ ${String(review).trim()}`);
+              } catch { /* review optional */ }
+            });
           setRunning(false);
         }}>{running ? L('Meeting running…', 'الاجتماع شغال…') : L('Start meeting', 'ابدأ اجتماع')}</button>
       </header>
