@@ -58,7 +58,9 @@ createServer(async (req, res) => {
   if (req.url === '/health') return send(res, 200, { ok: true, service: 'easy-office', storage: storageMode, project });
   if (req.url === '/signal') {
     const items = await withStore('inbox', () => list('inbox'), () => inbox);
-    return send(res, 200, { inbox: items.length, latest: items.length ? items[items.length-1].at : null });
+    const reps = await withStore('replies', () => list('replies'), () => replies);
+    const all = [...items, ...reps].map(m => m.at).filter(Boolean).sort();
+    return send(res, 200, { inbox: items.length, replies: reps.length, latest: all.length ? all[all.length-1] : null });
   }
   if (!secret || req.headers['x-office-secret'] !== secret) return send(res, 401, { error: 'unauthorized' });
   let body = '';
