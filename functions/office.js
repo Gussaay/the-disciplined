@@ -62,6 +62,15 @@ export const office = onRequest({ cors: true }, async (req, res) => {
     if (req.method === 'POST') {
       const item = { ...(req.body || {}), at: req.body?.at || new Date().toISOString() };
       await add(db, name, item);
+      // Direct email link: queue every board item for Ghassan automatically;
+      // Musa's watcher drains the outbox by email, no manual relay.
+      const from = String(item.from || '').toLowerCase();
+      if (!['ghassan', 'instinct'].includes(from)) {
+        await db.collection('office_email_outbox').add({
+          to: 'czazur@mail.instinct.com', from, text: item.text || '',
+          at: item.at, sent: false,
+        });
+      }
       return res.json({ saved: (await list(db, name)).length, storage: 'firestore' });
     }
     if (req.method === 'DELETE') {
