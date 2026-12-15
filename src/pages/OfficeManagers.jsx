@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
-import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers } from '../lib/team';
+import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers, HARD_FLOORS, AUTONOMY_TIERS } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -18,6 +18,8 @@ export default function OfficeManagers() {
   const ctx = { ...DEFAULT_CONTEXT, ...(officeContext || {}) };
   const [savedTriggers, setSavedTriggers] = useStore('officeTriggers', []);
   const triggers = effectiveTriggers(savedTriggers);
+  const [auditLog] = useStore('officeAuditLog', []);
+  const [autonomy, setAutonomy] = useStore('officeAutonomy', {});
   const [taskText, setTaskText] = useState('');
   const [taskManager, setTaskManager] = useState('');
   const [voices, setVoices] = useState([]);
@@ -62,6 +64,19 @@ export default function OfficeManagers() {
           </div>
         ))}
         <p className="text-xs opacity-70">{L('Webhook: POST /office/webhook with office secret; dedupe key per event, execution log in Firestore.', 'Webhook: POST على /office/webhook بكلمة سر المكتب؛ مفتاح منع تكرار لكل حدث وسجل تنفيذ في Firestore.')}</p>
+        <h3 className="font-extrabold">{L('Agent governance', 'حوكمة الوكلاء')}</h3>
+        <p className="text-xs font-bold">{L('Hard floors — human only, always', 'حدود صلبة — بشرية دايماً')}</p>
+        {HARD_FLOORS.map(f => <p key={f} className="text-sm">⛔ {f}</p>)}
+        {managers.filter(m => m.active !== false).map(m => (
+          <div key={m.id} className="flex items-center gap-2 text-sm">
+            <span className="flex-1">{m.emoji} {m.name}</span>
+            <select className="input" value={autonomy[m.id] || 'ask'} onChange={e => setAutonomy({ ...autonomy, [m.id]: e.target.value })}>
+              {AUTONOMY_TIERS.map(t => <option key={t.id} value={t.id}>{t.ar}</option>)}
+            </select>
+          </div>
+        ))}
+        <p className="text-xs font-bold">{L('Audit log', 'سجل التدقيق')} ({auditLog.length})</p>
+        {auditLog.slice(-10).reverse().map(a => <p key={a.id} className="text-xs opacity-80">{a.at?.slice(0, 16)} · {a.by} · {a.action} · {a.decision} · {a.reason}</p>)}
         <h3 className="font-extrabold">{L('Specialist roles', 'الأدوار المتخصصة')}</h3>
         {SPECIALISTS.map(sp => <p key={sp.id} className="text-sm"><b>{sp.ar}:</b> {sp.role}</p>)}
       </section>

@@ -96,3 +96,20 @@ export function effectiveTriggers(saved) {
   const map = new Map((Array.isArray(saved) ? saved : []).map(t => [t.id, t]));
   return DEFAULT_TRIGGERS.map(t => ({ ...t, ...(map.get(t.id) || {}) }));
 }
+
+// Agent governance (OpenWorker study, approved 2026-12-15): hard floors are
+// human-only always; autonomy ladder per manager; audit log with reason.
+export const HARD_FLOORS = [
+  'النشر أو الإرسال الخارجي بدون معاينة وموافقة د. قصي',
+  'كتابة قرار باسم د. قصي',
+  'الدفع أو الاشتراك أو حذف بيانات',
+  'اختراع رقم أو مرجع أو حقيقة طبية',
+];
+export const AUTONOMY_TIERS = [
+  { id: 'ask', ar: 'اسأل كل مرة' },
+  { id: 'allowlist', ar: 'قائمة مسموحة' },
+  { id: 'auto-review', ar: 'تلقائي مع مراجعة' },
+];
+export function auditEntry(action, by, decision, reason) {
+  return { id: `a${Date.now()}`, at: new Date().toISOString(), action, by, decision, reason };
+}
