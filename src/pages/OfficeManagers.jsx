@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { effectiveManagers, newManager, speakAs } from '../lib/managers';
-import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers, HARD_FLOORS, AUTONOMY_TIERS, BUSINESS_STAGES, DEFAULT_APP_STAGES } from '../lib/team';
+import { newTask, cycleStatus, TASK_STATUS_AR, DEFAULT_CONTEXT, SPECIALISTS, effectiveTriggers, HARD_FLOORS, AUTONOMY_TIERS, BUSINESS_STAGES, DEFAULT_APP_STAGES, MATURITY_LADDER, CURRENT_MATURITY } from '../lib/team';
 
 // Manager administration (approved 2026-12-13): names, pictures,
 // instructions, voice type from device voice list, pitch, rate, on/off.
@@ -91,6 +91,9 @@ export default function OfficeManagers() {
             </div>
           );
         })}
+        <h3 className="font-extrabold">{L('Agent maturity ladder', 'سلّم نضج الوكلاء')}</h3>
+        <div className="flex gap-1">{MATURITY_LADDER.map((s2, i) => <span key={s2} className="flex-1 text-center text-[10px] rounded px-1 py-1" style={{ background: i <= CURRENT_MATURITY ? '#0d9488' : '#e5e7eb', color: i <= CURRENT_MATURITY ? '#fff' : '#374151' }}>{i + 1}. {s2}</span>)}</div>
+        <p className="text-xs opacity-70">{L('We are at governance and audit; the agent software factory is next.', 'إحنا عند الحوكمة والتدقيق؛ مصنع البرمجيات الوكيل هو اللي جاي.')}</p>
         <h3 className="font-extrabold">{L('Specialist roles', 'الأدوار المتخصصة')}</h3>
         {SPECIALISTS.map(sp => <p key={sp.id} className="text-sm"><b>{sp.ar}:</b> {sp.role}</p>)}
       </section>

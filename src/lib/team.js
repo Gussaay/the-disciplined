@@ -119,3 +119,9 @@ export const BUSINESS_STAGES = ['اكتشاف الفرصة', 'اختبار ال�
 export const DEFAULT_APP_STAGES = {
   pedia: 2, research: 2, record: 2, training: 2, english: 2,
 };
+
+// Agent maturity ladder (approved 2026-12-16), our own wording.
+export const MATURITY_LADDER = [
+  'شات', 'شات بسياق', 'وكيل واحد', 'فريق وكلاء', 'أتمتة بأحداث', 'حوكمة وتدقيق', 'مصنع برمجيات وكيل',
+];
+export const CURRENT_MATURITY = 5; // governance live; factory is next
