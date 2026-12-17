@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SYNC_KEYS } from './store.js';
+import { AGENDA_FOCUS_KEY, SYNC_KEYS, claimFor, exportAll, importAll, read, resetStore, write } from './store.js';
 
-// Every kind of data the person records must be in SYNC_KEYS, so it is kept
-// on the phone (localStorage) AND mirrored to Firebase — never held only in
-// app memory or only on the device. The device stores sync too.
-test('all recorded data keys are synced to the cloud', () => {
+// These existing keys remain eligible for cloud backup and sync.
+test('existing backed-up keys are synced to the cloud', () => {
   const recorded = [
     'profile', 'gymSessions', 'gymActive', 'gymPhotos', 'gymPlan', 'program', 'gymKeywords',
     'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'trainerPlan',
@@ -18,4 +16,20 @@ test('all recorded data keys are synced to the cloud', () => {
   ];
   for (const key of recorded) assert.ok(SYNC_KEYS.includes(key), `${key} must be in SYNC_KEYS`);
   assert.equal(new Set(SYNC_KEYS).size, SYNC_KEYS.length, 'no duplicate sync keys');
+});
+
+
+test('private agenda notes stay on this device and do not follow an account switch', () => {
+  resetStore();
+  const focus = { plan: { minimum: 'A private note' }, outcomes: { walk: { '2026-12-17': 'reduced' } } };
+  write(AGENDA_FOCUS_KEY, focus);
+  assert.equal(SYNC_KEYS.includes(AGENDA_FOCUS_KEY), false);
+  const backup = exportAll();
+  assert.equal(Object.hasOwn(backup.data, AGENDA_FOCUS_KEY), false);
+  assert.equal(importAll({ ...backup, data: { [AGENDA_FOCUS_KEY]: {} } }), 0);
+  assert.equal(claimFor('first'), 'adopt');
+  assert.equal(read(AGENDA_FOCUS_KEY), focus);
+  assert.equal(claimFor('second'), 'reset');
+  assert.equal(read(AGENDA_FOCUS_KEY), undefined);
+  resetStore();
 });

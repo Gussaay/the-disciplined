@@ -4,6 +4,9 @@
 const PREFIX = 'td:';
 const META = 'td~times';
 
+// Private notes and constraints are local to this device and never backed up.
+export const AGENDA_FOCUS_KEY = 'agendaFocus';
+
 const memory = new Map();
 function storage() {
   try {
@@ -20,9 +23,7 @@ const cache = new Map();
 const listeners = new Map();
 const changeListeners = new Set();
 
-/** Keys that are copied to the cloud: everything the person records and
- * every setting, the devices included — nothing is kept only in app
- * memory or only on this phone. */
+/** Allowlist for cloud sync and exported backups. */
 export const SYNC_KEYS = [
   'profile', 'gymSessions', 'gymPlan', 'program', 'foodLog', 'foodCustom', 'foodPlan', 'foodMeals', 'foodMemory', 'weightLog', 'scales', 'tasks', 'taskSettings', 'watch', 'watchLog', 'watchSettings', 'water',
   'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'contacts', 'english', 'words', 'gymKeywords', 'shadowScores', 'shadowVideos', 'kegelLog', 'kegelLevel', 'aiKeys',
@@ -142,8 +143,8 @@ export function claimFor(uid) {
   if (action === 'reset') {
     // Settings (language, theme) belong to the device, not the account: they
     // are backed up like everything else but survive an account switch.
-    for (const key of SYNC_KEYS) {
-      if (key === 'settings') continue;
+    const resetKeys = [...SYNC_KEYS.filter((key) => key !== 'settings'), AGENDA_FOCUS_KEY];
+    for (const key of resetKeys) {
       cache.set(key, undefined);
       try {
         storage().removeItem(PREFIX + key);
@@ -152,9 +153,7 @@ export function claimFor(uid) {
     }
     try {
       const kept = times();
-      for (const key of SYNC_KEYS) {
-        if (key !== 'settings') delete kept[key];
-      }
+      for (const key of resetKeys) delete kept[key];
       storage().setItem(META, JSON.stringify(kept));
     } catch { /* blocked */ }
   }

@@ -6,13 +6,16 @@ import { Check, Gift, Hourglass, Lock, Play, Plus, Square, X } from 'lucide-reac
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { Sheet } from './ui';
+import AgendaFocusPlan from './AgendaFocusPlan';
+import { AGENDA_FOCUS_KEY } from '../lib/store';
 import { dayKey, uid } from '../lib/dates';
 import {
-  DEFAULT_HABITS, addSession, formatClock, habitStats, timeLeftToday,
-  todayPercent, toggleHabit, weekKeys,
+  DEFAULT_HABITS, addSession, agendaRecommendation, focusDayStatus, formatClock, habitStats, nextAgendaAction,
+  setFocusOutcome, timeLeftToday, todayHabitSummary, todayPercent, toggleHabit, weekKeys,
 } from '../lib/agenda';
 
 const EMPTY = [];
+const DEFAULT_FOCUS = {};
 const DEFAULT_REWARDS = [{ id: 'film', titleEn: 'A film', titleAr: 'فيلم', threshold: 100 }];
 
 function Ring({ value }) {
@@ -29,16 +32,17 @@ function Ring({ value }) {
   );
 }
 
-export default function AgendaToday({ now }) {
+export default function AgendaToday({ now, beforeAgenda }) {
   const { L, num } = useLang();
   const today = dayKey(now);
   const [stored, setStored] = useStore('agendaHabits', EMPTY);
+  const [focus, setFocus] = useStore(AGENDA_FOCUS_KEY, DEFAULT_FOCUS);
   const [rewards, setRewards] = useStore('agendaRewards', EMPTY);
   const habits = stored.length ? stored : DEFAULT_HABITS;
   const rewardList = rewards.length ? rewards : DEFAULT_REWARDS;
   const [selectedId, setSelectedId] = useState(null);
   const [running, setRunning] = useState(null); // {id, startedAt}
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
   const [newHabit, setNewHabit] = useState('');
   const [newReward, setNewReward] = useState('');
 
@@ -48,12 +52,26 @@ export default function AgendaToday({ now }) {
     return () => clearInterval(t);
   }, [running]);
 
+  useEffect(() => {
+    if (!focus.firstSeenOn) setFocus((current) => current.firstSeenOn ? current : { ...current, firstSeenOn: today });
+  }, [focus.firstSeenOn, setFocus, today]);
+
+  const priority = habits.find((h) => h.id === focus.plan?.habitId);
+  const priorityRunning = priority && running?.id === priority.id;
+  const recommendation = priorityRunning ? null : agendaRecommendation(priority, focus, today);
   const left = timeLeftToday(now);
   const percent = todayPercent(habits, today);
-  const doneCount = habits.filter((h) => h.log?.[today]?.done).length;
+  const { full: doneCount, reduced, remaining } = todayHabitSummary(habits, focus, today);
   const week = useMemo(() => weekKeys(today), [today]);
   const selected = habits.find((h) => h.id === selectedId);
   const stats = selected ? habitStats(selected, today) : null;
+  const selectedStatus = focusDayStatus(selected, focus, today);
+  const nextSelectable = selected && nextAgendaAction(selected, focus, today) && running?.id !== selected.id;
+  const selectedExcused = selected && selected.id === priority?.id && ['skipped', 'rest'].includes(selectedStatus);
+  const markFocus = (habit, outcome) => {
+    if (dayKey() !== today) return;
+    setFocus((current) => setFocusOutcome(current, habit, today, outcome));
+  };
   const elapsed = running ? Math.floor((Date.now() - running.startedAt) / 1000) : 0;
 
   const save = (next) => setStored(next);
@@ -70,12 +88,35 @@ export default function AgendaToday({ now }) {
 
   return (
     <>
+      {recommendation?.kind === 'planned' && (
+        <section className="card border-brand-700/20 p-4 dark:border-brand-400/30" aria-label={L('Next action', 'الخطوة الجاية')}>
+          <h2 className="eyebrow">{L('Next action', 'الخطوة الجاية')}</h2>
+          <p className="mt-1 break-words text-lg font-extrabold">{L(priority.en || priority.title, priority.ar || priority.title)}</p>
+          <p className="muted mt-1 text-sm">
+            {L(`It's your priority for today. You set aside ${num(recommendation.minutes)} min.`, `دي أولويتك اليوم، وخصّصت ليها ${num(recommendation.minutes)} دقيقة.`)}
+          </p>
+          <a href={`#agenda-habit-${recommendation.habitId}`} className="btn-soft mt-3 !px-3 text-sm">{L('Go to habit log', 'اذهب لسجل العادة')}</a>
+        </section>
+      )}
+      {recommendation?.kind === 'recovery' && (
+        <section className="card p-4" aria-label={L('A small step', 'ارجع بخطوة صغيرة')}>
+          <h2 className="font-extrabold">{L('Come back with a small step', 'ارجع بخطوة صغيرة')}</h2>
+          <p className="mt-1 break-words text-sm" dir="auto">{recommendation.minimum}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn-primary !px-3 text-sm" onClick={() => markFocus(priority, 'reduced')}>{L('I did the lighter version', 'عملت النسخة الخفيفة')}</button>
+            <button type="button" className="btn-soft !px-3 text-sm" onClick={() => markFocus(priority, 'skipped')}>{L('Not today', 'مش اليوم')}</button>
+          </div>
+        </section>
+      )}
+      {beforeAgenda}
+      <AgendaFocusPlan habits={habits} focus={focus} setFocus={setFocus} today={today} />
+
       <section className="card flex items-center justify-between p-4" aria-label={L('Time left today', 'الوقت المتبقي اليوم')}>
         <div className="flex items-center gap-3">
           <Hourglass className="text-amber-600" size={26} />
           <div>
             <p className="font-extrabold">{L('Time left today', 'الوقت المتبقي اليوم')}</p>
-            <p className="muted text-sm">{L(`${habits.length - doneCount} habits left today`, `${num(habits.length - doneCount)} عادات متبقية اليوم`)}</p>
+            <p className="muted text-sm">{L(`${num(remaining)} habits left today`, `المتبقي اليوم: ${num(remaining)}`)}</p>
           </div>
         </div>
         <p className="tabular text-xl font-extrabold text-violet-700">
@@ -87,7 +128,12 @@ export default function AgendaToday({ now }) {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-extrabold">🎯 {L('Daily habits', 'العادات اليومية')}</h2>
-            <p className="muted text-sm">{L(`${doneCount} of ${habits.length} done today`, `${num(doneCount)} من ${num(habits.length)} مكتملة اليوم`)}</p>
+            <p className="muted text-sm">{L(`${doneCount} of ${habits.length} fully done today`, `${num(doneCount)} من ${num(habits.length)} مكتملة بالكامل اليوم`)}</p>
+            {reduced > 0 && (
+              <p className="mt-1 text-sm font-semibold text-brand-700 dark:text-brand-300" role="status">
+                {L(`${num(reduced)} logged as a lighter version`, `المسجّل بنسخة خفيفة: ${num(reduced)}`)}
+              </p>
+            )}
           </div>
           <span className="rounded-full bg-blue-600 px-3 py-1 font-extrabold text-white">{num(percent)}%</span>
         </div>
@@ -95,13 +141,20 @@ export default function AgendaToday({ now }) {
           {habits.map((h) => {
             const done = Boolean(h.log?.[today]?.done);
             const isRunning = running?.id === h.id;
+            const outcome = focusDayStatus(h, focus, today);
+            const status = (h.id === priority?.id || outcome === 'reduced') && {
+              reduced: L('Lighter version logged', 'سُجّلت النسخة الخفيفة'),
+              timed: L('Time logged', 'سُجّل الوقت'),
+              skipped: L('Skipped today', 'تم تخطي اليوم'),
+              rest: L('Rest day', 'يوم راحة'),
+            }[outcome];
             return (
-              <li key={h.id} className="flex items-center gap-3 py-3">
+              <li key={h.id} id={`agenda-habit-${h.id}`} tabIndex={-1} className="flex scroll-mt-4 items-center gap-3 py-3">
                 <span className="text-2xl" aria-hidden="true">{h.icon || '🌱'}</span>
                 <button type="button" onClick={() => setSelectedId(h.id)} className="min-w-0 flex-1 text-start">
                   <span className={`block truncate font-bold ${done ? 'text-slate-400 line-through' : ''}`}>{L(h.en || h.title, h.ar || h.title)}</span>
                   <span className="muted text-xs">
-                    {isRunning ? `${L('Running', 'جارية')} · ${formatClock(elapsed)}` : L('Scheduled today', 'مجدولة اليوم')}
+                    {isRunning ? `${L('Running', 'جارية')} · ${formatClock(elapsed)}` : status || L('Scheduled today', 'مجدولة اليوم')}
                   </span>
                 </button>
                 {!done && (
@@ -213,10 +266,27 @@ export default function AgendaToday({ now }) {
               <div><p className="tabular font-extrabold">{formatClock(stats.seconds)}</p><p className="muted text-sm">{L('Total time', 'إجمالي الوقت')}</p></div>
               <div><p className="tabular font-extrabold">{formatClock(stats.averageSeconds)}</p><p className="muted text-sm">{L('Average session', 'متوسط الجلسة')}</p></div>
             </div>
+            {selectedStatus === 'reduced' && (
+              <p className="rounded-xl bg-brand-900/5 px-3 py-2 text-sm font-semibold dark:bg-white/10">
+                {L('Lighter version logged. The full goal is unchanged.', 'سُجّلت النسخة الخفيفة. الهدف الكامل لم يتغيّر.')}
+              </p>
+            )}
             <button type="button" onClick={() => toggle(selected.id)}
               className={`w-full rounded-full py-3.5 font-extrabold text-white ${stats.doneToday ? 'bg-emerald-500' : 'bg-blue-600'}`}>
-              {stats.doneToday ? `✓ ${L('Done today · Undo', 'تم الإنجاز اليوم · تراجع')}` : `✓ ${L('I did it today', 'أنجزت اليوم')}`}
+              {stats.doneToday ? `✓ ${L('Done today · Undo', 'تم الإنجاز اليوم · تراجع')}`
+                : selectedStatus === 'reduced' ? `✓ ${L('Log the full version', 'سجّل النسخة الكاملة')}` : `✓ ${L('I did it today', 'أنجزت اليوم')}`}
             </button>
+            {nextSelectable && (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn-soft !px-3 text-sm" onClick={() => markFocus(selected, 'skipped')}>{L('Skip today', 'تخطي اليوم')}</button>
+                <button type="button" className="btn-soft !px-3 text-sm" onClick={() => markFocus(selected, 'rest')}>{L('Rest today', 'راحة اليوم')}</button>
+              </div>
+            )}
+            {selectedExcused && (
+              <button type="button" className="btn-soft !px-3 text-sm" onClick={() => markFocus(selected, null)}>
+                {selectedStatus === 'rest' ? L('Undo rest day', 'إلغاء يوم الراحة') : L('Undo skip', 'إلغاء التخطي')}
+              </button>
+            )}
           </div>
         )}
       </Sheet>

@@ -203,8 +203,7 @@ export default function Home() {
 
       <div className="space-y-4 pt-4">
         <UpdateBanner />
-        <QuickAddButton variant="card" />
-        <AgendaToday now={now} />
+        <AgendaToday now={now} beforeAgenda={<QuickAddButton variant="card" />} />
         <Companion />
         <Link to="/office" className="card flex items-center justify-between p-5">
           <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
