@@ -13,6 +13,7 @@ import {
 import UpdateBanner from '../components/UpdateBanner';
 import QuickAddButton from '../components/QuickAdd';
 import Companion from '../components/Companion';
+import AgendaToday from '../components/AgendaToday';
 
 import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../i18n';
@@ -203,6 +204,7 @@ export default function Home() {
       <div className="space-y-4 pt-4">
         <UpdateBanner />
         <QuickAddButton variant="card" />
+        <AgendaToday now={now} />
         <Companion />
         <Link to="/office" className="card flex items-center justify-between p-5">
           <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
