@@ -5,7 +5,7 @@
 import { isNative } from './native';
 import { read } from './store';
 
-const SERVER = 'https://us-central1-disciplined-3e309.cloudfunctions.net/office';
+const SERVER = 'https://easy-office-180200171366.europe-west1.run.app';
 let lastLatest = null;
 let timer = null;
 

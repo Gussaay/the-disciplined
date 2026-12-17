@@ -35,7 +35,7 @@ export default function BoardRoom({ alwaysOpen = false, tab: tabProp, onTabChang
   const [officeSecret, setOfficeSecret] = useStore('officeSecret', '');
   const [replies, setReplies] = useState([]);
   const [serverMsg, setServerMsg] = useState('');
-  const OFFICE_URL = 'https://us-central1-disciplined-3e309.cloudfunctions.net/office';
+  const OFFICE_URL = 'https://easy-office-180200171366.europe-west1.run.app';
   const officeFetch = async (path, options = {}) => {
     const r = await fetch(OFFICE_URL + path, { ...options, headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret } });
     if (!r.ok) throw new Error(String(r.status));

@@ -21,7 +21,7 @@ export default function OfficeChat() {
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, typing, replies]);
   useEffect(() => {
     if (!officeSecret) return undefined;
-    const load = () => fetch('https://us-central1-disciplined-3e309.cloudfunctions.net/office/replies',
+    const load = () => fetch('https://easy-office-180200171366.europe-west1.run.app/replies',
       { headers: { 'x-office-secret': officeSecret } })
       .then(r => r.json()).then(j => setReplies(j.replies || [])).catch(() => {});
     load();
@@ -34,7 +34,7 @@ export default function OfficeChat() {
     setInput(''); setBusy(true);
     setMessages(m => [...m, { mine: true, ar: L('Dr Qusay', 'د. قصي'), text: topic, at: Date.now() }]);
     if (officeSecret) {
-      fetch('https://us-central1-disciplined-3e309.cloudfunctions.net/office/inbox', {
+      fetch('https://easy-office-180200171366.europe-west1.run.app/inbox', {
         method: 'POST', headers: { 'content-type': 'application/json', 'x-office-secret': officeSecret },
         body: JSON.stringify({ type: 'meeting-start', topic }),
       }).catch(() => {});

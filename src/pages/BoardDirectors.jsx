@@ -11,7 +11,7 @@ import { askAI } from '../lib/ai';
 // Board of directors (approved 2026-12-14): Dr Qusay, Musa, Ghassan
 // (Instinct), Omar (Claude). WhatsApp-style, latest at bottom, date and
 // time on every message, notification for each new message.
-const SERVER = 'https://us-central1-disciplined-3e309.cloudfunctions.net/office';
+const SERVER = 'https://easy-office-180200171366.europe-west1.run.app';
 const MEMBERS = {
   qusay: { ar: 'د. قصي', emoji: '👨‍⚕️', color: '#0f766e' },
   musa: { ar: 'موسى', emoji: '🧭', color: '#0f766e' },
