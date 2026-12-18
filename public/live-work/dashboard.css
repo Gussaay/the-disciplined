@@ -308,3 +308,8 @@ body {
 
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 a.btn:hover { text-decoration: none; }
+
+.head-meta.is-stale {
+  color: #b45309;
+  font-weight: 600;
+}

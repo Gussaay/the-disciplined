@@ -1,8 +1,12 @@
 /* The Platform dashboard.
-   Reads data.json; falls back to the JSON inlined in index.html when fetch is not
-   available (file:// inside a packaged app). No dependencies, no external fonts.
-   The only network calls are to the Easy Office board, and only when a control
-   is pressed. */
+   Reads the live snapshot from a public JSON object (SNAPSHOT.url: the same JSON
+   shape as data.json, overwritten in place by the writer), then falls back to
+   data.json, then to the JSON inlined in index.html when neither can be fetched
+   (file:// inside a packaged app). The header line names which source is on
+   screen and says so when the snapshot is older than its stale_after_minutes.
+   Reading the snapshot needs no auth and this file only ever reads it. No
+   dependencies and no external fonts. The other network calls go to the Easy
+   Office board, and only when a control is pressed. */
 
 (function () {
     'use strict';
@@ -274,11 +278,81 @@
 
     var CURRENT = null;
 
-    function renderHeader(data) {
-        document.getElementById('title').textContent = data.title || 'المنصة';
-        document.getElementById('meta').textContent =
-            'آخر تحديث ' + data.generated_at_local + ' بتوقيت القاهرة · التحديث الجاي ' + data.next_refresh_local;
-        document.title = data.title || 'المنصة';
+    var SOURCE_LABEL = {
+        snapshot: 'المصدر: سنابشوت مباشر',
+        file: 'المصدر: ملف data.json',
+        inline: 'المصدر: نسخة مدمجة في الصفحة'
+    };
+
+    function localStamp(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        try {
+            return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+                day: 'numeric', month: 'long', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo'
+            }).format(d);
+        } catch (e) {
+            return iso;
+        }
+    }
+
+    function clockInCairo(date) {
+        try {
+            return new Intl.DateTimeFormat('en-GB', {
+                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo'
+            }).format(date);
+        } catch (e) {
+            return '';
+        }
+    }
+
+    /* The writer puts its own next_refresh_local in the payload. When the doc's
+       generated_at is newer than that clock time the payload's line is left over
+       from an older fill, so the next refresh is read off generated_at itself. */
+    function nextRefresh(data, info) {
+        var generated = info && info.generatedAt ? new Date(info.generatedAt) : null;
+        var written = data.next_refresh_local || '';
+        if (!generated || isNaN(generated.getTime())) return written;
+
+        var match = /^(\d{1,2}):(\d{2})$/.exec(written);
+        if (match) {
+            var candidate = new Date(generated.getTime());
+            candidate.setHours(Number(match[1]), Number(match[2]), 0, 0);
+            var gap = candidate.getTime() - generated.getTime();
+            if (gap > 0 && gap <= 120 * 60000) return written;
+        }
+        var step = Number(data.refresh_minutes || 15);
+        return clockInCairo(new Date(generated.getTime() + step * 60000));
+    }
+
+    function isStale(info) {
+        if (!info || !info.generatedAt) return false;
+        var d = new Date(info.generatedAt);
+        if (isNaN(d.getTime())) return false;
+        var minutes = Number(info.staleAfterMinutes || 20);
+        return (Date.now() - d.getTime()) > minutes * 60000;
+    }
+
+    function renderHeader(data, info) {
+        var title = data.title || 'المنصة';
+        document.getElementById('title').textContent = title;
+        document.title = title;
+
+        var stamp = localStamp(info && info.generatedAt) || data.generated_at_local || '';
+        var parts = [];
+        if (stamp) parts.push('آخر تحديث ' + stamp + ' بتوقيت القاهرة');
+        var next = nextRefresh(data, info);
+        if (next) parts.push('التحديث الجاي ' + next);
+        var stale = isStale(info);
+        if (stale) parts.push('قديمة: عدّت نافذة التحديث');
+        var label = SOURCE_LABEL[(info && info.source) || ''] || '';
+        if (label) parts.push(label);
+
+        var meta = document.getElementById('meta');
+        meta.textContent = parts.join(' · ');
+        if (meta.classList) meta.classList[stale ? 'add' : 'remove']('is-stale');
     }
 
     function renderRule(data) {
@@ -399,9 +473,9 @@
         });
     }
 
-    function render(data) {
+    function render(data, info) {
         CURRENT = data;
-        renderHeader(data);
+        renderHeader(data, info);
         renderAsk();
         renderRule(data);
         renderKpis(data);
@@ -417,18 +491,86 @@
         try { return JSON.parse(node.textContent); } catch (e) { return null; }
     }
 
-    function boot() {
-        if (typeof fetch !== 'function') {
-            render(inlineData() || {});
-            return;
-        }
-        fetch('data.json', { cache: 'no-store' })
+    /* ---------- snapshot sources ---------- */
+
+    /* One constant holds the live snapshot URL: the file the writer commits to
+       the live-work branch every 15 minutes, which GitHub serves raw with
+       Access-Control-Allow-Origin: * and a five-minute cache. It is fetched with
+       no-store so the browser does not add a second five minutes of its own, and
+       the header line always prints the snapshot's own generated_at, so a reading
+       can never look newer than it is. While the file is unreachable the board
+       reads data.json and says on the header line that it did. */
+    var SNAPSHOT = {
+        url: 'https://raw.githubusercontent.com/Gussaay/the-disciplined/live-work/public/live-work/live.json'
+    };
+
+    function loadSnapshot() {
+        if (!SNAPSHOT.url) return Promise.reject(new Error('no snapshot url'));
+        return fetch(SNAPSHOT.url, { cache: 'no-store' })
+            .then(function (res) {
+                if (!res.ok) throw new Error('snapshot ' + res.status);
+                return res.json();
+            })
+            .then(function (doc) {
+                var payload = (doc && doc.payload && typeof doc.payload === 'object') ? doc.payload : doc;
+                if (!payload || typeof payload !== 'object' || !payload.kpis) {
+                    throw new Error('snapshot has no payload');
+                }
+                return {
+                    data: payload,
+                    info: {
+                        source: 'snapshot',
+                        generatedAt: (doc && doc.generated_at) || payload.generated_at || '',
+                        staleAfterMinutes: payload.stale_after_minutes
+                    }
+                };
+            });
+    }
+
+    function loadFile() {
+        return fetch('data.json', { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) throw new Error('data.json ' + res.status);
                 return res.json();
             })
-            .then(render)
-            .catch(function () { render(inlineData() || {}); });
+            .then(function (data) {
+                return {
+                    data: data,
+                    info: {
+                        source: 'file',
+                        generatedAt: data.generated_at || '',
+                        staleAfterMinutes: data.stale_after_minutes
+                    }
+                };
+            });
+    }
+
+    function loadInline() {
+        var data = inlineData();
+        if (!data) throw new Error('no inline snapshot');
+        return {
+            data: data,
+            info: {
+                source: 'inline',
+                generatedAt: data.generated_at || '',
+                staleAfterMinutes: data.stale_after_minutes
+            }
+        };
+    }
+
+    function boot() {
+        if (typeof fetch !== 'function') {
+            render(loadInline().data, loadInline().info);
+            return;
+        }
+        loadSnapshot()
+            .catch(function () { return loadFile(); })
+            .catch(function () { return loadInline(); })
+            .then(function (snapshot) { render(snapshot.data, snapshot.info); })
+            .catch(function () {
+                var data = inlineData() || {};
+                render(data, { source: 'inline', generatedAt: data.generated_at || '' });
+            });
     }
 
     if (document.readyState === 'loading') {
