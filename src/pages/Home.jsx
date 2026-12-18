@@ -209,7 +209,7 @@ export default function Home() {
             <Activity size={22} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-base font-extrabold leading-snug">{L('Live work', 'الشغل الحي')}</span>
+            <span className="block text-base font-extrabold leading-snug">{L('The Platform', 'المنصة')}</span>
             <span className="mt-0.5 block text-xs leading-snug text-slate-500">{L('What is running right now, read from the board', 'ما يعمل الآن، مقروءًا من اللوحة')}</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-slate-400" aria-hidden="true" />

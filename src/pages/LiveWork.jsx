@@ -1,4 +1,4 @@
-// الشغل الحي — the live work board.
+// المنصة — the live work board.
 //
 // The board is a self-contained page of its own (public/live-work/index.html, with its
 // own CSS, script and data). It is embedded as it is rather than rebuilt as a React
@@ -18,7 +18,7 @@ export default function LiveWork() {
     >
       <iframe
         src="/live-work/index.html"
-        title="الشغل الحي"
+        title="المنصة"
         className="h-full w-full border-0"
         allow="clipboard-write"
       />

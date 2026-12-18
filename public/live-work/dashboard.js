@@ -1,4 +1,4 @@
-/* Live work dashboard.
+/* The Platform dashboard.
    Reads data.json; falls back to the JSON inlined in index.html when fetch is not
    available (file:// inside a packaged app). No dependencies, no external fonts.
    The only network calls are to the Easy Office board, and only when a control
@@ -275,10 +275,10 @@
     var CURRENT = null;
 
     function renderHeader(data) {
-        document.getElementById('title').textContent = data.title || 'لوحة الشغل الحي';
+        document.getElementById('title').textContent = data.title || 'المنصة';
         document.getElementById('meta').textContent =
             'آخر تحديث ' + data.generated_at_local + ' بتوقيت القاهرة · التحديث الجاي ' + data.next_refresh_local;
-        document.title = data.title || 'لوحة الشغل الحي';
+        document.title = data.title || 'المنصة';
     }
 
     function renderRule(data) {
