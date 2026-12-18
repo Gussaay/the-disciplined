@@ -6,7 +6,9 @@
   "type": "module",
   "description": "The Disciplined / الملتزم - commit to your goals: gym, food, prayer, people and English (React web + Capacitor mobile)",
   "scripts": {
+    "predev": "node public/live-work/write-live-work-config.mjs",
     "dev": "vite",
+    "prebuild": "node public/live-work/write-live-work-config.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test src/lib/*.test.js",

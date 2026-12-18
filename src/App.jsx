@@ -16,6 +16,7 @@ import AlarmSetupPrompt from './components/AlarmSetupPrompt';
 import PushupDueBanner from './components/PushupDueBanner';
 import FocusPill from './components/FocusPill';
 import Home from './pages/Home';
+import LiveWork from './pages/LiveWork';
 import Office from './pages/Office';
 import OfficeChat from './pages/OfficeChat';
 import OfficeMeet from './pages/OfficeMeet';
@@ -115,7 +116,7 @@ export default function App() {
   const { user, loading, cloudEnabled } = useAuth();
   const [device] = useStore('device', {});
   // A workout in progress and the sign-in screen own the whole screen.
-  const hideNav = location.pathname === '/gym/session' || location.pathname === '/signin';
+  const hideNav = location.pathname === '/gym/session' || location.pathname === '/signin' || location.pathname === '/live-work';
   // First open: ask to sign in or register, unless the person chose to carry
   // on without an account.
   if (cloudEnabled && !loading && !user && !device.authSkipped && location.pathname !== '/signin') {
@@ -154,6 +155,7 @@ export default function App() {
           <Route path="/english/video/:key" element={<ShadowVideoPage />} />
           <Route path="/english/story/:id" element={<ShadowStoryPage />} />
           <Route path="/english/lesson/:exerciseId" element={<ShadowLessonPage />} />
+          <Route path="/live-work" element={<LiveWork />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/dashboard" element={<Dashboard />} />

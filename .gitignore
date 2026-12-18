@@ -11,3 +11,6 @@ android/app/google-services.json
 *.jks
 keystore-secrets.txt
 .firebase
+
+# The live-work board reads its secret from the environment at build time, never from the repo.
+public/live-work/config.local.js

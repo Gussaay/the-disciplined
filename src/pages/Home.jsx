@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BarChart3, BookOpen, ChevronRight, Droplets, Dumbbell, Flame, Footprints, Languages, ListChecks,
-  MoonStar, Scale, Settings as SettingsIcon, Sparkles, Users, Watch as WatchIcon,
+  Activity, MoonStar, Scale, Settings as SettingsIcon, Sparkles, Users, Watch as WatchIcon,
 } from 'lucide-react';
 import UpdateBanner from '../components/UpdateBanner';
 import QuickAddButton from '../components/QuickAdd';
@@ -293,6 +293,13 @@ export default function Home() {
               title={L('Prayer', 'الصلاة')}
               tagline={status.prayer}
               bars={[{ label: L('Today', 'اليوم'), value: score.prayer, color: goalById('prayer').color }]}
+            />
+            <SectionTile
+              to="/live-work"
+              color="#0F3D3E"
+              Icon={Activity}
+              title={L('Live work', 'الشغل الحي')}
+              tagline={L('What is running right now, read from the board', 'ما يعمل الآن، مقروءًا من اللوحة')}
             />
             <SectionTile
               to="/training"
