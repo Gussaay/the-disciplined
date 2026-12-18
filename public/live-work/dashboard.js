@@ -335,10 +335,13 @@
         return (Date.now() - d.getTime()) > minutes * 60000;
     }
 
+    /* The board's own name. It is his name for it, so it is written here and not
+       read from the snapshot: a data edit can never rename the page. */
+    var BOARD_TITLE = 'المنصة';
+
     function renderHeader(data, info) {
-        var title = data.title || 'المنصة';
-        document.getElementById('title').textContent = title;
-        document.title = title;
+        document.getElementById('title').textContent = BOARD_TITLE;
+        document.title = BOARD_TITLE;
 
         var stamp = localStamp(info && info.generatedAt) || data.generated_at_local || '';
         var parts = [];
