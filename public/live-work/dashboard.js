@@ -1,13 +1,8 @@
 /* The Platform dashboard.
-   Reads the live snapshot from Firestore (document liveWork/current: the field
-   payload holds the same JSON shape as data.json, and generated_at says when the
-   writer last filled it), then falls back to data.json, then to the JSON inlined
-   in index.html when neither can be fetched (file:// inside a packaged app).
-   The header line names which source is on screen and says so when the snapshot
-   is older than its own stale_after_minutes. Reading the document needs no auth:
-   it is world-readable and this file only ever reads it. No dependencies and no
-   external fonts. The other network calls go to the Easy Office board, and only
-   when a control is pressed. */
+   Reads data.json; falls back to the JSON inlined in index.html when fetch is not
+   available (file:// inside a packaged app). No dependencies, no external fonts.
+   The only network calls are to the Easy Office board, and only when a control
+   is pressed. */
 
 (function () {
     'use strict';
@@ -279,81 +274,11 @@
 
     var CURRENT = null;
 
-    var SOURCE_LABEL = {
-        firestore: 'المصدر: Firestore',
-        file: 'المصدر: ملف data.json',
-        inline: 'المصدر: نسخة مدمجة في الصفحة'
-    };
-
-    function localStamp(iso) {
-        if (!iso) return '';
-        var d = new Date(iso);
-        if (isNaN(d.getTime())) return '';
-        try {
-            return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
-                day: 'numeric', month: 'long', year: 'numeric',
-                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo'
-            }).format(d);
-        } catch (e) {
-            return iso;
-        }
-    }
-
-    function clockInCairo(date) {
-        try {
-            return new Intl.DateTimeFormat('en-GB', {
-                hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Africa/Cairo'
-            }).format(date);
-        } catch (e) {
-            return '';
-        }
-    }
-
-    /* The writer puts its own next_refresh_local in the payload. When the doc's
-       generated_at is newer than that clock time the payload's line is left over
-       from an older fill, so the next refresh is read off generated_at itself. */
-    function nextRefresh(data, info) {
-        var generated = info && info.generatedAt ? new Date(info.generatedAt) : null;
-        var written = data.next_refresh_local || '';
-        if (!generated || isNaN(generated.getTime())) return written;
-
-        var match = /^(\d{1,2}):(\d{2})$/.exec(written);
-        if (match) {
-            var candidate = new Date(generated.getTime());
-            candidate.setHours(Number(match[1]), Number(match[2]), 0, 0);
-            var gap = candidate.getTime() - generated.getTime();
-            if (gap > 0 && gap <= 120 * 60000) return written;
-        }
-        var step = Number(data.refresh_minutes || 15);
-        return clockInCairo(new Date(generated.getTime() + step * 60000));
-    }
-
-    function isStale(info) {
-        if (!info || !info.generatedAt) return false;
-        var d = new Date(info.generatedAt);
-        if (isNaN(d.getTime())) return false;
-        var minutes = Number(info.staleAfterMinutes || 20);
-        return (Date.now() - d.getTime()) > minutes * 60000;
-    }
-
-    function renderHeader(data, info) {
-        var title = data.title || 'المنصة';
-        document.getElementById('title').textContent = title;
-        document.title = title;
-
-        var stamp = localStamp(info && info.generatedAt) || data.generated_at_local || '';
-        var parts = [];
-        if (stamp) parts.push('آخر تحديث ' + stamp + ' بتوقيت القاهرة');
-        var next = nextRefresh(data, info);
-        if (next) parts.push('التحديث الجاي ' + next);
-        var stale = isStale(info);
-        if (stale) parts.push('قديمة: عدّت نافذة التحديث');
-        var label = SOURCE_LABEL[(info && info.source) || ''] || '';
-        if (label) parts.push(label);
-
-        var meta = document.getElementById('meta');
-        meta.textContent = parts.join(' · ');
-        if (meta.classList) meta.classList[stale ? 'add' : 'remove']('is-stale');
+    function renderHeader(data) {
+        document.getElementById('title').textContent = data.title || 'المنصة';
+        document.getElementById('meta').textContent =
+            'آخر تحديث ' + data.generated_at_local + ' بتوقيت القاهرة · التحديث الجاي ' + data.next_refresh_local;
+        document.title = data.title || 'المنصة';
     }
 
     function renderRule(data) {
@@ -474,9 +399,9 @@
         });
     }
 
-    function render(data, info) {
+    function render(data) {
         CURRENT = data;
-        renderHeader(data, info);
+        renderHeader(data);
         renderAsk();
         renderRule(data);
         renderKpis(data);
@@ -492,104 +417,18 @@
         try { return JSON.parse(node.textContent); } catch (e) { return null; }
     }
 
-    /* ---------- snapshot sources ---------- */
-
-    /* The project id and web API key are the same public values the app ships in
-       src/firebase.js; they identify the project, they are not a credential. */
-    var SNAPSHOT = {
-        project: 'disciplined-3e309',
-        key: 'AIzaSyAsfaPSuxIwR2SoHJ8RBCRQiJ6q-PbNwEU',
-        doc: 'liveWork/current'
-    };
-
-    function fromFirestore(value) {
-        if (!value || typeof value !== 'object') return null;
-        if ('nullValue' in value) return null;
-        if ('stringValue' in value) return value.stringValue;
-        if ('booleanValue' in value) return value.booleanValue;
-        if ('integerValue' in value) return Number(value.integerValue);
-        if ('doubleValue' in value) return Number(value.doubleValue);
-        if ('timestampValue' in value) return value.timestampValue;
-        if ('mapValue' in value) {
-            var out = {};
-            var fields = (value.mapValue && value.mapValue.fields) || {};
-            Object.keys(fields).forEach(function (k) { out[k] = fromFirestore(fields[k]); });
-            return out;
+    function boot() {
+        if (typeof fetch !== 'function') {
+            render(inlineData() || {});
+            return;
         }
-        if ('arrayValue' in value) {
-            var items = (value.arrayValue && value.arrayValue.values) || [];
-            return items.map(fromFirestore);
-        }
-        return null;
-    }
-
-    function loadSnapshot() {
-        var url = 'https://firestore.googleapis.com/v1/projects/' + SNAPSHOT.project +
-            '/databases/(default)/documents/' + SNAPSHOT.doc + '?key=' + SNAPSHOT.key;
-        return fetch(url, { cache: 'no-store' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('firestore ' + res.status);
-                return res.json();
-            })
-            .then(function (doc) {
-                var fields = (doc && doc.fields) || {};
-                var payload = fromFirestore(fields.payload);
-                if (!payload || typeof payload !== 'object') throw new Error('snapshot has no payload');
-                return {
-                    data: payload,
-                    info: {
-                        source: 'firestore',
-                        generatedAt: fromFirestore(fields.generated_at) || payload.generated_at || '',
-                        staleAfterMinutes: payload.stale_after_minutes
-                    }
-                };
-            });
-    }
-
-    function loadFile() {
-        return fetch('data.json', { cache: 'no-store' })
+        fetch('data.json', { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) throw new Error('data.json ' + res.status);
                 return res.json();
             })
-            .then(function (data) {
-                return {
-                    data: data,
-                    info: {
-                        source: 'file',
-                        generatedAt: data.generated_at || '',
-                        staleAfterMinutes: data.stale_after_minutes
-                    }
-                };
-            });
-    }
-
-    function loadInline() {
-        var data = inlineData();
-        if (!data) throw new Error('no inline snapshot');
-        return {
-            data: data,
-            info: {
-                source: 'inline',
-                generatedAt: data.generated_at || '',
-                staleAfterMinutes: data.stale_after_minutes
-            }
-        };
-    }
-
-    function boot() {
-        if (typeof fetch !== 'function') {
-            render(loadInline().data, loadInline().info);
-            return;
-        }
-        loadSnapshot()
-            .catch(function () { return loadFile(); })
-            .catch(function () { return loadInline(); })
-            .then(function (snapshot) { render(snapshot.data, snapshot.info); })
-            .catch(function () {
-                var data = inlineData() || {};
-                render(data, { source: 'inline', generatedAt: data.generated_at || '' });
-            });
+            .then(render)
+            .catch(function () { render(inlineData() || {}); });
     }
 
     if (document.readyState === 'loading') {
