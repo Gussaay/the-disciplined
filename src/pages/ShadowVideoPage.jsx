@@ -15,7 +15,7 @@ import { useStore } from '../hooks/useStore';
 import { BUILT_IN_VIDEOS } from '../data/shadowLibrary';
 import { asArray, useContent } from '../lib/content';
 import { shadowPassedCount } from '../lib/shadow';
-import { newWordsFromText } from '../lib/wordsBank';
+import { wordsFromText } from '../lib/wordBank';
 import { openUrl } from '../lib/native';
 
 const EMPTY_OBJ = {};
@@ -46,7 +46,7 @@ export default function ShadowVideoPage() {
   const remote = useContent('shadowVideos', null);
   const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
   const [book] = useStore('shadowScores', EMPTY_OBJ);
-  const [bank] = useStore('wordsBank', EMPTY_ARR);
+  const [bank] = useStore('wordBank', EMPTY_ARR);
   const [index, setIndex] = useState(0);
   const [playerReady, setPlayerReady] = useState(false);
   const [playerFailed, setPlayerFailed] = useState(false);
@@ -148,7 +148,7 @@ export default function ShadowVideoPage() {
   };
 
   const newWords = useMemo(
-    () => newWordsFromText(cues.map((c) => c.text), bank),
+    () => wordsFromText(cues.map((c) => c.text), bank),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [video?.id, bank],
   );

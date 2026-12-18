@@ -10,7 +10,7 @@ test('existing backed-up keys are synced to the cloud', () => {
     'weightLog', 'scales', 'water', 'tasks', 'taskSettings',
     'watch', 'watchLog', 'watchSettings', 'device',
     'prayerLog', 'prayerSettings', 'quran', 'azkarLog', 'tasbih', 'contacts',
-    'english', 'words', 'difficultLines', 'wordsBank', 'speakingLog', 'ownText',
+    'english', 'words', 'difficultLines', 'wordsBank', 'wordBank', 'speakingLog', 'ownText',
     'engCharacter', 'shadowScores', 'shadowVideos', 'ieltsProgress', 'ieltsResults',
     'kegelLog', 'kegelLevel', 'aiKeys', 'settings',
   ];

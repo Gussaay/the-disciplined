@@ -10,7 +10,12 @@ import { AuthProvider } from './hooks/useAuth';
 import { LangProvider } from './i18n';
 import { ToastProvider } from './components/ui';
 import ErrorBoundary from './components/ErrorBoundary';
+import { migrateWordBank } from './lib/wordBank';
 import './index.css';
+
+// One vocabulary store from now on: fold the three old ones into 'wordBank'
+// before the first render, once, leaving the old stores untouched.
+migrateWordBank();
 
 if (Capacitor.isNativePlatform()) {
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {});

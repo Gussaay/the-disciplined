@@ -3,6 +3,8 @@ import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { askAI, aiAvailable } from '../lib/ai';
 import { parseIssues, writingScore, applyFix, segments } from '../lib/grammar';
+import { addWord } from '../lib/wordBank';
+import { addDays, dayKey } from '../lib/dates';
 
 // Perfect Talk-inspired additions (approved preview 2026-12-13):
 // pronunciation coach, core-4000 words, writing course, live radio,
@@ -93,9 +95,13 @@ const CORE_UNITS = [
 
 export function Core4000() {
   const { L } = useLang();
-  const [known, setKnown] = useStore('core4000Known', {});
+  const [bank, setBank] = useStore('wordBank', []);
+  const inBank = new Set((Array.isArray(bank) ? bank : [])
+    .filter((e) => (e.box || 0) >= 1)
+    .map((e) => String(e.word || '').toLowerCase()));
+  const knows = (w) => inBank.has(String(w || '').toLowerCase());
   const total = CORE_UNITS.reduce((s, u) => s + u.words.length, 0);
-  const count = Object.values(known).filter(Boolean).length;
+  const count = CORE_UNITS.reduce((s, u) => s + u.words.filter(([w]) => knows(w)).length, 0);
   return (
     <div className="space-y-2">
       <div className="card">
@@ -113,9 +119,9 @@ export function Core4000() {
               <button onClick={() => speak(`${w}. ${ex}`, 'en-US')} className="font-extrabold" dir="ltr">🔊 {w}</button>
               <span className="muted text-sm">{ar}</span>
               <span className="min-w-0 flex-1 truncate text-sm" dir="ltr">{ex}</span>
-              <button onClick={() => setKnown({ ...known, [w]: !known[w] })}
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${known[w] ? 'bg-emerald-500 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>
-                {known[w] ? '✓' : L('Know', 'أعرفها')}
+              <button onClick={() => setBank((cur) => addWord(cur, w, { box: 2, dueAt: addDays(dayKey(), 2), source: 'core4000' }))}
+                className={`rounded-full px-2 py-0.5 text-xs font-bold ${knows(w) ? 'bg-emerald-500 text-white' : 'bg-brand-900/5 dark:bg-white/10'}`}>
+                {knows(w) ? '✓' : L('Know', 'أعرفها')}
               </button>
             </div>
           ))}

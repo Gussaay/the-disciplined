@@ -71,12 +71,12 @@ export default function Dashboard() {
   const [prayerLog] = useStore('prayerLog', NONE);
   const [contacts] = useStore('contacts', EMPTY);
   const [english] = useStore('english', NONE);
-  const [words] = useStore('words', NONE);
+  const [wordBank] = useStore('wordBank', EMPTY);
 
   const today = dayKey();
   const d = useMemo(
-    () => dashboard({ profile, settings, gymSessions, foodLog, water, prayerLog, contacts, english, words }, days, today),
-    [profile, settings, gymSessions, foodLog, water, prayerLog, contacts, english, words, days, today],
+    () => dashboard({ profile, settings, gymSessions, foodLog, water, prayerLog, contacts, english, wordBank }, days, today),
+    [profile, settings, gymSessions, foodLog, water, prayerLog, contacts, english, wordBank, days, today],
   );
   const goals = GOALS.filter((g) => d.overall.byGoal[g.id] !== undefined);
   const on = (id) => d.overall.byGoal[id] !== undefined;

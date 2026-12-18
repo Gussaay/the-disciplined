@@ -116,7 +116,7 @@ export function dashboard(data, days = 7, today) {
   const english = {
     minutes: englishDays.reduce((s, d) => s + d.minutes, 0),
     daysStudied: englishDays.filter((d) => d.studied).length,
-    words: wordStats(data.words),
+    words: wordStats(data.wordBank),
     series: englishDays.map((d) => ({ key: d.key, value: d.minutes })),
   };
 

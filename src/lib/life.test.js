@@ -145,16 +145,22 @@ test('english progress and streak', () => {
 });
 
 test('words: boxes move up when known and back to 1 when not', () => {
-  let w = reviewWord({ id: 'a', word: 'a' }, true, '2026-03-01');
+  // The vocabulary store is one list now (lib/wordBank.js), so the same checks
+  // run on the bank's shape: dueAt instead of due, a list instead of a map.
+  let w = reviewWord({ id: 'bank:a', word: 'a' }, true, '2026-03-01');
   assert.equal(w.box, 1);
-  assert.equal(w.due, '2026-03-02');
+  assert.equal(w.dueAt, '2026-03-02');
   w = reviewWord(w, true, '2026-03-02');
-  assert.equal(w.due, '2026-03-04');
+  assert.equal(w.dueAt, '2026-03-04');
   w = reviewWord(w, false, '2026-03-04');
   assert.equal(w.box, 1);
-  const words = { a: w, b: { id: 'b', box: 5, due: '2026-03-05' }, c: { id: 'c', box: 6, due: '2026-04-01' } };
-  assert.deepEqual(dueWords(words, '2026-03-05').map((x) => x.id), ['a', 'b']);
-  assert.deepEqual(newWords([{ id: 'a' }, { id: 'z' }], words).map((x) => x.id), ['z']);
+  const words = [
+    w,
+    { id: 'bank:b', word: 'b', box: 5, dueAt: '2026-03-05' },
+    { id: 'bank:c', word: 'c', box: 6, dueAt: '2026-04-01' },
+  ];
+  assert.deepEqual(dueWords(words, '2026-03-05').map((x) => x.id), ['bank:a', 'bank:b']);
+  assert.deepEqual(newWords([{ id: 'a', word: 'a' }, { id: 'z', word: 'z' }], words).map((x) => x.id), ['z']);
   assert.deepEqual(wordStats(words), { total: 3, learning: 1, known: 2, mastered: 1 });
 });
 

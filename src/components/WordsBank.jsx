@@ -1,8 +1,8 @@
 // My Words Bank: words saved from the videos, lessons and corrections.
 // The meaning and an example are fetched from the AI once, when the word
 // is saved, and cached on the entry — reviews then work offline on the
-// Leitner ladder in lib/wordsBank.js (boxes 1–5, due again in
-// 1 / 2 / 4 / 7 / 15 days).
+// ladder in lib/wordBank.js, the one store and schedule the whole English
+// section uses (boxes 0–6, due again in 1 / 2 / 4 / 7 / 15 / 30 days).
 import { useState } from 'react';
 import { Bookmark, BookmarkCheck, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -11,7 +11,7 @@ import { Section, useToast } from './ui';
 import { useAiError } from './Ai';
 import { aiAvailable, askAI } from '../lib/ai';
 import { readWordMeaning, wordMeaningPrompt } from '../lib/aiPrompts';
-import { addBankWord, bankId, dueBankWords, removeBankWord, reviewBankWord, withBankMeaning } from '../lib/wordsBank';
+import { addWord, bankId, dueWords, removeWord, reviewWord, withMeaning } from '../lib/wordBank';
 import { dayKey } from '../lib/dates';
 
 const EMPTY_ARR = [];
@@ -93,7 +93,7 @@ const cleanWord = (raw) => String(raw || '').replace(/[^A-Za-z'-]/g, '').trim();
 async function fetchMeaning(setBank, word) {
   try {
     const meaning = readWordMeaning(await askAI({ ...wordMeaningPrompt(word), json: true }));
-    setBank((cur) => withBankMeaning(cur, bankId(word), meaning));
+    setBank((cur) => withMeaning(cur, bankId(word), meaning));
   } catch { /* the entry stays blank; it can be fetched again from the bank */ }
 }
 
@@ -101,13 +101,13 @@ async function fetchMeaning(setBank, word) {
 export function useSaveWord() {
   const { L } = useLang();
   const toast = useToast();
-  const [, setBank] = useStore('wordsBank', EMPTY_ARR);
+  const [, setBank] = useStore('wordBank', EMPTY_ARR);
   return (raw) => {
     const word = cleanWord(raw);
     if (!word) return;
     let added = false;
     setBank((cur) => {
-      const next = addBankWord(cur, word);
+      const next = addWord(cur, word);
       added = next !== cur;
       return next;
     });
@@ -124,7 +124,7 @@ export function useSaveWord() {
 export function SaveWordButton({ word, className = '' }) {
   const { L } = useLang();
   const save = useSaveWord();
-  const [bank] = useStore('wordsBank', EMPTY_ARR);
+  const [bank] = useStore('wordBank', EMPTY_ARR);
   const saved = bank.some((e) => e.id === bankId(cleanWord(word)));
   return (
     <button
@@ -143,16 +143,16 @@ export default function WordsBankSection() {
   const { L } = useLang();
   const aiError = useAiError();
   const toast = useToast();
-  const [bank, setBank] = useStore('wordsBank', EMPTY_ARR);
+  const [bank, setBank] = useStore('wordBank', EMPTY_ARR);
   const [shown, setShown] = useState(false);
   const [fetching, setFetching] = useState(false);
   const today = dayKey();
 
-  const due = dueBankWords(bank, today);
+  const due = dueWords(bank, today);
   const card = due[0];
 
   const answer = (known) => {
-    setBank(reviewBankWord(bank, card.id, known, today));
+    setBank((cur) => cur.map((e) => (e.id === card.id ? reviewWord(e, known, today) : e)));
     setShown(false);
   };
 
@@ -160,7 +160,7 @@ export default function WordsBankSection() {
     setFetching(true);
     try {
       const meaning = readWordMeaning(await askAI({ ...wordMeaningPrompt(entry.word), json: true }));
-      setBank((cur) => withBankMeaning(cur, entry.id, meaning));
+      setBank((cur) => withMeaning(cur, entry.id, meaning));
     } catch (error) {
       aiError(error);
     } finally {
@@ -237,14 +237,14 @@ export default function WordsBankSection() {
                     {e.meaning && <> <span className="muted">·</span> <span lang="ar">{e.meaning}</span></>}
                   </p>
                   <p className="muted text-xs">
-                    <span aria-hidden>{'●'.repeat(e.box)}{'○'.repeat(5 - e.box)}</span>{' '}
+                    <span aria-hidden>{'●'.repeat(Math.max(0, e.box))}{'○'.repeat(Math.max(0, 5 - e.box))}</span>{' '}
                     {e.dueAt <= today ? L('due now', 'مستحقة الآن') : L(`due ${e.dueAt}`, `تستحق ${e.dueAt}`)}
                   </p>
                 </div>
                 <button
                   className="muted flex h-10 w-10 shrink-0 items-center justify-center"
                   aria-label={L(`Remove ${e.word}`, `احذف ${e.word}`)}
-                  onClick={() => { setBank(removeBankWord(bank, e.id)); toast(L('Removed from your bank', 'حُذفت من بنكك')); }}
+                  onClick={() => { setBank(removeWord(bank, e.id)); toast(L('Removed from your bank', 'حُذفت من بنكك')); }}
                 >
                   <Trash2 size={17} />
                 </button>

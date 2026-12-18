@@ -3,7 +3,7 @@
 // ~10-minute "today's practice" session is picked from what is due.
 import { dayKey } from './dates.js';
 import { dueDifficultLines } from './difficult.js';
-import { dueBankWords } from './wordsBank.js';
+import { dueWords } from './wordBank.js';
 
 /** 1-based day of the year, the coach's rotation key. */
 export function dayOfYear(date = new Date()) {
@@ -41,7 +41,7 @@ export function textKey(text) {
 export function todaysPractice({ lines, bank, topics, date = new Date(), today = dayKey() }) {
   return {
     lines: dueDifficultLines(lines, 5),
-    words: dueBankWords(bank, today).slice(0, 10),
+    words: dueWords(bank, today).slice(0, 10),
     topic: topicForDate(topics, date),
   };
 }

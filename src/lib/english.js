@@ -3,7 +3,7 @@
 //
 // english = { level, minutes, startedAt, log: { [day]: { done: { [taskId]: true }, minutes } } }
 // words   = { [id]: { id, word, ar, ex, box: 0-5, due: 'YYYY-MM-DD', seen } }
-import { addDays, dayKey, lastDays, streak } from './dates.js';
+import { dayKey, lastDays, streak } from './dates.js';
 
 export const LEVELS = [
   { id: 'A1', name: { en: 'Beginner (A1)', ar: 'مبتدئ (A1)' } },
@@ -123,32 +123,8 @@ export function weekMinutes(log, days = 7, today = dayKey()) {
   return lastDays(days, today).map((key) => ({ key, minutes: Number(log?.[key]?.minutes) || 0 }));
 }
 
-// --- Vocabulary: Leitner boxes -------------------------------------------
-// A word moves up a box each time it is known and back to box 1 when it is
-// not. The box decides how many days pass before it is shown again.
-export const INTERVALS = [0, 1, 2, 4, 7, 15, 30];
-
-export function reviewWord(card, known, today = dayKey()) {
-  const box = known ? Math.min(INTERVALS.length - 1, (card.box || 0) + 1) : 1;
-  return { ...card, box, due: addDays(today, INTERVALS[box]), seen: (card.seen || 0) + 1 };
-}
-
-export const dueWords = (words, today = dayKey()) =>
-  Object.values(words || {})
-    .filter((w) => w.due && w.due <= today)
-    .sort((a, b) => (a.box || 0) - (b.box || 0) || (a.due < b.due ? -1 : 1));
-
-/** Words of the level's list not started yet. */
-export function newWords(list, words, limit = 5) {
-  return (list || []).filter((w) => !words?.[w.id]).slice(0, limit);
-}
-
-export function wordStats(words) {
-  const all = Object.values(words || {});
-  return {
-    total: all.length,
-    learning: all.filter((w) => (w.box || 0) < 4).length,
-    known: all.filter((w) => (w.box || 0) >= 4).length,
-    mastered: all.filter((w) => (w.box || 0) >= 6).length,
-  };
-}
+// --- Vocabulary -----------------------------------------------------------
+// The ladder and the store now live in lib/wordBank.js, so the whole app has one
+// vocabulary store and one schedule. These are re-exported here so the existing
+// imports keep working unchanged.
+export { INTERVALS, MAX_BOX, reviewWord, dueWords, newWords, wordStats } from './wordBank.js';

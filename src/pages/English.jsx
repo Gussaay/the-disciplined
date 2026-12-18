@@ -10,6 +10,7 @@ import { AiSetupNote, useAiError } from '../components/Ai';
 import { RESOURCES, WORDS } from '../data/words';
 import { LESSONS } from '../data/lessons';
 import { LEVELS, SKILLS, dayProgress, dueWords, newWords, reviewWord, studyStreak, weekMinutes, wordStats } from '../lib/english';
+import { addWord, addWords } from '../lib/wordBank';
 import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
@@ -68,7 +69,7 @@ function TodaysPractice({ setTab }) {
   const { L } = useLang();
   const navigate = useNavigate();
   const [lines] = useStore('difficultLines', EMPTY_ARR);
-  const [bank] = useStore('wordsBank', EMPTY_ARR);
+  const [bank] = useStore('wordBank', EMPTY_ARR);
   const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
   const remote = useContent('shadowVideos', null);
   const plan = todaysPractice({ lines, bank, topics: TOPICS });
@@ -297,7 +298,7 @@ function Lessons({ english, setEnglish }) {
 function Words({ english, setEnglish }) {
   const { L } = useLang();
   const toast = useToast();
-  const [words, setWords] = useStore('words', NONE);
+  const [words, setWords] = useStore('wordBank', EMPTY_ARR);
   const [shown, setShown] = useState(false);
   const [form, setForm] = useState({ word: '', ar: '' });
   const today = dayKey();
@@ -308,7 +309,7 @@ function Words({ english, setEnglish }) {
   const card = due[0];
 
   const answer = (known) => {
-    const next = { ...words, [card.id]: reviewWord(card, known, today) };
+    const next = words.map((e) => (e.id === card.id ? reviewWord(e, known, today) : e));
     setWords(next);
     setShown(false);
     // The last due word of the day ticks the vocabulary task.
@@ -321,9 +322,7 @@ function Words({ english, setEnglish }) {
   };
 
   const learn = (list) => {
-    const next = { ...words };
-    for (const w of list) next[w.id] = { ...w, box: 0, due: today, seen: 0 };
-    setWords(next);
+    setWords((cur) => addWords(cur, list, { source: 'starter', box: 0, dueAt: today }));
   };
 
   return (
@@ -348,8 +347,8 @@ function Words({ english, setEnglish }) {
           </div>
           {shown ? (
             <>
-              <p className="text-2xl font-bold" lang="ar" dir="rtl">{card.ar}</p>
-              {card.ex && <p className="muted text-sm" dir="ltr" lang="en">{card.ex}</p>}
+              <p className="text-2xl font-bold" lang="ar" dir="rtl">{card.meaning}</p>
+              {card.example && <p className="muted text-sm" dir="ltr" lang="en">{card.example}</p>}
               <div className="grid grid-cols-2 gap-2">
                 <button className="btn-danger" onClick={() => answer(false)}>{L('Not yet', 'ليس بعد')}</button>
                 <button className="btn text-white" style={{ background: COLOR }} onClick={() => answer(true)}>{L('I knew it', 'عرفتها')}</button>
@@ -399,7 +398,7 @@ function Words({ english, setEnglish }) {
             disabled={!form.word.trim() || !form.ar.trim()}
             onClick={() => {
               const word = form.word.trim();
-              learn([{ id: `my:${word.toLowerCase()}`, word, ar: form.ar.trim(), ex: '' }]);
+              setWords((cur) => addWord(cur, word, { meaning: form.ar.trim(), source: 'own' }));
               setForm({ word: '', ar: '' });
               toast(L('Added to your list', 'أضيفت إلى قائمتك'));
             }}
@@ -539,7 +538,7 @@ function Tutor({ english }) {
 function Progress({ english, setEnglish }) {
   const { L, pick, date } = useLang();
   const navigate = useNavigate();
-  const [words] = useStore('words', NONE);
+  const [words] = useStore('wordBank', EMPTY_ARR);
   const [book] = useStore('shadowScores', NONE);
   const [userVideos] = useStore('shadowVideos', EMPTY_ARR);
   const [difficult, setDifficult] = useStore('difficultLines', EMPTY_ARR);
