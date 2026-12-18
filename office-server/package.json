@@ -1,1 +1,1 @@
-{"name":"easy-office","version":"1.0.0","type":"module","scripts":{"start":"node server.js"},"engines":{"node":">=20"}}
+{"name":"easy-office","version":"1.1.0","type":"module","scripts":{"start":"node server.js","test":"node --test test/server.test.js"},"engines":{"node":">=20"}}

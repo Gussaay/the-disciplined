@@ -12,16 +12,33 @@ const hash = (s) => createHash('sha256').update(String(s)).digest('hex');
 const coll = (name) => (name === 'inbox' ? 'office_inbox' : 'office_replies');
 
 async function list(db, name) {
-  const snap = await db.collection(coll(name)).orderBy('at', 'asc').limit(500).get();
-  return snap.docs.map((d) => JSON.parse(d.data().payload));
+  // Newest 500, then reversed. Asking ascending returned the OLDEST 500, so
+  // once a collection passed 500 documents every new message was invisible.
+  const snap = await db.collection(coll(name)).orderBy('at', 'desc').limit(500).get();
+  const items = [];
+  for (const d of snap.docs) {
+    const payload = d.data().payload;
+    if (!payload) continue;                 // one unreadable document must not
+    try { items.push({ ...JSON.parse(payload), _id: d.id }); } catch { /* empty the whole board */ }
+  }
+  return items.reverse();
+}
+
+function normalizeAt(value) {
+  if (typeof value === 'string' && value && !Number.isNaN(Date.parse(value))) return new Date(value).toISOString();
+  if (typeof value === 'number' && Number.isFinite(value)) return new Date(value).toISOString();
+  return new Date().toISOString();
 }
 async function add(db, name, item) {
   await db.collection(coll(name)).add({ at: item.at, text: item.text || '', payload: JSON.stringify(item) });
 }
 async function remove(db, name, at, text) {
   const snap = await db.collection(coll(name)).where('at', '==', at).get();
-  await Promise.all(snap.docs.filter((d) => d.data().text === text).map((d) => d.ref.delete()));
+  const hits = snap.docs.filter((d) => d.data().text === text);
+  await Promise.all(hits.map((d) => d.ref.delete()));
+  return hits.length > 0;
 }
+
 async function authorised(db, secret) {
   if (!secret) return false;
   const ref = db.collection('office_config').doc('auth');
@@ -69,7 +86,7 @@ export const office = onRequest({ cors: true }, async (req, res) => {
     if (!name) return res.status(404).json({ error: 'not found' });
     if (req.method === 'GET') return res.json({ [name]: await list(db, name), storage: 'firestore' });
     if (req.method === 'POST') {
-      const item = { ...(req.body || {}), at: req.body?.at || new Date().toISOString() };
+      const item = { ...(req.body || {}), at: normalizeAt(req.body?.at) };
       await add(db, name, item);
       // Direct email link: queue every board item for Ghassan automatically;
       // Musa's watcher drains the outbox by email, no manual relay.
@@ -85,8 +102,18 @@ export const office = onRequest({ cors: true }, async (req, res) => {
       return res.json({ saved: (await list(db, name)).length, storage: 'firestore' });
     }
     if (req.method === 'DELETE') {
-      await remove(db, name, req.body?.at, req.body?.text);
-      return res.json({ ok: true, storage: 'firestore' });
+      const id = req.body?.id;
+      const at = req.body?.at;
+      const text = req.body?.text;
+      if (typeof id === 'string' && id) {
+        await db.collection(coll(name)).doc(id).delete();
+        return res.json({ ok: true, deleted: true, storage: 'firestore' });
+      }
+      if (typeof at !== 'string' || !at || typeof text !== 'string' || !text) {
+        return res.status(400).json({ error: 'id, or at and text, are required' });
+      }
+      const deleted = await remove(db, name, at, text);
+      return res.json({ ok: true, deleted, storage: 'firestore' });
     }
     return res.status(405).json({ error: 'method' });
   } catch (e) {
