@@ -1,0 +1,414 @@
+{
+ "schema_version": "1.0",
+ "generated_at": "2026-12-21T12:21:00+02:00",
+ "generated_at_local": "21 ديسمبر 2026، 12:21",
+ "next_refresh_local": "13:21",
+ "stale_after_minutes": 75,
+ "title": "لوحة المنصة",
+ "rule": {
+  "title": "قاعدة من الليلة، 22:13",
+  "text": "مفيش حاجة من الشغل ده بتتنشر أو تبقى متاحة من غير موافقتك الصريحة. اللي اتنشر بالغلط الليلة اتشال، وأي نشر جاي بيقف عندك الأول."
+ },
+ "kpis": [
+  {
+   "id": "recall5_fixed",
+   "label": "recall@5 بعد مراجعة الأخطاء",
+   "value": 58,
+   "unit": "من 100",
+   "previous": 58,
+   "better": "flat",
+   "note": "58% لما تتشال أخطاء الترقيم، و59% لو اتقبلت الحالة الموازية كمان. آخر قراءة 20 ديسمبر"
+  },
+  {
+   "id": "recall5_raw",
+   "label": "recall@5 الخام",
+   "value": 51,
+   "unit": "من 100",
+   "previous": 51,
+   "better": "flat",
+   "note": "زي ما هو، vector فقط، وده الرقم اللي على main"
+  },
+  {
+   "id": "search_answer",
+   "label": "آخر بحث حقيقي رد",
+   "value": 5,
+   "unit": "مقاطع من ورقة واحدة",
+   "previous": 0,
+   "better": "up",
+   "note": "سؤال الزنك في الإسهال رجّع PMC11622351 بـ5 مقاطع، أعلى تشابه 0.768"
+  },
+  {
+   "id": "floor",
+   "label": "الـfloor لكل لغة",
+   "value": "0.60 / 0.55",
+   "unit": "إنجليزي / عربي",
+   "previous": 0.6,
+   "better": "flat",
+   "note": "الرقمين مقاسين على 100 سؤال لكل لغة: على 0.60 الإنجليزي صفر من 48 سؤال في النطاق رجع فاضي وصفر من 23 برّه الكوربس دخل؛ والعربي 5 من 40 رجعوا فاضي على 0.60 وصفر على 0.55"
+  },
+  {
+   "id": "embedded_gemma",
+   "label": "مقاطع بمتجه Gemma",
+   "value": "84,827",
+   "unit": "من 84,827",
+   "previous": 84827,
+   "better": "flat",
+   "note": "عدّ دقيق قبل الـflip: 84,827 مقطع و84,827 شايلين علم embeddingGemma، والمتوقع 84,827 بالظبط"
+  },
+  {
+   "id": "licence_pending",
+   "label": "أوراق على ترخيص معلّق",
+   "value": 348,
+   "unit": "من 1,067",
+   "previous": 348,
+   "better": "flat",
+   "note": "198 cc-by-nc-nd يعني ممنوع التعديل، و136 cc-by-nc، و13 cc-by-nc-sa، و1 unknown"
+  },
+  {
+   "id": "far_misses",
+   "label": "أخطاء في الـground truth",
+   "value": 7,
+   "unit": "من 15 مراجعين",
+   "previous": 7,
+   "better": "flat",
+   "note": "7 تسمية غلط، و1 موازي مش غلط، و7 misses حقيقية، و34 miss لسه ما اتراجعوش"
+  },
+  {
+   "id": "blocked_streams",
+   "label": "ستريمات متوقفة",
+   "value": 1,
+   "unit": "من 6",
+   "previous": 1,
+   "better": "flat",
+   "note": "السجل على الترخيص بس؛ البحث رجع يرد والتطبيق حي"
+  },
+  {
+   "id": "waiting_on_you",
+   "label": "حاجات مستنياك",
+   "value": 2,
+   "unit": "قرارات",
+   "previous": 2,
+   "better": "flat",
+   "note": "مسح النسخة القديمة، وتأكيد Fakeeh"
+  },
+  {
+   "id": "smoke_hit5",
+   "label": "smoke hit@5 على مكتبة run 60",
+   "value": 20,
+   "unit": "من 100",
+   "previous": 20,
+   "better": "flat",
+   "note": "الأسئلة من المجموعة المزروعة مع المكتبة، مش الـ100 سؤال المتحقق"
+  }
+ ],
+ "streams": [
+  {
+   "id": "library",
+   "name": "مكتبة Easy Research",
+   "state": "البحث بيقرا من مكتبة كاملة بمتجهات Gemma",
+   "tone": "live",
+   "headline": "84,827 مقطع كلهم عندهم embeddingGemma، والـpointer اتحوّل الساعة 09:13",
+   "last_reading_at": "12:21",
+   "source": "سجلات 50747176623 و50753458920 و50753905056",
+   "blocker": "",
+   "detail": [
+    {
+     "label": "الـflip",
+     "value": "50747176623 «Count, then flip only on an exact count» خلص success الساعة 09:13. الـCOUNT طلع passages 84,827 وcarryingModel 84,827 وembeddedGemmaFlag 84,827 والمتوقع 84,827، في 283 صفحة، والـflip ما اشتغلش غير على العدّ المطابق ده"
+    },
+    {
+     "label": "الـpointer",
+     "value": "بقى embeddingGemma / embeddinggemma-300m / 768 بعد، وembedFlippedAt 09:13. اللي البحث بيقرا منه هو embeddingGemma، مش gemini ولا bge"
+    },
+    {
+     "label": "الحقول",
+     "value": "مستند المكتبة كان فيه 10 حقول الـflip شالها؛ 9 رجعوا في 50753458920، وtotal سايب غايب بالقصد لأن parts-chain.mjs بيستعمله fallback بس لاشتقاق complete، وcomplete مكتوب مباشرة. حقول الـpointer الأربعة ما ضاعوش. V1 CHECK: lostPointer=[] missing=[] wrong=[]"
+    },
+    {
+     "label": "الغلط اللي اتعمل واتصلح",
+     "value": "سكربت الاسترجاع كتب على child-core-v2 بدل child-core-v1 لأن الـlibrary id مختلف بين الفروع؛ 6 قيم باظت وحقلين null ظهروا، و50753458920 رجّعهم حرف بحرف ومسح الزيادات. V2 CHECK: wrong=[] extra=[]"
+    },
+    {
+     "label": "الـwrite mask",
+     "value": "9f3fbff04 على research-agent (+62/−5 في gcp.mjs وload-batch.mjs وload.mjs)، وفحص الفرع 50752816087 أخضر. وflip-gemma.mjs بقى يبعت field mask على كتابة الـpointer (c8fe200c6)، فالمسار اللي عمل التلف ما بقاش يقدر يستبدل مستند كامل"
+    },
+    {
+     "label": "الـfloor الإنجليزي",
+     "value": "مسح 100 سؤال (50741151635، خلص success الساعة 08:17): على 0.60 صفر من 48 سؤال في النطاق رجع فاضي، وصفر من 23 سؤال برّه الكوربس رجّع أي حاجة. على 0.55 ستة من الـ23 دخلوا، وعلى 0.45 عشرة"
+    },
+    {
+     "label": "الـfloor العربي",
+     "value": "50753905056 «Floor sweep Arabic» خلص success الساعة 09:49، ومجموعته السلبية جايّة من ملف الأسئلة: على 0.60 خمسة من 40 سؤال في النطاق رجعوا فاضي، وعلى 0.55 صفر من 40، وعلى 0.50 اتنين من 23 برّه الكوربس دخلوا. يعني 0.55 هي النقطة النضيفة للعربي، و0.60 هي النضيفة للإنجليزي"
+    },
+    {
+     "label": "القرار",
+     "value": "fa82f0454 «floors per language: 0.60 for English, 0.55 for Arabic, chosen by script» — الـgo-live 50754837855 خلص success الساعة 09:56، والرد بقى بيقول floorLang مع الـfloor. يعني مش floor واحد للمكتبة: كل لغة بتاخد رقمها"
+    },
+    {
+     "label": "الدليل على القرار",
+     "value": "سؤال عربي (IN-AR-32، عبء الالتهاب الرئوي عند الأطفال في السودان): على 0.55 رجّع مقطع واحد بأعلى تشابه 0.5936 و7 اتحجبوا بالـfloor؛ وعلى 0.60 كان بيرجع صفر. وسؤال الزنك الإنجليزي لسه بيرجّع 5 مقاطع على 0.60"
+    },
+    {
+     "label": "الـfit القديم",
+     "value": "الـfit المؤقت اللي كان على 43 من 60 سؤال كان على gemini-embedding-001 عند 0.74، واتبدل بالمسحين دول بعد الـflip على Gemma"
+    },
+    {
+     "label": "v2",
+     "value": "المكتبة الجديدة child-core-v2 لسه ما خلصتش: 26,781 مقطع و1,067 ورقة، والـpointer بتاعها بيقول embedded 8,550 وcomplete false، والـpipeline واقف على الحصة اليومية (run 69، attempt 2 من 60)"
+    },
+    {
+     "label": "الترخيص",
+     "value": "الـ84,827 كلهم عليهم ترخيص، وservable:false صفر، والـmode all — قراءة 21 ديسمبر 07:00 بعد الترميم"
+    },
+    {
+     "label": "قراءة رقم الـembed",
+     "value": "الرقم بيتقرا من عدّ الـpipeline أو من الـpointer، مش من جمع الـledger: الـledger بيكتب سطر لكل دفعة وسطر ملخّص بنفس العدد، فالجمع العادي بيضاعف الرقم"
+    },
+    {
+     "label": "قراءة الصفحة نفسها",
+     "value": "الصفحة بتتقري من سنابشوت حي؛ سطر «قديمة» معناه إن التحديث الجاي عدّى من غير تجديد، مش إن الأرقام غلط"
+    }
+   ]
+  },
+  {
+   "id": "nelson",
+   "name": "نلسون: الصور والمتجهات",
+   "state": "آخر قراءة 19 ديسمبر",
+   "tone": "idle",
+   "headline": "المجلد 1 كامل (2,264 صفحة و2,143 شكل)، والمجلد 2 لسه — ومفيش قراءة جديدة من 19 ديسمبر",
+   "last_reading_at": "19 ديسمبر 15:22",
+   "source": "سجل أجنت نلسون (اتقفل 19 ديسمبر)",
+   "blocker": "34 miss من 49 لسه ما اتراجعوش، والرقم الحقيقي مش معروف بعد",
+   "detail": [
+    {
+     "label": "ليه الوقت ده",
+     "value": "أجنت نلسون قفل شغله 19 ديسمبر 15:36، ومفيش أجنت بيقرا الأرقام دي دلوقتي. اللي تحت هو آخر قراءة ليه، مش قراءة النهاردة"
+    },
+    {
+     "label": "مكتبة الكتب",
+     "value": "Nelson المجلد 1: 2,264 من 2,264 صفحة فيها نص، و2,143 من 2,143 شكل بيتخدموا. المجلد 2: كل الصفحات بتفتح، والأشكال متفحصة جزئياً. القارئ بيفتح الكتاب ويقلّب الصفحات، والأشكال والجداول بترسم في مكانها"
+    },
+    {
+     "label": "تصحيح الرقم",
+     "value": "50,218 كان بيتقري في الصفحة كأنه عدد الكوربس. الحقيقة إنه مجموع مقاطع كتاب Nelson في المجلدين (26,107 + 24,111) زي ما الأجنت حسبها من ملفاته. مفيش عدّ لكوربس الكتب والإرشادات كله"
+    },
+    {
+     "label": "المتجهات",
+     "value": "50,218 مقطع Nelson كلهم vector: المجلد 1 26,107 والمجلد 2 24,111، والـembed خلص 02:52:30 يوم 19 ديسمبر"
+    },
+    {
+     "label": "مراجعة الـfar misses",
+     "value": "15 حالة اتراجعوا واحدة واحدة: 7 كانت غلط في الترقيم بتاعنا، و1 موازي مش غلط (جرعات sepsis عند الوليد بـpenicillin G وceftriaxone)، و7 misses حقيقية (zinc وondansetron والجفاف الشديد وحد نقل الدم والحديد الفموي وأزمة الكظر وتصنيف الجفاف)"
+    },
+    {
+     "label": "الرقم المعاد",
+     "value": "recall@5 بأخطاء الترقيم محسوبة كإصابات: 58 من 100، والخام 51، ولو اتقبلت الحالة الموازية كمان 59"
+    },
+    {
+     "label": "حدود الرقم",
+     "value": "ده حد أدنى: اتراجع 15 من 49 miss، والباقي 34 كلهم في حدود 500 صفحة من الجواب ولسه ما اتراجعوش"
+    },
+    {
+     "label": "قيد اتسجل",
+     "value": "5 أرقام صفحات مطبوعة مكررة في الكتاب، وواحد من الـ100 سؤال اتأثر بيهم، فأي تحقق بالرقم لوحده فيه فخ"
+    },
+    {
+     "label": "الأرشيف",
+     "value": "39 ملف على Drive: 6 أجزاء vectors بـ143,584,563 بايت، وجزئين text، و12 جزء صور للمجلد 1، و18 جزء للمجلد 2، وREADME. كلهم private، والـmd5 اتأكد لملفين كاملين"
+    }
+   ]
+  },
+  {
+   "id": "editor",
+   "name": "محرر الكتاب والمكتبة",
+   "state": "البحث بيرد تاني",
+   "tone": "done",
+   "headline": "السؤال رجع بورقة واحدة و5 مقاطع، والـcallable رد 200 في 20 ثانية",
+   "last_reading_at": "12:21",
+   "source": "سجلات 50751456947 و50752467308 و50752622826 و50753540484",
+   "blocker": "",
+   "detail": [
+    {
+     "label": "العطل",
+     "value": "الـflip نقل البحث على embedder محلي، وembedQueryGemma رجّع Float32Array، وFirestore رفض يسيريالايزه: «ArrayValue.values: array expected». كل بحث رمى، وباب الـMCP رد 502 بصفحة HTML، فالـproof طلع «0 papers, 0 passages» وكل حقول التشخيص null"
+    },
+    {
+     "label": "الإصلاح",
+     "value": "e26f36c26 بيرجّع array عادي. go-live 50751456947 نشر الساعة 09:32 وعدّى الـcheck بتاعه بنفسه: library search answers (1 papers, 5 passages)"
+    },
+    {
+     "label": "السؤال الحقيقي",
+     "value": "«zinc for acute diarrhoea in children under five» رجّع PMC11622351 «Zinc supplementation for acute and persistent watery diarrhoea: systematic review and meta-analysis»، 5 مقاطع بدرجات 0.768 و0.751 و0.689 و0.670 و0.640، وأعلى تشابه 0.7675731"
+    },
+    {
+     "label": "الـcallable",
+     "value": "50752622826 خلص success: status 200 في 20,104 مللي ثانية، searched «filtered»، hidden floor 0، والـfloor 0.60 وembedModel embeddinggemma-300m وembedField embeddingGemma"
+    },
+    {
+     "label": "على 0.74 القديم",
+     "value": "مقطعين بس من الخمسة كانوا هيفضلوا. وفي «One question, two floors» سؤال الالتهاب الرئوي (أعلى تشابه 0.688) كان هيرجع صفر على 0.74 و30 على 0.60"
+    },
+    {
+     "label": "بعد الكتابة",
+     "value": "50753540484 خلص success وبنفس النتيجة بعد كل كتابة المستندات: ورقة واحدة و5 مقاطع"
+    },
+    {
+     "label": "الـfloor بقى لكل لغة",
+     "value": "50755550918 «Search diag both languages» خلص success: سؤال إنجليزي رد floor 0.6 وfloorLang en و5 مقاطع؛ وسؤال عربي رد floor 0.55 وfloorLang ar ومقطع واحد بأعلى تشابه 0.5936. الرد نفسه بقى بيسمّي اللغة اللي اختارت الـfloor"
+    },
+    {
+     "label": "اللي عدّ في نفس الفحص",
+     "value": "401 من غير تسجيل، والأدوات read-only (search_library وget_paper وembed_check)، والبرنامج المشال 401، وحساب الباحث مستني managers-first"
+    },
+    {
+     "label": "حقول لسه null",
+     "value": "الـdebug اللي بيرجع من باب الـMCP لسه null في searched وbestSim وhidden، وpassages فيه 0؛ الـcallable المباشر بيرجع searched «filtered» وbestSim 0.7676 وhidden و5 مقاطع. الفرق في الغلاف مش في البحث — وده اللي خلّى العطل الأول يبان كأنه من غير تشخيص"
+    },
+    {
+     "label": "العنوانين",
+     "value": "easy-medical-library.web.app بيرد 200، و/api/books بيرد 401 برسالة Sign in to use the library؛ والقديم source-library-812998982919.me-central1.run.app بيرد 404"
+    }
+   ]
+  },
+  {
+   "id": "register",
+   "name": "سجل الأدلة الوطنية",
+   "state": "متوقف على الترخيص",
+   "tone": "blocked",
+   "headline": "0 من 46 قابل للخدمة",
+   "last_reading_at": "12:21",
+   "source": "agent/guidelines/register.json على main",
+   "blocker": "الترخيص: NICE وAAP وWHO",
+   "detail": [
+    {
+     "label": "المداخل",
+     "value": "46 مدخل، كلهم approved، وصفر servable"
+    },
+    {
+     "label": "آخر تغيير",
+     "value": "4945fcb في 17 ديسمبر 23:57، فاللي اتقرر بعد كده لسه ما اتحفظش"
+    },
+    {
+     "label": "القيد",
+     "value": "NICE يمنع استخدام الـAI على محتواه، وAAP بتحفظ حقوق النص، وWHO رخصته غير تجارية، وأربع جهات ساكتة"
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "وظايف الخليج",
+   "state": "مفتوح",
+   "tone": "live",
+   "headline": "ميعاد واحد: 9 يناير",
+   "last_reading_at": "09:20",
+   "source": "الـtodos (آخر قراءة 21 ديسمبر 09:20)",
+   "blocker": "مستني ردودك على أسئلة مفتوحة",
+   "detail": [
+    {
+     "label": "WHO EMRO 2604323",
+     "value": "اتقدّم، ومستني تحت Completed Submissions، وبيقفل 9 يناير 2027، والتوصية نسيبه"
+    },
+    {
+     "label": "وظيفة أطفال في الخليج",
+     "value": "أربع فروع مفتوحة، ومراجعة العوائق الجاية 20 ديسمبر"
+    },
+    {
+     "label": "بروناي",
+     "value": "طلب وزارة الصحة اتقدّم"
+    }
+   ]
+  },
+  {
+   "id": "app",
+   "name": "تطبيق Easy Research",
+   "state": "حي 1.0.200",
+   "tone": "done",
+   "headline": "1.0.200: مجلد الموديل من غير trailing slash، والدوال منشورة على fa82f0454 بالـfloor لكل لغة",
+   "last_reading_at": "12:21",
+   "source": "native-version.json وGitHub API",
+   "blocker": "",
+   "detail": [
+    {
+     "label": "النسخة",
+     "value": "native-version.json: versionString 1.0.200، latestNativeBuild 200، minNativeBuild 94، signed True، fingerprint 2da11c5ee80fdbb1"
+    },
+    {
+     "label": "main",
+     "value": "5127e6b37 «agent: the model directory has no trailing slash» — رأس main الساعة 23:19"
+    },
+    {
+     "label": "library-v2",
+     "value": "4996bd088 «count: read the aggregation result where it actually is, not at index 0» الساعة 10:10"
+    },
+    {
+     "label": "research-agent",
+     "value": "fa82f0454 «floors per language: 0.60 for English, 0.55 for Arabic, chosen by script» الساعة 09:51"
+    },
+    {
+     "label": "الدوال المنشورة",
+     "value": "50754837855 على fa82f0454 (وقبله 50751456947 على e26f36c26): agentSearch وagentAsk وagentEmbedCheck وagentMcp وagentConsent وagentMcpGrants وagentFlag، والـFunction URL agentmcp-nvpd7qrvea-uc.a.run.app"
+    },
+    {
+     "label": "fa82f0454",
+     "value": "floors per language: 0.60 للإنجليزي و0.55 للعربي، بيتختاروا بالسكريبت — librarymode.js وindex.js وtest جديد"
+    },
+    {
+     "label": "4996bd088",
+     "value": "count: بيقرا نتيجة الـaggregation من مكانها الحقيقي مش من index 0"
+    },
+    {
+     "label": "28c3562ef",
+     "value": "reads: كل walk بيصفح بـtoken مش بـoffset"
+    },
+    {
+     "label": "9370b4b4a",
+     "value": "usage: بيقرا عدّ عمليات Firestore من Cloud Monitoring"
+    },
+    {
+     "label": "da1c00ba",
+     "value": "agent: الـonnxruntime المتداخل اتشال من البناء، مش من الـrunner بس"
+    },
+    {
+     "label": "c3918e8f",
+     "value": "agent: الـGemma runtime بقت dependency، مش حاجة الـrunner صادف إنه ثبّتها"
+    },
+    {
+     "label": "10edc703",
+     "value": "search: العطل في البحث بيسمّي نفسه بدل ما يرجع INTERNAL فاضي"
+    },
+    {
+     "label": "7bde457a",
+     "value": "search: بيقرا الـvector field والموديل من مستند المكتبة"
+    }
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "what": "أرقام report.json بتاع run 57",
+   "why": "ملف الـartifact بيرد 401 من غير توكن"
+  },
+  {
+   "what": "أرقام library-58 واللي جواها سبب فشل الـsmoke",
+   "why": "الـartifact بيرد 401 من غير توكن"
+  },
+  {
+   "what": "زمن تحميل المحرر والسؤال في المتصفح",
+   "why": "ما اتقاسش لسه"
+  },
+  {
+   "what": "أرقام نلسون ومتجهاته",
+   "why": "آخر قراءة 19 ديسمبر؛ أجنت نلسون قفل شغله ومفيش مصدر لايف بقرا منه الأرقام دي"
+  }
+ ],
+ "notes": [
+  "كل رقم مقروء من مصدره في الوقت المكتوب جنبه، واللي ما اتقراش مكتوب عليه unknown.",
+  "الستريم بيتعلّم قديم لو آخر قراءة عدّت نافذته، بدل ما الرقم يبان حالي.",
+  "رقم الـembed ورقم الرفع حاجتين مختلفين، وكل واحد فيهم ليه عدّاده لوحده.",
+  "لما رقم يختلف مع الأجنت اللي بيعمل الشغل، كلامه هو اللي يمشي.",
+  "أرقام نلسون ومتجهاته من سجله هو وعدّ Firestore، والملفات على جهازه مش عندي.",
+  "تشغيل أخضر مش دليل: مرتين الليلة تشغيل نجح وكان جواه عطل حقيقي، والمرتين العطل اتلقى من قراءة البيانات مش من قراءة الحالة.",
+  "الـdebug اللي بيرجع من باب الـMCP مش متزامن مع الرد: فيه حقول null والرد نفسه سليم. اللي بيحكم هو الرد والـcallable المباشر.",
+  "الـfloor 0.60 مقاس على إنجليزي وعربي كل واحد لوحده، والرقمين على الصفحة عشان القرار يبان: مفيش floor واحد نضيف للاتنين."
+ ]
+}
