@@ -5,6 +5,7 @@
 import { onValue, ref, set } from 'firebase/database';
 import { db } from '../firebase';
 import { SYNC_KEYS, changedAt, claimFor, onLocalChange, read, resolve, write } from './store';
+import { convertGymStoreValue } from './dumbbellWeights';
 
 export function startSync(uid) {
   if (!db || !uid) return () => {};
@@ -21,7 +22,13 @@ export function startSync(uid) {
       const action = resolve(changedAt(key), read(key) !== undefined, remote);
       if (action === 'pull') {
         try {
-          write(key, JSON.parse(remote.json), Number(remote.t));
+          const incoming = JSON.parse(remote.json);
+          const converted = convertGymStoreValue(key, incoming);
+          // An old combined-dumbbell record arriving from another device is
+          // converted and written locally at once, so sync pushes the
+          // per-dumbbell version back instead of restoring the old total.
+          if (converted !== incoming) write(key, converted);
+          else write(key, incoming, Number(remote.t));
         } catch { /* a damaged record is ignored; the local copy stays */ }
       } else if (action === 'push') {
         push(key, read(key), changedAt(key));

@@ -6,6 +6,7 @@
 import { dayKey, uid } from './dates.js';
 import { savedSession, upsertSavedSession } from './gymSession.js';
 import { portion } from './nutrition.js';
+import { isPairDumbbell, pairDumbbellFields } from './dumbbellWeights.js';
 
 export const QUICK_KINDS = ['gym', 'food', 'prayer', 'task'];
 const PRAYER_IDS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -29,7 +30,7 @@ export function defaultMeal(hour = new Date().getHours()) {
 export function quickAddPrompt(text, { today, lang, exercises, foods }) {
   const weekday = new Date(`${today}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'long' });
   const exList = Object.values(exercises || {})
-    .map((x) => `${x.id} = ${x.name.en} / ${x.name.ar}`)
+    .map((x) => `${x.id} = ${x.name.en} / ${x.name.ar}${isPairDumbbell(x) ? ' [paired dumbbells: weight is per dumbbell]' : ''}`)
     .join('; ');
   const foodList = (foods || []).map((f) => `${f.id} = ${f.name.en} / ${f.name.ar}`).join('; ');
   return {
@@ -40,7 +41,7 @@ export function quickAddPrompt(text, { today, lang, exercises, foods }) {
 
 Return {"items": [...]} with one item per thing they mention, using exactly these shapes:
 - Training they DID: {"type":"gym","exercise":"<id from the exercise list, or their words if none fits>","sets":[{"weight":60,"reps":10}],"minutes":0,"km":0}
-  "3 sets of 60 kg x 10" means three set objects. Bodyweight means weight 0. Cardio uses minutes and km instead of sets.
+  "3 sets of 60 kg x 10" means three set objects. Bodyweight means weight 0. Cardio uses minutes and km instead of sets. For an exercise marked [paired dumbbells], weight is the weight of ONE dumbbell: "two 10 kg dumbbells" or "10 kg in each hand" means weight 10; only halve a number when the person explicitly gives the combined total of both dumbbells.
 - Food they ATE: {"type":"food","food":"<id from the food list, or their words if none fits>","grams":150,"meal":"breakfast|lunch|dinner|snack or empty","kcal":0}
   Estimate grams from the portion they name (a plate, a cup, one piece). For a food not in the list, estimate its total kcal for that portion in "kcal".
 - Prayers they PRAYED: {"type":"prayer","prayer":"fajr|dhuhr|asr|maghrib|isha","status":"ontime|late|missed","mosque":false}
@@ -88,6 +89,7 @@ export function readQuickAdd(json, { exercises, foods } = {}) {
         name: known ? known.name : String(item.exercise || '').trim().slice(0, 60),
         unit: known?.unit || (sets[0].minutes ? 'cardio' : 'kg'),
         muscle: known?.muscle || '',
+        ...pairDumbbellFields(known),
         sets,
       });
     } else if (item.type === 'food') {
@@ -131,6 +133,7 @@ const gymEntry = (p, completedAt) => ({
   exerciseId: p.exerciseId,
   unit: p.unit,
   muscle: p.muscle,
+  ...pairDumbbellFields(p),
   ...(p.custom ? { name: p.name } : {}),
   completedAt,
   savedAt: completedAt,

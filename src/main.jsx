@@ -11,11 +11,16 @@ import { LangProvider } from './i18n';
 import { ToastProvider } from './components/ui';
 import ErrorBoundary from './components/ErrorBoundary';
 import { migrateWordBank } from './lib/wordBank';
+import { migrateDumbbellWeights } from './lib/dumbbellWeights';
 import './index.css';
 
 // One vocabulary store from now on: fold the three old ones into 'wordBank'
 // before the first render, once, leaving the old stores untouched.
 migrateWordBank();
+
+// Paired dumbbells are entered per hand from now on. Convert any old
+// combined-total records on this device before the first screen reads them.
+migrateDumbbellWeights();
 
 if (Capacitor.isNativePlatform()) {
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {});

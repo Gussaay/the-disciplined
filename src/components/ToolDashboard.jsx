@@ -8,6 +8,7 @@ import { goalById } from '../config';
 import { DESC, REGIONS, SETUP, targetsOf } from '../data/exerciseGuide';
 import { toolStats } from '../lib/gym';
 import { exerciseRecords } from '../lib/gymProgress';
+import { isPairDumbbell } from '../lib/dumbbellWeights';
 import { fromKey } from '../lib/dates';
 import MuscleMap from './MuscleMap';
 
@@ -46,7 +47,7 @@ export default function ToolDashboard({ equipment, sessions }) {
     if (x.unit === 'cardio') return L(`${num(p.minutes)} min · ${num(p.km, 1)} km in total`, `المجموع ${num(p.minutes)} دقيقة · ${num(p.km, 1)} كم`);
     if (x.unit === 'time') return r?.maxSeconds ? L(`🏆 best ${num(r.maxSeconds)} seconds`, `🏆 الأفضل ${num(r.maxSeconds)} ثانية`) : null;
     if (x.unit === 'bw') return r?.maxReps ? L(`🏆 best ${num(r.maxReps)} reps`, `🏆 الأفضل ${num(r.maxReps)} عدة`) : null;
-    return r?.best1rm ? L(`🏆 best ${num(r.maxWeight)} kg · 1RM ≈ ${num(r.best1rm)} kg · best set ${num(r.bestSetVolume)} kg`, `🏆 الأفضل ${num(r.maxWeight)} كجم · الحد الأقصى ≈ ${num(r.best1rm)} كجم · أفضل مجموعة ${num(r.bestSetVolume)} كجم`) : null;
+    return r?.best1rm ? L(`🏆 best ${num(r.maxWeight)} kg${isPairDumbbell(x) ? ' each' : ''} · 1RM ≈ ${num(r.best1rm)} kg${isPairDumbbell(x) ? ' each' : ''} · best set ${num(r.bestSetVolume)} kg total`, `🏆 الأفضل ${num(r.maxWeight)} كجم${isPairDumbbell(x) ? ' للواحد' : ''} · الحد الأقصى ≈ ${num(r.best1rm)} كجم${isPairDumbbell(x) ? ' للواحد' : ''} · أفضل مجموعة ${num(r.bestSetVolume)} كجم بالمجموع`) : null;
   };
 
   return (

@@ -22,6 +22,7 @@ import { estimateBurn, lastPerformance, sessionMinutes, sessionSets, sessionVolu
 import { addSet, customExercise, finishSession, makeExercise, savedSession, setComplete, staleSession, upsertSavedSession } from '../lib/gymSession';
 import { checkRecord, exerciseRecords, nextSuggestion, suggestionStep, swapCandidates, swapTool } from '../lib/gymProgress';
 import { groupTools, looseEntries, primaryMuscle, toolDoneSets, toolEntries, toolMatches, toolStatus } from '../lib/gymTools';
+import { isPairDumbbell, totalWeight } from '../lib/dumbbellWeights';
 import { hrStats } from '../lib/hrParse';
 import { connectHeartRate, heartRateSupported } from '../lib/heartRate';
 import { watchSupported } from '../lib/watch';
@@ -41,7 +42,7 @@ function useNow(ms = 1000) {
   return now;
 }
 
-function SetRow({ index, set, unit, onChange, onToggle, onRemove, record }) {
+function SetRow({ index, set, unit, pairDumbbell = false, onChange, onToggle, onRemove, record }) {
   const { L } = useLang();
   const ready = setComplete(set, unit);
   return (
@@ -56,7 +57,7 @@ function SetRow({ index, set, unit, onChange, onToggle, onRemove, record }) {
         <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={L('seconds', 'ثانية')} aria-label={L('Seconds', 'الثواني')} value={set.seconds} onChange={(seconds) => onChange({ seconds })} />
       ) : (
         <>
-          <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={unit === 'bw' ? L('+kg', '+كجم') : L('kg', 'كجم')} aria-label={L('Weight in kg', 'الوزن بالكيلوجرام')} value={set.weight} onChange={(weight) => onChange({ weight })} />
+          <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={unit === 'bw' ? L('+kg', '+كجم') : pairDumbbell ? L('kg each', 'كجم للواحد') : L('kg', 'كجم')} aria-label={pairDumbbell ? L('Weight of one dumbbell in kg', 'وزن الدمبل الواحد بالكيلوجرام') : L('Weight in kg', 'الوزن بالكيلوجرام')} value={set.weight} onChange={(weight) => onChange({ weight })} />
           <span className="muted">×</span>
           <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={L('reps', 'تكرار')} aria-label={L('Repetitions', 'التكرارات')} value={set.reps} onChange={(reps) => onChange({ reps })} />
         </>
@@ -196,7 +197,7 @@ export default function GymSession() {
       if (k < 0) continue;
       const name = typeof e.name === 'string' ? e.name : e.name?.en || EXERCISES[e.exerciseId]?.name?.en || 'next exercise';
       const x = e.sets[k];
-      return `Rest over. ${name}: set ${k + 1}${x.reps ? `, ${x.reps} reps` : ''}${x.weight ? ` x ${x.weight} kg` : ''}`;
+      return `Rest over. ${name}: set ${k + 1}${x.reps ? `, ${x.reps} reps` : ''}${x.weight ? ` x ${x.weight} kg${isPairDumbbell(e) ? ' each' : ''}` : ''}`;
     }
     return 'Rest over. All sets done!';
   };
@@ -288,8 +289,8 @@ export default function GymSession() {
         const heavy = Number(set.weight) > 0;
         toast(
           L(
-            `New record! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} kg × ${set.reps}` : `${set.reps} reps`}`,
-            `رقم قياسي جديد! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} كجم × ${set.reps}` : `${set.reps} عدة`}`,
+            `New record! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} kg${isPairDumbbell(e) ? ' each' : ''} × ${set.reps}` : `${set.reps} reps`}`,
+            `رقم قياسي جديد! 🏆 ${nameOf(e)} — ${heavy ? `${set.weight} كجم${isPairDumbbell(e) ? ' للواحد' : ''} × ${set.reps}` : `${set.reps} عدة`}`,
           ),
         );
       }
@@ -455,6 +456,8 @@ export default function GymSession() {
   };
 
   const setEditor = (i, e) => {
+    const pairDumbbell = isPairDumbbell(e);
+    const pairWeight = e.sets.find((s) => Number(s.weight) > 0);
     const last = lastPerformance(sessions, e.exerciseId, active.id);
     const target = e.unit === 'kg' ? nextSuggestion(last, { step: suggestionStep(EXERCISES[e.exerciseId]) }) : null;
     const fillSet = (patch) => {
@@ -485,9 +488,16 @@ export default function GymSession() {
             {L('Last time: ', 'المرة السابقة: ')}
             <span className="tabular">
               {last.sets
-                .map((s) => (e.unit === 'cardio' ? L(`${s.minutes} min`, `${s.minutes} د`) : e.unit === 'time' ? L(`${s.seconds} s`, `${s.seconds} ث`) : `${s.weight || 0}×${s.reps}`))
+                .map((s) => (e.unit === 'cardio' ? L(`${s.minutes} min`, `${s.minutes} د`) : e.unit === 'time' ? L(`${s.seconds} s`, `${s.seconds} ث`) : `${s.weight || 0}${pairDumbbell ? L(' kg each', ' كجم للواحد') : ''}×${s.reps}`))
                 .join(L(', ', '، '))}
             </span>
+          </p>
+        )}
+        {pairDumbbell && (
+          <p className="mt-1 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">
+            {pairWeight
+              ? L(`Enter one dumbbell: ${pairWeight.weight} × 2 = ${totalWeight(e, pairWeight)} kg total`, `اكتب وزن الدمبل الواحد: ${pairWeight.weight} × 2 = ${totalWeight(e, pairWeight)} كجم المجموع`)
+              : L('Enter the weight of one dumbbell; the total is double.', 'اكتب وزن الدمبل الواحد؛ المجموع هو الضعف.')}
           </p>
         )}
         {e.targetReps && (
@@ -497,10 +507,10 @@ export default function GymSession() {
         )}
         {target && (
           <p className="text-sm font-bold" style={{ color: COLOR }}>
-            {target.kind === 'raise' && L(`Today: go up to ${target.weight} kg × ${target.reps}`, `اليوم: ارفع إلى ${target.weight} كجم × ${target.reps}`)}
-            {target.kind === 'build' && L(`Today: aim for ${target.weight} kg × ${target.reps}`, `اليوم: استهدف ${target.weight} كجم × ${target.reps}`)}
-            {target.kind === 'repeat' && L(`Today: repeat ${target.weight} kg × ${target.reps} — finish every set first`, `اليوم: كرّر ${target.weight} كجم × ${target.reps} — أكمل كل المجموعات أولاً`)}
-            {target.kind === 'deload' && L(`Today: drop to ${target.weight} kg × ${target.reps} and rebuild`, `اليوم: انزل إلى ${target.weight} كجم × ${target.reps} وأعد البناء`)}
+            {target.kind === 'raise' && L(`Today: go up to ${target.weight} kg${pairDumbbell ? ' each' : ''} × ${target.reps}`, `اليوم: ارفع إلى ${target.weight} كجم${pairDumbbell ? ' للواحد' : ''} × ${target.reps}`)}
+            {target.kind === 'build' && L(`Today: aim for ${target.weight} kg${pairDumbbell ? ' each' : ''} × ${target.reps}`, `اليوم: استهدف ${target.weight} كجم${pairDumbbell ? ' للواحد' : ''} × ${target.reps}`)}
+            {target.kind === 'repeat' && L(`Today: repeat ${target.weight} kg${pairDumbbell ? ' each' : ''} × ${target.reps} — finish every set first`, `اليوم: كرّر ${target.weight} كجم${pairDumbbell ? ' للواحد' : ''} × ${target.reps} — أكمل كل المجموعات أولاً`)}
+            {target.kind === 'deload' && L(`Today: drop to ${target.weight} kg${pairDumbbell ? ' each' : ''} × ${target.reps} and rebuild`, `اليوم: انزل إلى ${target.weight} كجم${pairDumbbell ? ' للواحد' : ''} × ${target.reps} وأعد البناء`)}
           </p>
         )}
         <div className="mt-2 space-y-1">
@@ -510,6 +520,7 @@ export default function GymSession() {
               index={k}
               set={s}
               unit={e.unit}
+              pairDumbbell={pairDumbbell}
               record={s.done && Boolean(checkRecord(records[e.exerciseId], s))}
               onChange={(patch) => patchSet(i, k, patch)}
               onToggle={() => toggle(i, k)}

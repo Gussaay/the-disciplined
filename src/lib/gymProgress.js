@@ -9,6 +9,7 @@ import { dayKey, daysBetween } from './dates.js';
 import { doneSets, oneRepMax } from './gym.js';
 import { makeExercise } from './gymSession.js';
 import { primaryMuscle, toolEntries, toolExerciseIds } from './gymTools.js';
+import { setVolume } from './dumbbellWeights.js';
 
 const n = (v) => Number(v) || 0;
 
@@ -32,7 +33,7 @@ export function exerciseRecords(sessions) {
           r.repsAtMax = reps;
         }
         r.best1rm = Math.max(r.best1rm, oneRepMax(w, reps));
-        r.bestSetVolume = Math.max(r.bestSetVolume, w * reps);
+        r.bestSetVolume = Math.max(r.bestSetVolume, setVolume(e, set));
         r.maxReps = Math.max(r.maxReps, reps);
         r.maxSeconds = Math.max(r.maxSeconds, n(set.seconds));
         if (s.date > r.date) r.date = s.date;

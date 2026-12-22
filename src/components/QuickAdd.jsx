@@ -19,6 +19,7 @@ import { FOODS, MEALS } from '../data/foods';
 import { PRAYERS } from '../lib/prayer';
 import { portion } from '../lib/nutrition';
 import { dayKey } from '../lib/dates';
+import { isPairDumbbell, totalWeight } from '../lib/dumbbellWeights';
 
 const NONE = {};
 const EMPTY = [];
@@ -137,7 +138,7 @@ export default function QuickAddButton({ variant = 'button', date: forDate }) {
   const setsText = (p) =>
     p.unit === 'cardio'
       ? p.sets.map((s) => L(`${s.minutes} min${s.km ? ` · ${s.km} km` : ''}`, `${s.minutes} دقيقة${s.km ? ` · ${s.km} كم` : ''}`)).join(L(', ', '، '))
-      : p.sets.map((s) => `${s.weight || 0}×${s.reps}`).join(L(', ', '، '));
+      : p.sets.map((s) => isPairDumbbell(p) ? L(`${s.weight || 0} kg each × ${s.reps} (total ${totalWeight(p, s)} kg)`, `${s.weight || 0} كجم للواحد × ${s.reps} (المجموع ${totalWeight(p, s)} كجم)`) : `${s.weight || 0}×${s.reps}`).join(L(', ', '، '));
 
   const row = (p, i) => {
     if (p.kind === 'gym') {

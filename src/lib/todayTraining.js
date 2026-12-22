@@ -13,6 +13,7 @@
 import { dayKey, daysBetween } from './dates.js';
 import { doneSets } from './gym.js';
 import { muscleRecovery, nextSuggestion, suggestionStep } from './gymProgress.js';
+import { isPairDumbbell, totalWeight } from './dumbbellWeights.js';
 
 const n = (v) => Number(v) || 0;
 
@@ -49,8 +50,10 @@ export function trainingSummary(sessions, exercises, today = dayKey()) {
         name: ex?.name?.en || id,
         muscle: ex?.muscle || '',
         lastDate: last.date,
-        lastSets: last.sets.map((s) => `${n(s.weight)}kg×${n(s.reps)}`).join(', '),
-        suggestion: sug ? `${sug.weight}kg × ${sug.reps} (${sug.kind})` : '',
+        lastSets: last.sets.map((s) => isPairDumbbell(id)
+          ? `${n(s.weight)}kg per dumbbell (total ${totalWeight(id, s)}kg)×${n(s.reps)}`
+          : `${n(s.weight)}kg×${n(s.reps)}`).join(', '),
+        suggestion: sug ? `${sug.weight}kg${isPairDumbbell(id) ? ' per dumbbell' : ''} × ${sug.reps} (${sug.kind})` : '',
       };
     });
 
@@ -66,10 +69,10 @@ export function trainingSummary(sessions, exercises, today = dayKey()) {
 
 export function todayTrainingPrompt(summary, exercises, { goal = 'gain muscle', lang = 'en' } = {}) {
   const catalogue = Object.values(exercises || {})
-    .map((e) => `${e.id} (${e.name?.en || e.id}, ${e.muscle})`)
+    .map((e) => `${e.id} (${e.name?.en || e.id}, ${e.muscle}${isPairDumbbell(e) ? ', paired dumbbells: weightKg is per dumbbell' : ''})`)
     .join('; ');
   return {
-    system: `You are an evidence-based strength coach. Design ONE training session for today from the lifter's real history. Rules: do not hard-train a muscle trained in the last 48 hours; aim for 10-20 hard sets per muscle per week (prioritise muscles below 10 this week); use double progression from the last performance and the given suggestion; most sets 1-3 reps in reserve, rest 2-3 min compounds, 60-90s isolation; 5-7 exercises, compounds first; if performance has dropped or training has been very frequent, make it a lighter technique/deload session and say so. Use ONLY exerciseIds from the catalogue. Reply with JSON only: {"title": string, "rationale": string (2-3 sentences citing the history numbers), "exercises": [{"exerciseId": string, "sets": number, "reps": string, "weightKg": number|null, "restSec": number, "why": string}]}. Write title, rationale and why in ${lang === 'ar' ? 'Arabic' : 'English'}.`,
+    system: `You are an evidence-based strength coach. Design ONE training session for today from the lifter's real history. Rules: do not hard-train a muscle trained in the last 48 hours; aim for 10-20 hard sets per muscle per week (prioritise muscles below 10 this week); use double progression from the last performance and the given suggestion; most sets 1-3 reps in reserve, rest 2-3 min compounds, 60-90s isolation; 5-7 exercises, compounds first; if performance has dropped or training has been very frequent, make it a lighter technique/deload session and say so. For paired-dumbbell exercises, weightKg is the weight of ONE dumbbell, never the combined total. Use ONLY exerciseIds from the catalogue. Reply with JSON only: {"title": string, "rationale": string (2-3 sentences citing the history numbers), "exercises": [{"exerciseId": string, "sets": number, "reps": string, "weightKg": number|null, "restSec": number, "why": string}]}. Write title, rationale and why in ${lang === 'ar' ? 'Arabic' : 'English'}.`,
     messages: [{
       role: 'user',
       text: `Goal: ${goal}. History summary: ${JSON.stringify(summary)}\nCatalogue: ${catalogue}`,

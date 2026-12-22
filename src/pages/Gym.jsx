@@ -15,6 +15,7 @@ import { dayKey, fromKey } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
 import { readWorkout, workoutPrompt } from '../lib/aiPrompts';
 import { readTodayTraining, todayTrainingPrompt, trainingSummary } from '../lib/todayTraining';
+import { isPairDumbbell, totalWeight } from '../lib/dumbbellWeights';
 
 const NONE = {};
 const EMPTY = [];
@@ -158,7 +159,7 @@ export default function Gym() {
                 {todayPlan.exercises.map((e) => (
                   <li key={e.exerciseId} className="rounded-xl bg-slate-50 px-3 py-2 text-sm">
                     <span className="font-bold">{pick(EXERCISES[e.exerciseId]?.name)}</span>
-                    {' — '}{e.sets} × {e.reps}{e.weightKg ? ` · ${e.weightKg} kg` : ''} · {L('rest', 'راحة')} {e.restSec}s
+                    {' — '}{e.sets} × {e.reps}{e.weightKg ? (isPairDumbbell(e.exerciseId) ? L(` · ${e.weightKg} kg each (total ${totalWeight(e.exerciseId, { weight: e.weightKg })} kg)`, ` · ${e.weightKg} كجم للواحد (المجموع ${totalWeight(e.exerciseId, { weight: e.weightKg })} كجم)`) : ` · ${e.weightKg} kg`) : ''} · {L('rest', 'راحة')} {e.restSec}s
                     {e.why && <span className="block text-slate-500">{e.why}</span>}
                   </li>
                 ))}

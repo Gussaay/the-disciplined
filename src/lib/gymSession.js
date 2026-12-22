@@ -3,6 +3,7 @@
 // `gymSessions` on this device, then mirrored by the normal cloud sync.
 import { dayKey, uid } from './dates.js';
 import { lastPerformance } from './gym.js';
+import { pairDumbbellFields } from './dumbbellWeights.js';
 
 const blank = (unit) =>
   unit === 'cardio' ? { minutes: '', km: '', done: false }
@@ -23,6 +24,7 @@ export function makeExercise(exercise, sessions) {
     exerciseId: exercise.id,
     unit,
     muscle: exercise.muscle,
+    ...pairDumbbellFields(exercise),
     // Exercises that are not in the catalogue (described by the AI) carry their own texts.
     ...(exercise.custom ? { name: exercise.name, how: exercise.how } : {}),
     sets,

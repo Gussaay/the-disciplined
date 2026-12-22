@@ -1,6 +1,7 @@
 // Training maths. A session is
 //   { id, date: 'YYYY-MM-DD', startedAt, endedAt, name, exercises: [{ exerciseId, name?, unit, sets: [{ reps, weight, seconds, minutes, km, done }] }], hr: { avg, max } }
 import { dayKey, lastDays } from './dates.js';
+import { setVolume } from './dumbbellWeights.js';
 
 const n = (v) => Number(v) || 0;
 
@@ -17,7 +18,7 @@ export const doneSets = (exercise) => (exercise?.sets || []).filter((s) => s.don
 /** Weight moved in a session (kg x reps over finished sets). */
 export function sessionVolume(session) {
   return (session?.exercises || []).reduce(
-    (sum, e) => sum + doneSets(e).reduce((s, set) => s + n(set.weight) * n(set.reps), 0),
+    (sum, e) => sum + doneSets(e).reduce((s, set) => s + setVolume(e, set), 0),
     0,
   );
 }
@@ -133,7 +134,7 @@ export function toolStats(sessions, exerciseIds) {
       used = true;
       const p = (out.perExercise[e.exerciseId] ||= { sets: 0, volume: 0, minutes: 0, km: 0, lastDate: null });
       for (const set of done) {
-        const v = n(set.weight) * n(set.reps);
+        const v = setVolume(e, set);
         out.sets += 1; p.sets += 1;
         out.volume += v; p.volume += v;
         out.minutes += n(set.minutes); p.minutes += n(set.minutes);

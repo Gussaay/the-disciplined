@@ -16,12 +16,13 @@ import { EXERCISES, MUSCLES } from '../data/equipment';
 import { dailyTotals, muscleBalance, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
 import { addSessionForDay, addSetToExercise, appendExercise, patchSet, removeExercise, removeSession, removeSet } from '../lib/gymEdit';
 import { makeExercise } from '../lib/gymSession';
+import { isPairDumbbell, totalWeight } from '../lib/dumbbellWeights';
 import { addDays, dayKey, fromKey, lastDays } from '../lib/dates';
 
 const EMPTY = [];
 const COLOR = goalById('gym').color;
 
-function EditSetRow({ index, set, unit, onChange, onRemove }) {
+function EditSetRow({ index, set, unit, pairDumbbell = false, onChange, onRemove }) {
   const { L } = useLang();
   return (
     <div className="flex items-center gap-2 rounded-xl px-1 py-1">
@@ -35,7 +36,7 @@ function EditSetRow({ index, set, unit, onChange, onRemove }) {
         <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={L('seconds', 'ثانية')} aria-label={L('Seconds', 'الثواني')} value={set.seconds} onChange={(seconds) => onChange({ seconds })} />
       ) : (
         <>
-          <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={unit === 'bw' ? L('+kg', '+كجم') : L('kg', 'كجم')} aria-label={L('Weight in kg', 'الوزن بالكيلوجرام')} value={set.weight} onChange={(weight) => onChange({ weight })} />
+          <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={unit === 'bw' ? L('+kg', '+كجم') : pairDumbbell ? L('kg each', 'كجم للواحد') : L('kg', 'كجم')} aria-label={pairDumbbell ? L('Weight of one dumbbell in kg', 'وزن الدمبل الواحد بالكيلوجرام') : L('Weight in kg', 'الوزن بالكيلوجرام')} value={set.weight} onChange={(weight) => onChange({ weight })} />
           <span className="muted">×</span>
           <NumberInput className="!min-h-[40px] flex-1 text-center" placeholder={L('reps', 'تكرار')} aria-label={L('Repetitions', 'التكرارات')} value={set.reps} onChange={(reps) => onChange({ reps })} />
         </>
@@ -70,7 +71,9 @@ export default function GymHistory() {
   const describe = (e, s) =>
     e.unit === 'cardio' ? L(`${s.minutes} min${s.km ? ` · ${s.km} km` : ''}`, `${s.minutes} د${s.km ? ` · ${s.km} كم` : ''}`)
       : e.unit === 'time' ? L(`${s.seconds} s`, `${s.seconds} ث`)
-        : `${s.weight || 0}×${s.reps}`;
+        : isPairDumbbell(e)
+          ? L(`${s.weight || 0} kg each × ${s.reps} (total ${totalWeight(e, s)} kg)`, `${s.weight || 0} كجم للواحد × ${s.reps} (المجموع ${totalWeight(e, s)} كجم)`)
+          : `${s.weight || 0}×${s.reps}`;
 
   const goDay = (next) => { setDay(next); setConfirmDelete(null); };
 
@@ -162,6 +165,7 @@ export default function GymHistory() {
                         index={si}
                         set={set}
                         unit={e.unit}
+                        pairDumbbell={isPairDumbbell(e)}
                         onChange={(patch) => setSessions(patchSet(sessions, s.id, ei, si, patch))}
                         onRemove={() => setSessions(removeSet(sessions, s.id, ei, si))}
                       />
@@ -229,8 +233,8 @@ export default function GymHistory() {
                   <div key={id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <span className="min-w-0 truncate font-medium">{pick(EXERCISES[id]?.name) || id.replace('custom:', '')}</span>
                     <span className="tabular shrink-0 text-end">
-                      <b>{r.maxWeight} {L('kg', 'كجم')}</b>
-                      <span className="muted"> · {L(`est. max ${r.best1rm}`, `الأقصى المقدَّر ${r.best1rm}`)}</span>
+                      <b>{r.maxWeight} {isPairDumbbell(id) ? L('kg each', 'كجم للواحد') : L('kg', 'كجم')}</b>
+                      <span className="muted"> · {L(`est. max ${r.best1rm}${isPairDumbbell(id) ? ' kg each' : ''}`, `الأقصى المقدَّر ${r.best1rm}${isPairDumbbell(id) ? ' كجم للواحد' : ''}`)}</span>
                     </span>
                   </div>
                 ))}
