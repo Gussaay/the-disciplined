@@ -57,7 +57,7 @@ test('burn estimate grows with time and body weight', () => {
 });
 
 // --- the workout in progress ---
-import { addSet, finishSession, makeExercise, newSession, setComplete } from './gymSession.js';
+import { addSet, finishSession, makeExercise, newSession, savedSession, setComplete, staleSession, upsertSavedSession } from './gymSession.js';
 import { hrStats, parseHeartRate, summarise } from './hrParse.js';
 
 test('a new exercise starts from last time, or three empty sets', () => {
@@ -129,4 +129,50 @@ test('toolStats: totals for one tool across sessions, cardio counted in minutes 
   assert.equal(c.minutes, 20);
   assert.equal(c.km, 3.5);
   assert.deepEqual(toolStats([], ['x']), { sessions: 0, sets: 0, volume: 0, minutes: 0, km: 0, lastDate: null, perExercise: {} });
+});
+
+
+test('completed work saves immediately with its own time, without waiting for Finish', () => {
+  const start = new Date('2026-12-22T17:00:00').getTime();
+  const chestDone = start + 20 * 60000;
+  const backDone = start + 45 * 60000;
+  const active = {
+    id: 'today', date: '2026-12-22', startedAt: start, name: 'Workout',
+    exercises: [
+      { exerciseId: 'bench_press', unit: 'kg', completedAt: chestDone, sets: [
+        { weight: 60, reps: 10, done: true, completedAt: chestDone },
+        { weight: 60, reps: 8, done: true, completedAt: chestDone },
+      ] },
+      { exerciseId: 'lat_pulldown', unit: 'kg', sets: [
+        { weight: 50, reps: 10, done: true, completedAt: backDone },
+        { weight: 50, reps: '', done: false },
+      ] },
+      { exerciseId: 'squat', unit: 'kg', sets: [{ weight: 80, reps: '', done: false }] },
+    ],
+  };
+  const saved = savedSession(active, null, backDone);
+  assert.equal(saved.exercises.length, 2);
+  assert.equal(saved.exercises[0].completedAt, chestDone);
+  assert.equal(saved.exercises[1].completedAt, undefined);
+  assert.equal(saved.exercises[1].savedAt, backDone);
+  assert.equal(saved.endedAt, backDone);
+
+  const once = upsertSavedSession([{ id: 'old' }], saved);
+  const twice = upsertSavedSession(once, { ...saved, savedAt: backDone + 1000 });
+  assert.equal(twice.filter((s) => s.id === 'today').length, 1);
+  assert.equal(upsertSavedSession(twice, null, 'today').some((s) => s.id === 'today'), false);
+});
+
+test('closing days later does not extend the workout, and yesterday is stale', () => {
+  const start = new Date('2026-12-22T17:00:00').getTime();
+  const doneAt = start + 30 * 60000;
+  const active = {
+    id: 'forgotten', date: '2026-12-22', startedAt: start,
+    exercises: [{ exerciseId: 'squat', unit: 'kg', completedAt: doneAt, sets: [
+      { weight: 80, reps: 8, done: true, completedAt: doneAt },
+    ] }],
+  };
+  assert.equal(finishSession(active, null, start + 3 * 86400000).endedAt, doneAt);
+  assert.equal(staleSession(active, new Date('2026-12-23T09:00:00').getTime()), true);
+  assert.equal(staleSession(active, doneAt), false);
 });

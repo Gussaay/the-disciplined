@@ -72,7 +72,7 @@ export function todayTrainingPrompt(summary, exercises, { goal = 'gain muscle', 
     system: `You are an evidence-based strength coach. Design ONE training session for today from the lifter's real history. Rules: do not hard-train a muscle trained in the last 48 hours; aim for 10-20 hard sets per muscle per week (prioritise muscles below 10 this week); use double progression from the last performance and the given suggestion; most sets 1-3 reps in reserve, rest 2-3 min compounds, 60-90s isolation; 5-7 exercises, compounds first; if performance has dropped or training has been very frequent, make it a lighter technique/deload session and say so. Use ONLY exerciseIds from the catalogue. Reply with JSON only: {"title": string, "rationale": string (2-3 sentences citing the history numbers), "exercises": [{"exerciseId": string, "sets": number, "reps": string, "weightKg": number|null, "restSec": number, "why": string}]}. Write title, rationale and why in ${lang === 'ar' ? 'Arabic' : 'English'}.`,
     messages: [{
       role: 'user',
-      content: `Goal: ${goal}. History summary: ${JSON.stringify(summary)}\nCatalogue: ${catalogue}`,
+      text: `Goal: ${goal}. History summary: ${JSON.stringify(summary)}\nCatalogue: ${catalogue}`,
     }],
   };
 }

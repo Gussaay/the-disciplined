@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Activity, AlarmClock, ClipboardList, Play, Sparkles, X } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -10,7 +10,7 @@ import QuickAddButton from '../components/QuickAdd';
 import { useAiError } from '../components/Ai';
 import { EXERCISES, PROGRAMS } from '../data/equipment';
 import { dailyTotals, personalRecords, sessionsThisWeek } from '../lib/gym';
-import { newSession } from '../lib/gymSession';
+import { newSession, savedSession, staleSession, upsertSavedSession } from '../lib/gymSession';
 import { dayKey, fromKey } from '../lib/dates';
 import { askAI, aiAvailable } from '../lib/ai';
 import { readWorkout, workoutPrompt } from '../lib/aiPrompts';
@@ -31,7 +31,7 @@ export default function Gym() {
   const navigate = useNavigate();
   const toast = useToast();
   const aiError = useAiError();
-  const [sessions] = useStore('gymSessions', EMPTY);
+  const [sessions, setSessions] = useStore('gymSessions', EMPTY);
   const [active, setActive] = useStore('gymActive', null);
   const [plan, setPlan] = useStore('gymPlan', null);
   const [program] = useStore('program', null);
@@ -42,6 +42,17 @@ export default function Gym() {
   const [offerOff, setOfferOff] = useState(() => {
     try { return Boolean(localStorage.getItem(OFFER_KEY)); } catch { return true; }
   });
+
+  // A forgotten Finish button never leaves yesterday's workout running:
+  // completed exercises are already saved on the device, so just close it.
+  useEffect(() => {
+    if (!active || !staleSession(active)) return;
+    const saved = savedSession(active);
+    setSessions((prev) => upsertSavedSession(prev, saved, active.id));
+    setActive(null);
+    toast(L('Yesterday’s completed exercises were saved on this device', 'حُفظت تمارين الأمس المكتملة على هذا الجهاز'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, active?.date]);
 
   const dismissOffer = () => {
     try { localStorage.setItem(OFFER_KEY, '1'); } catch { /* private mode */ }

@@ -100,9 +100,13 @@ test('gym proposals become a finished session when no workout is open', () => {
 test('gym proposals merge into the workout in progress', () => {
   const proposals = readQuickAdd({ items: [{ type: 'gym', exercise: 'bench_press', sets: [{ weight: 65, reps: 6 }] }] }, CTX);
   const active = { id: 'a', exercises: [{ exerciseId: 'bench_press', unit: 'kg', sets: [{ weight: 60, reps: 10, done: true }] }] };
-  const { active: next } = applyGym(proposals, { active, sessions: [], today: '2026-11-28', now: 1000 });
+  const { active: next, sessions } = applyGym(proposals, { active, sessions: [], today: '2026-11-28', now: 1000 });
   assert.equal(next.exercises.length, 1);
   assert.equal(next.exercises[0].sets.length, 2);
+  assert.ok(next.exercises[0].completedAt);
+  assert.equal(sessions.length, 1);
+  assert.equal(sessions[0].id, 'a');
+  assert.equal(sessions[0].exercises[0].sets.length, 2);
 });
 
 test('food proposals land in today\'s log with computed nutrition', () => {

@@ -1,5 +1,6 @@
-// Building and editing the workout in progress (saved under `gymActive`, on
-// this device only, so closing the app in the middle loses nothing).
+// Building and editing the workout in progress. The draft lives under
+// `gymActive`; every completed set is also written at once into
+// `gymSessions` on this device, then mirrored by the normal cloud sync.
 import { dayKey, uid } from './dates.js';
 import { lastPerformance } from './gym.js';
 
@@ -46,12 +47,70 @@ export function setComplete(set, unit) {
   return Number(set.reps) > 0;
 }
 
-/** Drops unfinished sets and empty exercises, and stamps the end time. */
+const completedSets = (exercise) =>
+  (exercise?.sets || []).filter((s) => s.done && setComplete(s, exercise.unit));
+
+const latestTime = (values) => Math.max(0, ...values.map((v) => Number(v) || 0));
+
+/** When an exercise was completed, if every planned set is done or it was
+ * explicitly marked finished. Partial work still saves set by set. */
+export function exerciseCompletedAt(exercise, markedFinished = false) {
+  const done = completedSets(exercise);
+  if (!done.length) return 0;
+  const allDone = exercise.sets.length > 0 && exercise.sets.every((s) => s.done && setComplete(s, exercise.unit));
+  if (!allDone && !markedFinished && !exercise.completedAt) return 0;
+  return latestTime([exercise.completedAt, ...done.map((s) => s.completedAt)]);
+}
+
+/**
+ * The history record for the workout so far. It is written immediately on
+ * the device (and then synced) whenever a set/exercise is completed, so
+ * forgetting the final Finish button cannot lose work or leave a timer
+ * running for days. `endedAt` is the last completed work, not the time
+ * somebody remembered to close the screen.
+ */
+export function savedSession(session, hr, now = Date.now()) {
+  if (!session) return null;
+  const doneTools = new Set(session.doneTools || []);
+  const exercises = (session.exercises || [])
+    .map((e) => {
+      const sets = completedSets(e);
+      if (!sets.length) return null;
+      const marked = doneTools.has(e.exerciseId);
+      const completedAt = exerciseCompletedAt(e, marked);
+      const savedAt = latestTime(sets.map((s) => s.completedAt)) || now;
+      return { ...e, sets, savedAt, ...(completedAt ? { completedAt } : { completedAt: undefined }) };
+    })
+    .filter(Boolean);
+  if (!exercises.length) return null;
+  const endedAt = latestTime(exercises.flatMap((e) => [e.completedAt, e.savedAt, ...e.sets.map((s) => s.completedAt)])) || now;
+  const { openToolId, doneTools: _doneTools, ...rest } = session;
+  return {
+    ...rest,
+    exercises,
+    endedAt,
+    savedAt: now,
+    ...(hr?.n ? { hr: { avg: hr.avg, max: hr.max } } : {}),
+  };
+}
+
+/** Insert/update the one history record for this workout; never duplicate it. */
+export function upsertSavedSession(sessions, saved, sessionId = saved?.id) {
+  const rest = (sessions || []).filter((s) => s.id !== sessionId);
+  return saved ? [saved, ...rest] : rest;
+}
+
+/** Drops unfinished sets and empty exercises. Closing late does not move
+ * the end time past the last completed exercise. */
 export function finishSession(session, hr, now = Date.now()) {
-  const exercises = session.exercises
-    .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done && setComplete(s, e.unit)) }))
-    .filter((e) => e.sets.length);
-  return { ...session, exercises, endedAt: now, ...(hr?.n ? { hr: { avg: hr.avg, max: hr.max } } : {}) };
+  return savedSession(session, hr, now) || { ...session, exercises: [], endedAt: now };
+}
+
+/** A draft from a previous day is closed at its last completed work. */
+export function staleSession(session, now = Date.now()) {
+  if (!session) return false;
+  const date = session.date || (session.startedAt ? dayKey(new Date(session.startedAt)) : '');
+  return Boolean(date && date < dayKey(new Date(now)));
 }
 
 export function customExercise(name, muscle, how) {

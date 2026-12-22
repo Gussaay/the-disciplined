@@ -11,7 +11,7 @@ export function groqBody(request) {
   const system = `${request.system || ''}${request.json ? '\nAnswer with JSON only.' : ''}`.trim();
   const messages = system ? [{ role: 'system', content: system }] : [];
   if (request.messages) {
-    for (const m of request.messages) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text });
+    for (const m of request.messages) messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text ?? m.content ?? '' });
   } else if (request.image) {
     messages.push({
       role: 'user',

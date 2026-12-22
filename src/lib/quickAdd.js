@@ -3,7 +3,8 @@
 // and the AI sorts it into the four logs. Nothing is saved from the AI's
 // answer directly: readQuickAdd turns it into proposals, the person reviews
 // and approves them, and only then do the apply* functions write the logs.
-import { uid } from './dates.js';
+import { dayKey, uid } from './dates.js';
+import { savedSession, upsertSavedSession } from './gymSession.js';
 import { portion } from './nutrition.js';
 
 export const QUICK_KINDS = ['gym', 'food', 'prayer', 'task'];
@@ -126,12 +127,14 @@ export function readQuickAdd(json, { exercises, foods } = {}) {
 const ofKind = (proposals, kind) => (proposals || []).filter((p) => p.kind === kind);
 
 /** A session entry in the shape GymSession and the history already use. */
-const gymEntry = (p) => ({
+const gymEntry = (p, completedAt) => ({
   exerciseId: p.exerciseId,
   unit: p.unit,
   muscle: p.muscle,
   ...(p.custom ? { name: p.name } : {}),
-  sets: p.sets.map((s) => ({ ...s })),
+  completedAt,
+  savedAt: completedAt,
+  sets: p.sets.map((s) => ({ ...s, completedAt })),
 });
 
 /**
@@ -145,14 +148,16 @@ const gymEntry = (p) => ({
 export function applyGym(proposals, { active, sessions, today, now = Date.now() }) {
   const mine = ofKind(proposals, 'gym');
   if (!mine.length) return { active, sessions, added: 0 };
+  const completedAt = today === dayKey(new Date(now)) ? now : new Date(`${today}T12:00:00`).getTime();
   if (active && (active.date || today) === today) {
     const exercises = [...(active.exercises || [])];
     for (const p of mine) {
       const at = exercises.findIndex((e) => e.exerciseId === p.exerciseId);
-      if (at >= 0) exercises[at] = { ...exercises[at], sets: [...exercises[at].sets, ...gymEntry(p).sets] };
-      else exercises.push(gymEntry(p));
+      if (at >= 0) exercises[at] = { ...exercises[at], completedAt, savedAt: completedAt, sets: [...exercises[at].sets, ...gymEntry(p, completedAt).sets] };
+      else exercises.push(gymEntry(p, completedAt));
     }
-    return { active: { ...active, exercises }, sessions, added: mine.length };
+    const nextActive = { ...active, exercises };
+    return { active: nextActive, sessions: upsertSavedSession(sessions, savedSession(nextActive, null, completedAt), active.id), added: mine.length };
   }
   const list = [...(sessions || [])];
   const at = list.findIndex((s) => s.date === today && s.endedAt);
@@ -160,10 +165,10 @@ export function applyGym(proposals, { active, sessions, today, now = Date.now() 
     const exercises = [...(list[at].exercises || [])];
     for (const p of mine) {
       const found = exercises.findIndex((e) => e.exerciseId === p.exerciseId);
-      if (found >= 0) exercises[found] = { ...exercises[found], sets: [...exercises[found].sets, ...gymEntry(p).sets] };
-      else exercises.push(gymEntry(p));
+      if (found >= 0) exercises[found] = { ...exercises[found], completedAt, savedAt: completedAt, sets: [...exercises[found].sets, ...gymEntry(p, completedAt).sets] };
+      else exercises.push(gymEntry(p, completedAt));
     }
-    list[at] = { ...list[at], exercises };
+    list[at] = { ...list[at], exercises, endedAt: Math.max(list[at].endedAt || 0, completedAt), savedAt: completedAt };
     return { active, sessions: list, added: mine.length };
   }
   const session = {
@@ -172,7 +177,7 @@ export function applyGym(proposals, { active, sessions, today, now = Date.now() 
     startedAt: now,
     endedAt: now,
     name: 'Quick add · إضافة سريعة',
-    exercises: mine.map(gymEntry),
+    exercises: mine.map((p) => gymEntry(p, completedAt)),
   };
   return { active, sessions: [session, ...list], added: mine.length };
 }

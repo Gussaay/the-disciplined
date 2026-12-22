@@ -95,6 +95,9 @@ test('a Groq request uses the vision model for photos and asks for JSON when nee
   assert.equal(photo.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,AAA');
   const chat = groqBody({ system: 'Tutor', messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] });
   assert.deepEqual(chat.messages.map((m) => m.role), ['system', 'user', 'assistant']);
+  // Older callers used OpenAI-style `content`; it must never reach Groq empty.
+  const legacy = groqBody({ system: 'Coach', messages: [{ role: 'user', content: 'Build today' }] });
+  assert.equal(legacy.messages[1].content, 'Build today');
   assert.equal(chat.response_format, undefined);
 });
 

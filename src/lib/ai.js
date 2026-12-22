@@ -62,7 +62,7 @@ async function groq(key, request) {
 
 function toContents({ prompt, image, audio, messages, videoUrl }) {
   if (messages) {
-    return messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] }));
+    return messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text ?? m.content ?? '' }] }));
   }
   const parts = [{ text: prompt }];
   if (image) parts.push({ inlineData: { mimeType: image.mimeType, data: image.base64 } });
@@ -117,7 +117,7 @@ async function viaFunction(request) {
   const res = await call({
     system: request.system,
     prompt: request.prompt,
-    messages: request.messages,
+    messages: request.messages?.map((m) => ({ role: m.role, text: m.text ?? m.content ?? '' })),
     image: request.image ? { mimeType: request.image.mimeType, base64: request.image.base64 } : undefined,
     videoUrl: request.videoUrl || undefined,
     json: Boolean(request.json),

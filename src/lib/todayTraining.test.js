@@ -34,3 +34,11 @@ test('validates AI plan against catalogue', () => {
     assert.equal(plan.exercises[0].exerciseId, 'squat');
     assert.equal(readTodayTraining('no json', EX), null);
 });
+
+test('today prompt uses the app message shape the AI layer expects', async () => {
+  const { todayTrainingPrompt } = await import('./todayTraining.js');
+  const prompt = todayTrainingPrompt({ sessionsLast14Days: 0 }, EX, { lang: 'ar' });
+  assert.equal(prompt.messages[0].role, 'user');
+  assert.match(prompt.messages[0].text, /Goal:/);
+  assert.equal(prompt.messages[0].content, undefined);
+});

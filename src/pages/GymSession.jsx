@@ -19,7 +19,7 @@ import { PlankTimer, PushupCamera } from '../components/SessionTools';
 import KeywordsEditor from '../components/KeywordsEditor';
 import { EQUIPMENT, EXERCISES, MUSCLES, equipmentById } from '../data/equipment';
 import { estimateBurn, lastPerformance, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
-import { addSet, customExercise, finishSession, makeExercise, setComplete } from '../lib/gymSession';
+import { addSet, customExercise, finishSession, makeExercise, savedSession, setComplete, staleSession, upsertSavedSession } from '../lib/gymSession';
 import { checkRecord, exerciseRecords, nextSuggestion, suggestionStep, swapCandidates, swapTool } from '../lib/gymProgress';
 import { groupTools, looseEntries, primaryMuscle, toolDoneSets, toolEntries, toolMatches, toolStatus } from '../lib/gymTools';
 import { hrStats } from '../lib/hrParse';
@@ -117,12 +117,41 @@ export default function GymSession() {
   const rest = Number(settings.rest) || 90;
   const { photoOf, addPhoto } = useMachinePhotos();
 
-  const records = useMemo(() => exerciseRecords(sessions), [sessions]);
+  // The current workout is saved into history as soon as work is completed;
+  // records and "last time" must still compare against earlier workouts only.
+  const pastSessions = useMemo(() => sessions.filter((s) => s.id !== active?.id), [sessions, active?.id]);
+  const records = useMemo(() => exerciseRecords(pastSessions), [pastSessions]);
   // Exercises whose new record was already celebrated in this workout,
   // so the toast fires once per exercise, not on every record set.
   const celebrated = useRef(new Set());
 
   useEffect(() => () => link.current?.disconnect(), []);
+
+  // Local first, immediately: write the draft and the completed-work history
+  // record to this device in the same action. The store's sync layer then
+  // mirrors both keys to the cloud; offline work remains safe on the phone
+  // and syncs when connection returns.
+  const commitActive = (next) => {
+    setActive(next);
+    if (!next) return;
+    const saved = savedSession(next, hr.current);
+    setSessions((prev) => {
+      const updated = upsertSavedSession(prev, saved, next.id);
+      const strip = (rows) => JSON.stringify(rows.map((row) => row.id === next.id ? { ...row, savedAt: 0 } : row));
+      return strip(updated) === strip(prev) ? prev : updated;
+    });
+  };
+
+  // If Finish was forgotten and the day has changed, close the draft at the
+  // last completed exercise. Completed work is already in history.
+  useEffect(() => {
+    if (!active || !staleSession(active)) return;
+    const saved = savedSession(active, hr.current);
+    setSessions((prev) => upsertSavedSession(prev, saved, active.id));
+    setActive(null);
+    toast(L('Yesterday’s completed exercises were saved on this device', 'حُفظت تمارين الأمس المكتملة على هذا الجهاز'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, active?.date]);
 
   // The linked watch: connect when the workout opens, keep its heart sensor
   // measuring (a fresh measurement every minute) and collect the readings.
@@ -184,11 +213,11 @@ export default function GymSession() {
     const mine = toolEntries(active, tool);
     if (mine.length) {
       setPopEx(mine[0].exerciseId);
-      setActive({ ...active, openToolId: undefined });
+      commitActive({ ...active, openToolId: undefined });
     } else {
       const first = tool.exercises[0];
       setPopEx(first.id);
-      setActive({ ...active, exercises: [...active.exercises, makeExercise(EXERCISES[first.id], sessions)], openToolId: undefined });
+      commitActive({ ...active, exercises: [...active.exercises, makeExercise(EXERCISES[first.id], pastSessions)], openToolId: undefined });
     }
     setHowFor(null);
     setOpenTool(id);
@@ -235,13 +264,20 @@ export default function GymSession() {
 
   const doneTools = active.doneTools || EMPTY;
   const patchExercise = (i, fn) =>
-    setActive({ ...active, exercises: active.exercises.map((e, j) => (j === i ? fn(e) : e)) });
+    commitActive({ ...active, exercises: active.exercises.map((e, j) => (j === i ? fn(e) : e)) });
   const patchSet = (i, k, patch) =>
     patchExercise(i, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === k ? { ...s, ...patch } : s)) }));
 
   const toggle = (i, k) => {
     const set = active.exercises[i].sets[k];
-    patchSet(i, k, { done: !set.done });
+    const nowMs = Date.now();
+    patchExercise(i, (e) => {
+      const sets = e.sets.map((s, j) => (j === k
+        ? { ...s, done: !set.done, completedAt: !set.done ? nowMs : undefined }
+        : s));
+      const complete = sets.length > 0 && sets.every((s) => s.done && setComplete(s, e.unit));
+      return { ...e, sets, completedAt: complete ? nowMs : undefined };
+    });
     if (!set.done) {
       setRestUntil(Date.now() + rest * 1000);
       // A set that beats the exercise's all-time best is celebrated the
@@ -285,6 +321,7 @@ export default function GymSession() {
     const done = finishSession(active, hr.current);
     link.current?.disconnect();
     if (!done.exercises.length) {
+      setSessions((prev) => upsertSavedSession(prev, null, active.id));
       setActive(null);
       toast(L('Nothing was logged, so nothing was saved', 'لم يُسجَّل شيء فلم يُحفظ شيء'));
       navigate('/gym', { replace: true });
@@ -292,7 +329,7 @@ export default function GymSession() {
     }
     let newRecords = 0;
     for (const e of done.exercises) if (e.sets.some((s) => checkRecord(records[e.exerciseId], s))) newRecords += 1;
-    setSessions([done, ...sessions]);
+    setSessions((prev) => upsertSavedSession(prev, done, active.id));
     if (plan && done.planDay !== undefined) setPlan({ ...plan, next: done.planDay + 1 });
     if (program && done.programDay !== undefined) setProgram({ ...program, nextDayIndex: done.programDay + 1 });
     setSummary({
@@ -307,7 +344,6 @@ export default function GymSession() {
     setActive(null);
   };
 
-  const elapsed = Math.max(0, (now - active.startedAt) / 1000);
   const restLeft = restUntil ? Math.max(0, (restUntil - now) / 1000) : 0;
   const nameOf = (e) => (e.name ? (typeof e.name === 'string' ? e.name : pick(e.name)) : pick(EXERCISES[e.exerciseId]?.name) || e.exerciseId);
   const howOf = (e) => (e.how ? (typeof e.how === 'string' ? e.how : pick(e.how)) : pick(EXERCISES[e.exerciseId]?.how));
@@ -383,10 +419,10 @@ export default function GymSession() {
       setPopEx(mine[0].exerciseId);
     } else {
       const per = {};
-      for (const s of sessions) for (const e of s.exercises || []) if (tool.exercises.some((x) => x.id === e.exerciseId)) per[e.exerciseId] = (per[e.exerciseId] || 0) + 1;
+      for (const s of pastSessions) for (const e of s.exercises || []) if (tool.exercises.some((x) => x.id === e.exerciseId)) per[e.exerciseId] = (per[e.exerciseId] || 0) + 1;
       const first = [...tool.exercises].sort((a, b) => (per[b.id] || 0) - (per[a.id] || 0))[0];
-      const entry = makeExercise(EXERCISES[first.id], sessions);
-      setActive({ ...active, exercises: [...active.exercises, entry] });
+      const entry = makeExercise(EXERCISES[first.id], pastSessions);
+      commitActive({ ...active, exercises: [...active.exercises, entry] });
       setPopEx(first.id);
     }
     setHowFor(null);
@@ -395,7 +431,16 @@ export default function GymSession() {
 
   const toggleDoneTool = (tool) => {
     const has = doneTools.includes(tool.id);
-    setActive({ ...active, doneTools: has ? doneTools.filter((id) => id !== tool.id) : [...doneTools, tool.id] });
+    const ids = new Set(tool.exercises.map((x) => x.id));
+    const nowMs = Date.now();
+    commitActive({
+      ...active,
+      doneTools: has ? doneTools.filter((id) => id !== tool.id) : [...doneTools, tool.id],
+      exercises: active.exercises.map((e) => (ids.has(e.exerciseId)
+        ? { ...e, completedAt: has ? undefined : nowMs }
+        : e)),
+    });
+    if (!has) toast(L('Saved on this device', 'حُفظ على هذا الجهاز'));
   };
 
   // The machine is busy: swap it for another that trains the same
@@ -403,7 +448,7 @@ export default function GymSession() {
   // logged on other machines stays exactly as it was.
   const doSwap = (toTool) => {
     if (!swapFor) return;
-    setActive(swapTool(active, swapFor, toTool, sessions));
+    commitActive(swapTool(active, swapFor, toTool, pastSessions));
     toast(L(`Swapped ${pick(swapFor.name)} for ${pick(toTool.name)}`, `بُدّل ${pick(swapFor.name)} بـ${pick(toTool.name)}`));
     setSwapFor(null);
     setOpenTool(null);
@@ -414,9 +459,14 @@ export default function GymSession() {
     const target = e.unit === 'kg' ? nextSuggestion(last, { step: suggestionStep(EXERCISES[e.exerciseId]) }) : null;
     const fillSet = (patch) => {
       const k = e.sets.findIndex((s) => !s.done);
-      patchExercise(i, (x) => (k >= 0
-        ? { ...x, sets: x.sets.map((s, j) => (j === k ? { ...s, ...patch, done: true } : s)) }
-        : { ...x, sets: [...x.sets, { ...patch, done: true }] }));
+      const nowMs = Date.now();
+      patchExercise(i, (x) => {
+        const sets = k >= 0
+          ? x.sets.map((s, j) => (j === k ? { ...s, ...patch, done: true, completedAt: nowMs } : s))
+          : [...x.sets, { ...patch, done: true, completedAt: nowMs }];
+        const complete = sets.every((s) => s.done && setComplete(s, x.unit));
+        return { ...x, sets, completedAt: complete ? nowMs : x.completedAt };
+      });
     };
     return (
       <div>
@@ -488,8 +538,8 @@ export default function GymSession() {
       <header className="pt-safe sticky top-0 z-20 text-white" style={{ background: COLOR }}>
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-white/80">{pick(active.name)}</p>
-            <p className="tabular text-2xl font-extrabold leading-none">{clock(elapsed)}</p>
+            <p className="truncate text-lg font-extrabold">{pick(active.name)}</p>
+            <p className="text-sm text-white/85">{L('Saved on this device immediately · syncs when connected', 'محفوظ على الجهاز فوراً · تتم مزامنته عند توفر الاتصال')}</p>
           </div>
           {useMyWatch ? (
             <button
@@ -538,8 +588,8 @@ export default function GymSession() {
         </div>
         <p className="muted px-1 text-sm">
           {L(
-            `${counts.done} finished · ${counts.doing} ongoing · ${counts.todo} not started — everything saves automatically on this device.`,
-            `${counts.done} منتهية · ${counts.doing} جارية · ${counts.todo} لم تبدأ — كل شيء يُحفظ تلقائياً على هذا الجهاز.`,
+            `${counts.done} finished · ${counts.doing} ongoing · ${counts.todo} not started — completed work is saved on this device immediately and syncs when connected.`,
+            `${counts.done} منتهية · ${counts.doing} جارية · ${counts.todo} لم تبدأ — ما يكتمل يُحفظ على هذا الجهاز فوراً وتتم مزامنته عند توفر الاتصال.`,
           )}
         </p>
 
@@ -695,7 +745,7 @@ export default function GymSession() {
                     className={`rounded-full px-3 py-2 text-sm font-bold ${selected ? 'text-white' : inSession ? 'bg-brand-100 dark:bg-white/15' : 'bg-brand-50/70 dark:bg-white/5'}`}
                     style={selected ? { background: COLOR } : undefined}
                     onClick={() => {
-                      if (!inSession) setActive({ ...active, exercises: [...active.exercises, makeExercise(EXERCISES[x.id], sessions)] });
+                      if (!inSession) commitActive({ ...active, exercises: [...active.exercises, makeExercise(EXERCISES[x.id], pastSessions)] });
                       setPopEx(x.id);
                     }}
                   >
@@ -716,7 +766,7 @@ export default function GymSession() {
                 className="btn-ghost w-full !min-h-[40px] text-sm"
                 onClick={() => {
                   const wasLast = toolMine.length <= 1;
-                  setActive({
+                  commitActive({
                     ...active,
                     exercises: active.exercises.filter((_, j) => j !== selIdx),
                     ...(wasLast ? { doneTools: doneTools.filter((id) => id !== tool.id) } : {}),
@@ -785,7 +835,7 @@ export default function GymSession() {
             <button
               className="btn-ghost w-full !min-h-[40px] text-sm"
               onClick={() => {
-                setActive({ ...active, exercises: active.exercises.filter((_, j) => j !== openLoose) });
+                commitActive({ ...active, exercises: active.exercises.filter((_, j) => j !== openLoose) });
                 setOpenLoose(null);
               }}
             >
@@ -843,7 +893,7 @@ export default function GymSession() {
                     <button
                       className="btn-soft !min-h-[40px] !px-3"
                       onClick={() => {
-                        setActive({ ...active, exercises: [...active.exercises, makeExercise(customExercise(x.name, x.muscle, x.how), sessions)] });
+                        commitActive({ ...active, exercises: [...active.exercises, makeExercise(customExercise(x.name, x.muscle, x.how), pastSessions)] });
                         setPhotoFind(null);
                         toast(L('Added to the workout', 'أُضيف إلى التمرين'));
                       }}
@@ -863,7 +913,7 @@ export default function GymSession() {
         open={adding}
         onClose={() => setAdding(false)}
         onAdd={(exercise) => {
-          setActive({ ...active, exercises: [...active.exercises, makeExercise(exercise, sessions)] });
+          commitActive({ ...active, exercises: [...active.exercises, makeExercise(exercise, pastSessions)] });
           setAdding(false);
         }}
       />

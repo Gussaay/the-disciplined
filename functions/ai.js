@@ -50,6 +50,7 @@ function cleanRequest(data) {
     messages = data.messages
       .slice(-16)
       .map((m) => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', text: clip(m?.text, 4000) }))
+      .map((m) => ({ role: m.role, text: m.text ?? m.content ?? '' }))
       .filter((m) => m.text);
   }
   const prompt = clip(data?.prompt);
