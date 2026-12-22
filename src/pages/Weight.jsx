@@ -9,6 +9,7 @@ import { band, bodyComposition, summary } from '../lib/bodyComp';
 import { companyHex, createSettler, hex, learnFormat, parseAdvert, parseLearnt } from '../lib/scaleParse';
 import { scaleSupported, scanAdverts } from '../lib/scale';
 import { uid } from '../lib/dates';
+import BodyAnalysis from '../components/BodyAnalysis';
 
 const EMPTY = [];
 const NONE = {};
@@ -148,6 +149,8 @@ export default function Weight() {
           {L('Body fat and the rest need bare feet on the scale’s metal pads, so it can measure the body’s impedance.', 'الدهون وبقية القياسات تحتاج الوقوف حافياً على الأقطاب المعدنية للميزان ليقيس مقاومة الجسم.')}
         </p>
       )}
+
+      {latest && <BodyAnalysis latest={latest} previous={previous} sorted={sorted} profile={profile} />}
 
       <div className="card">
         <div className="flex items-center gap-3">

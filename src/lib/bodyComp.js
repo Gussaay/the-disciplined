@@ -96,7 +96,7 @@ export function band(metric, value, { sex } = {}) {
   const female = sex === 'female';
   const cuts = {
     bmi: [18.5, 25, 30],
-    fat: female ? [21, 33, 39] : [8, 20, 25],
+    fat: female ? [21, 33, 39] : [11, 20, 25],
     water: female ? [45, 60, 70] : [50, 65, 75],
     visceral: [0, 10, 15],
     protein: [16, 30, 40],
