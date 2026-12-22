@@ -49,8 +49,7 @@ function cleanRequest(data) {
   if (Array.isArray(data?.messages)) {
     messages = data.messages
       .slice(-16)
-      .map((m) => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', text: clip(m?.text, 4000) }))
-      .map((m) => ({ role: m.role, text: m.text ?? m.content ?? '' }))
+      .map((m) => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', text: clip(m?.text ?? m?.content, 4000) }))
       .filter((m) => m.text);
   }
   const prompt = clip(data?.prompt);
