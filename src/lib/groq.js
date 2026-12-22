@@ -1,10 +1,11 @@
 // The request format for Groq (OpenAI-style chat). Kept apart from ai.js so
 // it can be tested without Firebase.
-// Groq speaks the OpenAI chat format. Llama 4 Scout reads images; the text
-// model is larger and better at writing.
+// Groq speaks the OpenAI chat format. Qwen 3.8 reads images; GPT-OSS is the
+// current text replacement. (Llama 4 Scout and Llama 3.3 were retired by
+// Groq in 2026 and now return model_not_found.)
 export const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_TEXT = 'llama-3.3-70b-versatile';
-const GROQ_VISION = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const GROQ_TEXT = 'openai/gpt-oss-120b';
+const GROQ_VISION = 'qwen/qwen3.8-27b';
 
 /** The request in Groq's format (exported for the tests). */
 export function groqBody(request) {
@@ -26,6 +27,9 @@ export function groqBody(request) {
   return {
     model: request.image ? GROQ_VISION : GROQ_TEXT,
     messages,
+    // Keep both replacements fast and direct: no Qwen thinking tokens, and
+    // only light GPT-OSS reasoning, so JSON replies stay clean.
+    reasoning_effort: request.image ? 'none' : 'low',
     temperature: request.json ? 0.2 : 0.7,
     ...(request.json ? { response_format: { type: 'json_object' } } : {}),
   };

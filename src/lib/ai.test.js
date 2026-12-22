@@ -89,11 +89,14 @@ test('AI transcript cues are cleaned: junk dropped, sorted, numbers stay numbers
 test('a Groq request uses the vision model for photos and asks for JSON when needed', async () => {
   const { groqBody } = await import('./groq.js');
   const photo = groqBody({ system: 'Count food', prompt: 'What is this?', image: { mimeType: 'image/jpeg', base64: 'AAA' }, json: true });
-  assert.match(photo.model, /llama-4-scout/);
+  assert.equal(photo.model, 'qwen/qwen3.8-27b');
+  assert.equal(photo.reasoning_effort, 'none');
   assert.equal(photo.response_format.type, 'json_object');
   assert.match(photo.messages[0].content, /JSON/);
   assert.equal(photo.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,AAA');
   const chat = groqBody({ system: 'Tutor', messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] });
+  assert.equal(chat.model, 'openai/gpt-oss-120b');
+  assert.equal(chat.reasoning_effort, 'low');
   assert.deepEqual(chat.messages.map((m) => m.role), ['system', 'user', 'assistant']);
   // Older callers used OpenAI-style `content`; it must never reach Groq empty.
   const legacy = groqBody({ system: 'Coach', messages: [{ role: 'user', content: 'Build today' }] });
