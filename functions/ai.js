@@ -38,7 +38,37 @@ const MAX_IMAGE = 1_500_000; // base64 characters, about 1.1 MB
 const GEMINI_MODELS = process.env.GEMINI_MODEL
   ? [process.env.GEMINI_MODEL]
   : ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
-const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+// No hard-coded Groq model: ask Groq which models the server key can use
+// and rank them (an explicit GROQ_MODEL env still wins when set). A retired
+// model disappears from the list and the next suitable one is picked.
+const GROQ_MODEL_OVERRIDE = process.env.GROQ_MODEL || '';
+let groqModelsCache = null;
+async function groqTextModels(key) {
+  if (GROQ_MODEL_OVERRIDE) return [GROQ_MODEL_OVERRIDE];
+  if (!groqModelsCache) {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+    if (!res.ok) throw new Error(`groq models: ${res.status}`);
+    const data = await res.json().catch(() => ({}));
+    groqModelsCache = Array.isArray(data?.data) ? data.data : [];
+  }
+  const notChat = /whisper|orpheus|tts|guard|safeguard|compound|embed|moderation/i;
+  return groqModelsCache
+    .filter((m) => m?.id && m.active !== false && !notChat.test(m.id) && (m.context_window || 0) >= 32768)
+    .map((m) => {
+      const features = Array.isArray(m.supported_features) ? m.supported_features : [];
+      const size = Number(String(m.id).match(/(\d+(?:\.\d+)?)b\b/i)?.[1] || 0);
+      let score = Math.min(size, 200);
+      if ((m.context_window || 0) >= 100000) score += 20;
+      if (features.includes('json_mode')) score += 15;
+      if (features.includes('structured_outputs')) score += 20;
+      if (features.includes('reasoning')) score += 10;
+      return { id: m.id, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map((m) => m.id);
+}
 
 const clip = (value, max = MAX_TEXT) => String(value ?? '').slice(0, max);
 
@@ -131,19 +161,33 @@ async function askGroq(key, request) {
       ? request.messages.map((m) => ({ role: m.role, content: m.text }))
       : [{ role: 'user', content: request.prompt }]),
   ];
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages,
-      temperature: request.json ? 0.2 : 0.7,
-      ...(request.json ? { response_format: { type: 'json_object' } } : {}),
-    }),
-  });
-  if (!res.ok) throw new Error(`groq: ${res.status} ${(await res.text()).slice(0, 200)}`);
-  const data = await res.json();
-  return data?.choices?.[0]?.message?.content || '';
+  const candidates = await groqTextModels(key);
+  if (!candidates.length) throw new Error('groq: no suitable model available');
+  let last = 'groq: no model answered';
+  for (const model of candidates) {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: request.json ? 0.2 : 0.7,
+        ...(request.json ? { response_format: { type: 'json_object' } } : {}),
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      if (text) return text;
+      last = `groq ${model}: empty answer`;
+      continue;
+    }
+    last = `groq ${model}: ${res.status} ${(await res.text()).slice(0, 200)}`;
+    if (res.status === 429) break; // key-level limit: do not try more models
+    if (res.status !== 404) break;
+    groqModelsCache = null; // model vanished: re-ask next time
+  }
+  throw new Error(last);
 }
 
 const secret = (param) => {

@@ -86,20 +86,42 @@ test('AI transcript cues are cleaned: junk dropped, sorted, numbers stay numbers
   assert.deepEqual(readTranscriptCues([]), []);
 });
 
-test('a Groq request uses the vision model for photos and asks for JSON when needed', async () => {
-  const { groqBody } = await import('./groq.js');
-  const photo = groqBody({ system: 'Count food', prompt: 'What is this?', image: { mimeType: 'image/jpeg', base64: 'AAA' }, json: true });
-  assert.equal(photo.model, 'qwen/qwen3.8-27b');
+test('Groq models are chosen automatically from the available list, never hard-coded', async () => {
+  const { groqBody, rankGroqModels } = await import('./groq.js');
+  // Shape of Groq's /models answer (ids as listed in late 2026, plus noise).
+  const available = [
+    { id: 'openai/gpt-oss-120b', active: true, context_window: 131072, supported_features: ['tools', 'json_mode', 'structured_outputs', 'reasoning'] },
+    { id: 'openai/gpt-oss-20b', active: true, context_window: 131072, supported_features: ['tools', 'json_mode', 'structured_outputs', 'reasoning'] },
+    { id: 'openai/gpt-oss-safeguard-20b', active: true, context_window: 131072, supported_features: ['json_mode'] },
+    { id: 'qwen/qwen3.8-27b', active: true, context_window: 131072, supported_features: ['tools', 'json_mode', 'reasoning'] },
+    { id: 'whisper-large-v3-turbo', active: true, context_window: 448 },
+    { id: 'whisper-large-v3', active: true, context_window: 448 },
+    { id: 'canopylabs/orpheus-arabic-saudi', active: true, context_window: 4000 },
+    { id: 'meta-llama/llama-prompt-guard-2-86m', active: true, context_window: 512 },
+  ];
+  assert.equal(rankGroqModels(available, 'vision')[0], 'qwen/qwen3.8-27b');
+  assert.equal(rankGroqModels(available, 'text')[0], 'openai/gpt-oss-120b');
+  assert.equal(rankGroqModels(available, 'speech')[0], 'whisper-large-v3-turbo');
+  // When Groq retires the vision model it leaves the list and the ranking
+  // moves on by itself; guards/speech are never picked for chat.
+  const afterRetirement = available.filter((m) => m.id !== 'qwen/qwen3.8-27b');
+  assert.ok(!rankGroqModels(afterRetirement, 'vision').includes('qwen/qwen3.8-27b'));
+  assert.ok(!rankGroqModels(available, 'text').some((id) => /whisper|orpheus|guard|safeguard/.test(id)));
+
+  const visionModel = rankGroqModels(available, 'vision')[0];
+  const photo = groqBody({ system: 'Count food', prompt: 'What is this?', image: { mimeType: 'image/jpeg', base64: 'AAA' }, json: true }, visionModel, available);
+  assert.equal(photo.model, visionModel);
   assert.equal(photo.reasoning_effort, 'none');
   assert.equal(photo.response_format.type, 'json_object');
   assert.match(photo.messages[0].content, /JSON/);
   assert.equal(photo.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,AAA');
-  const chat = groqBody({ system: 'Tutor', messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] });
-  assert.equal(chat.model, 'openai/gpt-oss-120b');
+  const textModel = rankGroqModels(available, 'text')[0];
+  const chat = groqBody({ system: 'Tutor', messages: [{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'hello' }] }, textModel, available);
+  assert.equal(chat.model, textModel);
   assert.equal(chat.reasoning_effort, 'low');
   assert.deepEqual(chat.messages.map((m) => m.role), ['system', 'user', 'assistant']);
   // Older callers used OpenAI-style `content`; it must never reach Groq empty.
-  const legacy = groqBody({ system: 'Coach', messages: [{ role: 'user', content: 'Build today' }] });
+  const legacy = groqBody({ system: 'Coach', messages: [{ role: 'user', content: 'Build today' }] }, textModel, available);
   assert.equal(legacy.messages[1].content, 'Build today');
   assert.equal(chat.response_format, undefined);
 });

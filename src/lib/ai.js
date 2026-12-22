@@ -14,7 +14,7 @@ import { httpsCallable } from 'firebase/functions';
 import { auth, functions } from '../firebase';
 import { read } from './store';
 import { parseJson } from './aiPrompts';
-import { GROQ_URL, groqBody } from './groq';
+import { GROQ_MODELS_URL, GROQ_URL, groqBody, rankGroqModels } from './groq';
 
 const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 const URL = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -38,26 +38,73 @@ export function aiAvailable() {
  *  Gemini key, or the signed-in Cloud Function. A Groq key cannot do it. */
 export const videoAiAvailable = () => Boolean(ownKey() || (functions && auth?.currentUser));
 
-async function groq(key, request) {
+// The models this key can use, asked from Groq itself and cached for the
+// session. Nothing is hard-coded: a retired model disappears from the list
+// and the ranking picks the next suitable one on its own.
+let groqModelsCache = null;
+async function groqModels(key, force = false) {
+  if (groqModelsCache && !force) return groqModelsCache;
   let res;
   try {
-    res = await fetch(GROQ_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify(groqBody(request)),
-    });
+    res = await fetch(GROQ_MODELS_URL, { headers: { Authorization: `Bearer ${key}` } });
   } catch {
     throw new Error('No connection to the AI service');
   }
   if (!res.ok) {
-    const detail = await res.json().catch(() => ({}));
     if (res.status === 401) throw new Error('The Groq key is not valid');
-    throw new Error(detail?.error?.message || `AI error ${res.status}`);
+    throw new Error(`AI error ${res.status}`);
   }
-  const data = await res.json();
-  const text = data?.choices?.[0]?.message?.content || '';
-  if (!text) throw new Error('The AI gave an empty answer');
-  return text;
+  const data = await res.json().catch(() => ({}));
+  groqModelsCache = Array.isArray(data?.data) ? data.data : [];
+  return groqModelsCache;
+}
+
+async function groq(key, request) {
+  const kind = request.image ? 'vision' : 'text';
+  let models = await groqModels(key);
+  let candidates = rankGroqModels(models, kind);
+  if (!candidates.length) throw new Error('No suitable Groq model is available for this key');
+  let lastError = null;
+  for (let attempt = 0; attempt < candidates.length; attempt += 1) {
+    const model = candidates[attempt];
+    let res;
+    try {
+      res = await fetch(GROQ_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify(groqBody(request, model, models)),
+      });
+    } catch {
+      throw new Error('No connection to the AI service');
+    }
+    if (res.ok) {
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content || '';
+      if (text) return text;
+      lastError = new Error('The AI gave an empty answer');
+      continue;
+    }
+    const detail = await res.json().catch(() => ({}));
+    const message = detail?.error?.message || `AI error ${res.status}`;
+    if (res.status === 401) throw new Error('The Groq key is not valid');
+    // A rate limit applies to the key, not the model: stop, do not hammer
+    // the next candidate.
+    if (res.status === 429) throw new Error(message);
+    lastError = new Error(message);
+    // The chosen model vanished between listing and calling (retired or not
+    // on this key): ask Groq again and re-rank, once, then keep walking the
+    // fresh candidate list.
+    if (res.status === 404 || /does not exist|model_not_found|no access/i.test(message)) {
+      if (attempt === 0) {
+        models = await groqModels(key, true);
+        const fresh = rankGroqModels(models, kind).filter((id) => id !== model);
+        if (fresh.length) candidates = [model, ...fresh];
+      }
+      continue;
+    }
+    throw lastError;
+  }
+  throw lastError || new Error('The AI could not answer');
 }
 
 function toContents({ prompt, image, audio, messages, videoUrl }) {
@@ -166,7 +213,9 @@ export async function transcribe(audio, lang) {
     const form = new FormData();
     const ext = /mp4|m4a|aac/.test(audio.mimeType) ? 'm4a' : /ogg/.test(audio.mimeType) ? 'ogg' : 'webm';
     form.append('file', audio.blob, `voice.${ext}`);
-    form.append('model', 'whisper-large-v3-turbo');
+    const speech = rankGroqModels(await groqModels(backup).catch(() => []), 'speech')[0];
+    if (!speech) throw new Error('No speech model is available for this Groq key');
+    form.append('model', speech);
     if (lang) form.append('language', lang);
     let res;
     try {
