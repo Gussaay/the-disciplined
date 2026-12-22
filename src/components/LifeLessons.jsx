@@ -7,10 +7,14 @@ import { askAI } from '../lib/ai';
 import { addWords } from '../lib/wordBank';
 import { tinyLessonPrompt, readTinyLesson, slangPrompt, readSlang, wordCamPrompt, readWordCam } from '../lib/lifeLessons';
 import { uid } from '../lib/dates';
+import { speakOffline } from '../lib/offlineVoice';
 
 const EMPTY = [];
 
-function speak(text) {
+let offlineOn = false;
+export function setOfflineVoice(on) { offlineOn = !!on; }
+
+function deviceSpeak(text) {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -18,6 +22,14 @@ function speak(text) {
     u.rate = 0.92;
     window.speechSynthesis.speak(u);
   } catch { /* no speech on this device */ }
+}
+
+function speak(text) {
+  if (offlineOn) {
+    speakOffline(text).catch(() => deviceSpeak(text));
+  } else {
+    deviceSpeak(text);
+  }
 }
 
 function Listen({ text }) {
@@ -40,6 +52,8 @@ export default function LifeLessons({ english }) {
   const [slang, setSlang] = useState(null);
   const [objects, setObjects] = useState(null);
   const [busy, setBusy] = useState('');
+  const [offline, setOffline] = useStore('offlineVoice', false);
+  setOfflineVoice(offline);
   const fileRef = useRef(null);
 
   const run = async (kind, fn) => {
@@ -78,6 +92,19 @@ export default function LifeLessons({ english }) {
 
   return (
     <>
+      <Section title={L('Offline English voice (trial)', 'صوت إنجليزي أوفلاين (تجريبي)')}>
+        <div className="card space-y-3">
+          <p className="muted text-sm">{L('Downloads once (about 12-16 MB), then pronunciation works on this device with no internet and no key. If it fails, device speech is used instead.', 'ينزّل مرة واحدة (حوالي 12-16 ميجا)، وبعدها النطق يشتغل على الجهاز بدون إنترنت ولا مفتاح. لو فشل، يرجع لنطق الجهاز.')}</p>
+          <label className="flex items-center justify-between gap-3 text-sm font-bold">
+            {L('Use offline voice for listen buttons', 'استخدم الصوت الأوفلاين في أزرار السماعة')}
+            <input type="checkbox" className="h-5 w-5 accent-teal-600" checked={!!offline} onChange={(e) => setOffline(e.target.checked)} />
+          </label>
+          <button className="btn-primary w-full" disabled={busy === 'voice'} onClick={() => run('voice', async () => { await speakOffline('The front door is unlocked.'); })}>
+            <Volume2 size={17} /> {busy === 'voice' ? L('Downloading / speaking…', 'جارٍ التنزيل / النطق…') : L('Try the voice', 'جرّب الصوت')}
+          </button>
+        </div>
+      </Section>
+
       <Section title={L('Life-situation lesson', 'درس موقف من الحياة')}>
         <div className="card space-y-3">
           <p className="muted text-sm">{L('Write any situation and get vocabulary, phrases and grammar for it.', 'اكتب أي موقف ويطلع لك مفردات وجمل وقواعد ليه.')}</p>
