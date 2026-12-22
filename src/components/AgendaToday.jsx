@@ -95,7 +95,7 @@ export default function AgendaToday({ now, beforeAgenda }) {
           <p className="muted mt-1 text-sm">
             {L(`It's your priority for today. You set aside ${num(recommendation.minutes)} min.`, `دي أولويتك اليوم، وخصّصت ليها ${num(recommendation.minutes)} دقيقة.`)}
           </p>
-          <a href={`#agenda-habit-${recommendation.habitId}`} className="btn-soft mt-3 !px-3 text-sm">{L('Go to habit log', 'اذهب لسجل العادة')}</a>
+          <a href={`#agenda-habit-${recommendation.habitId}`} onClick={() => { const d = document.getElementById('agenda-details'); if (d) d.open = true; }} className="btn-soft mt-3 !px-3 text-sm">{L('Go to habit log', 'اذهب لسجل العادة')}</a>
         </section>
       )}
       {recommendation?.kind === 'recovery' && (
@@ -109,6 +109,12 @@ export default function AgendaToday({ now, beforeAgenda }) {
         </section>
       )}
       {beforeAgenda}
+      <details id="agenda-details" className="card p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-extrabold">
+          <span>{L('Habits, week & rewards', 'العادات والأسبوع والمكافآت')}</span>
+          <span className="rounded-full bg-blue-600 px-3 py-1 text-sm font-extrabold text-white">{num(percent)}%</span>
+        </summary>
+        <div className="space-y-4 pt-4">
       <AgendaFocusPlan habits={habits} focus={focus} setFocus={setFocus} today={today} />
 
       <section className="card flex items-center justify-between p-4" aria-label={L('Time left today', 'الوقت المتبقي اليوم')}>
@@ -252,6 +258,8 @@ export default function AgendaToday({ now, beforeAgenda }) {
           <button className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white" aria-label={L('Add reward', 'إضافة مكافأة')}><Plus /></button>
         </form>
       </section>
+        </div>
+      </details>
 
       <Sheet open={Boolean(selected)} onClose={() => setSelectedId(null)}
         title={selected ? `${selected.icon || '🌱'} ${L(selected.en || selected.title, selected.ar || selected.title)}` : ''}>

@@ -202,26 +202,7 @@ export default function Home() {
       </div>
 
       <div className="space-y-4 pt-4">
-        {/* The live work board is the first thing on the page: one full-width entry, not
-            one more tile among the goals, so it reads as where the work is seen. */}
-        <Link to="/live-work" className="card flex items-center gap-3 p-4" data-testid="live-work-entry">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[0.9rem]" style={{ background: '#0F3D3E1F', color: '#0F3D3E' }}>
-            <Activity size={22} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-base font-extrabold leading-snug">{L('The Platform', 'المنصة')}</span>
-            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{L('What is running right now, read from the board', 'ما يعمل الآن، مقروءًا من اللوحة')}</span>
-          </span>
-          <ChevronRight size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
-        </Link>
         <UpdateBanner />
-        <AgendaToday now={now} beforeAgenda={<QuickAddButton variant="card" />} />
-        <Companion />
-        <Link to="/office" className="card flex items-center justify-between p-5">
-          <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
-          <span className="muted text-sm">{L('Board · Managers · Decisions', 'المجلس · المديرون · القرارات')} ←</span>
-        </Link>
-
         <section className="card p-5">
           <div className="flex items-baseline justify-between">
             <p className="eyebrow">{L('Today', 'اليوم')}</p>
@@ -279,9 +260,9 @@ export default function Home() {
             </Link>
           </div>
         </section>
-
+        <AgendaToday now={now} beforeAgenda={<QuickAddButton variant="card" />} />
         <div>
-          <h2 className="mb-3 text-xl font-extrabold text-slate-800 dark:text-white">{L('What would you like to do?', 'ماذا تريد أن تفعل؟')}</h2>
+          <h2 className="mb-3 text-xl font-extrabold text-slate-800 dark:text-white">{L('My sections', 'أقسامي')}</h2>
           <div className="grid grid-cols-2 gap-3">
             <SectionTile
               to="/english"
@@ -333,8 +314,25 @@ export default function Home() {
               bars={[{ label: L('Today', 'اليوم'), value: score.social, color: goalById('social').color }]}
             />
           </div>
-        </div>
 
+        <h2 className="pt-2 text-xl font-extrabold text-slate-800 dark:text-white">{L('More', 'المزيد')}</h2>
+        {/* The live work board is the first thing on the page: one full-width entry, not
+            one more tile among the goals, so it reads as where the work is seen. */}
+        <Link to="/live-work" className="card flex items-center gap-3 p-4" data-testid="live-work-entry">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[0.9rem]" style={{ background: '#0F3D3E1F', color: '#0F3D3E' }}>
+            <Activity size={22} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-extrabold leading-snug">{L('The Platform', 'المنصة')}</span>
+            <span className="mt-0.5 block text-xs leading-snug text-slate-500">{L('What is running right now, read from the board', 'ما يعمل الآن، مقروءًا من اللوحة')}</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
+        </Link>
+        <Link to="/office" className="card flex items-center justify-between p-5">
+          <span className="font-extrabold">🏢 {L('Office — Easy Medical Services', 'مكتب Easy Medical Services')}</span>
+          <span className="muted text-sm">{L('Board · Managers · Decisions', 'المجلس · المديرون · القرارات')} ←</span>
+        </Link>
+        <Companion />
         <div className="space-y-2">
           <LinkCard
             to="/prayer/azkar"
@@ -372,6 +370,10 @@ export default function Home() {
             text={L('Profile, targets, reminders, account', 'الملف والأهداف والتنبيهات والحساب')}
           />
         </div>
+
+
+        </div>
+
       </div>
 
       <Sheet
