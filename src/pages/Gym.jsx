@@ -4,7 +4,7 @@ import { Activity, AlarmClock, ClipboardList, Play, Sparkles, X } from 'lucide-r
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
-import { Bars, Page, Section, Sheet, useToast } from '../components/ui';
+import { LineChart, Page, Section, Sheet, useToast } from '../components/ui';
 import GymTabs from '../components/GymTabs';
 import QuickAddButton from '../components/QuickAdd';
 import { useAiError } from '../components/Ai';
@@ -283,7 +283,7 @@ export default function Gym() {
             {L(`${num(week.reduce((s, d) => s + d.volume, 0))} kg lifted · ${records} records`, `${num(week.reduce((s, d) => s + d.volume, 0))} كجم مرفوعة · ${records} أرقام قياسية`)}
           </p>
         </div>
-        <Bars
+        <LineChart
           color={COLOR}
           data={week.map((d) => ({ label: date(fromKey(d.key), { weekday: 'short' }), value: d.minutes }))}
           format={(v) => L(`${v} min`, `${v} دقيقة`)}

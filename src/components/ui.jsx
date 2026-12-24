@@ -203,6 +203,41 @@ export function Bars({ data, color = '#1D6059', height = 72, format = (v) => v }
   );
 }
 
+
+export function LineChart({ data, color = '#1D6059', height = 96, format = (v) => v, showLabels = true }) {
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const w = 320;
+  const pad = 8;
+  const stepX = data.length > 1 ? (w - pad * 2) / (data.length - 1) : 0;
+  const pts = data.map((d, i) => [pad + i * stepX, height - 6 - (d.value / max) * (height - 22)]);
+  const line = pts.map((p) => p.join(',')).join(' ');
+  const area = `${pad},${height - 2} ${line} ${w - pad},${height - 2}`;
+  const peak = data.reduce((bi, d, i) => (d.value > data[bi].value ? i : bi), 0);
+  return (
+    <div>
+      <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(', ')}>
+        <polygon points={area} fill={color} opacity="0.14" />
+        <polyline points={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {pts.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={i === peak && data[i].value ? 4 : 2.6} fill={data[i].value ? color : 'rgba(120,130,130,0.5)'} stroke="#fff" strokeWidth="1.2">
+            <title>{`${data[i].label}: ${format(data[i].value)}`}</title>
+          </circle>
+        ))}
+        {data[peak]?.value > 0 && (
+          <text x={pts[peak][0]} y={Math.max(11, pts[peak][1] - 9)} textAnchor="middle" fontSize="11" fontWeight="700" fill={color}>{format(data[peak].value)}</text>
+        )}
+      </svg>
+      {showLabels && (
+        <div className="flex gap-1.5">
+          {data.map((d, i) => (
+            <span key={i} className="muted min-w-0 flex-1 truncate text-center text-[11px]">{d.label}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Empty({ icon, title, children, action }) {
   return (
     <div className="card flex flex-col items-center gap-2 py-8 text-center">

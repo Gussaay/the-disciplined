@@ -9,11 +9,11 @@ import { ChevronLeft, ChevronRight, Lock, LockOpen, Plus, Trash2, X } from 'luci
 import { useLang } from '../i18n';
 import { useStore } from '../hooks/useStore';
 import { goalById } from '../config';
-import { Bars, NumberInput, Page, Section } from '../components/ui';
+import { LineChart, NumberInput, Page, Section } from '../components/ui';
 import GymTabs from '../components/GymTabs';
 import ExercisePicker from '../components/ExercisePicker';
 import { EXERCISES, MUSCLES } from '../data/equipment';
-import { dailyTotals, muscleBalance, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
+import { dailyTotals, muscleDailyVolume, personalRecords, sessionMinutes, sessionSets, sessionVolume } from '../lib/gym';
 import { addSessionForDay, addSetToExercise, appendExercise, patchSet, removeExercise, removeSession, removeSet } from '../lib/gymEdit';
 import { makeExercise } from '../lib/gymSession';
 import { isPairDumbbell, totalWeight } from '../lib/dumbbellWeights';
@@ -65,8 +65,7 @@ export default function GymHistory() {
   const days = dailyTotals(sessions, 14, today);
   const records = personalRecords(sessions);
   const recent = sessions.filter((s) => lastDays(30, today).includes(s.date));
-  const balance = Object.entries(muscleBalance(recent, EXERCISES)).sort((a, b) => b[1] - a[1]);
-  const totalSets = balance.reduce((s, [, n]) => s + n, 0) || 1;
+  const muscleWeights = muscleDailyVolume(sessions, EXERCISES, 30, today);
   const name = (e) => (e.name ? (typeof e.name === 'string' ? e.name : pick(e.name)) : pick(EXERCISES[e.exerciseId]?.name) || e.exerciseId);
   const describe = (e, s) =>
     e.unit === 'cardio' ? L(`${s.minutes} min${s.km ? ` · ${s.km} km` : ''}`, `${s.minutes} د${s.km ? ` · ${s.km} كم` : ''}`)
@@ -204,19 +203,17 @@ export default function GymHistory() {
         <>
           <div className="card">
             <p className="mb-3 font-bold">{L('Weight moved, last 14 days (kg)', 'الوزن المرفوع، آخر 14 يوماً (كجم)')}</p>
-            <Bars color={COLOR} data={days.map((d) => ({ label: String(fromKey(d.key).getDate()), value: d.volume }))} format={(v) => num(v)} />
+            <LineChart color={COLOR} data={days.map((d) => ({ label: String(fromKey(d.key).getDate()), value: d.volume }))} format={(v) => num(v)} />
           </div>
 
-          {balance.length > 0 && (
-            <Section title={L('Muscles trained, last 30 days', 'العضلات المدرَّبة، آخر 30 يوماً')}>
-              <div className="card space-y-2">
-                {balance.map(([muscle, sets]) => (
-                  <div key={muscle} className="flex items-center gap-3 text-sm">
-                    <span className="w-28 shrink-0 truncate">{MUSCLES[muscle] ? pick(MUSCLES[muscle]) : muscle}</span>
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-brand-900/10 dark:bg-white/10">
-                      <div className="h-full rounded-full" style={{ width: `${(sets / totalSets) * 100}%`, background: COLOR }} />
-                    </div>
-                    <span className="muted tabular w-16 text-end">{L(`${sets} sets`, `${sets} مجموعة`)}</span>
+          {muscleWeights.length > 0 && (
+            <Section title={L('Weight per muscle, last 30 days', 'أوزان كل عضلة، آخر 30 يوماً')}>
+              <div className="grid grid-cols-2 gap-3">
+                {muscleWeights.map((m) => (
+                  <div key={m.muscle} className="card !p-3">
+                    <p className="mb-1 truncate text-sm font-bold">{MUSCLES[m.muscle] ? pick(MUSCLES[m.muscle]) : m.muscle}</p>
+                    <LineChart color={COLOR} height={64} showLabels={false} data={m.data} format={(v) => num(v)} />
+                    <p className="muted tabular mt-1 text-xs">{L(`${num(m.total)} kg · ${m.sets} sets`, `${num(m.total)} كجم · ${m.sets} مجموعة`)}</p>
                   </div>
                 ))}
               </div>

@@ -163,3 +163,27 @@ export function muscleBalance(sessions, exerciseIndex) {
   }
   return out;
 }
+
+/** Per muscle: daily weight moved over the window, total kg and sets. */
+export function muscleDailyVolume(sessions, exerciseIndex, days = 30, today = dayKey()) {
+  const keys = lastDays(days, today);
+  const byMuscle = {};
+  for (const s of sessions || []) {
+    if (!keys.includes(s.date) || !s.endedAt) continue;
+    for (const e of s.exercises || []) {
+      const muscle = exerciseIndex[e.exerciseId]?.muscle || e.muscle || 'other';
+      if (!byMuscle[muscle]) byMuscle[muscle] = { muscle, daily: Object.fromEntries(keys.map((k) => [k, 0])), sets: 0, total: 0 };
+      const m = byMuscle[muscle];
+      for (const set of doneSets(e)) {
+        const v = setVolume(e, set);
+        m.daily[s.date] += v;
+        m.total += v;
+        m.sets += 1;
+      }
+    }
+  }
+  return Object.values(byMuscle)
+    .filter((m) => m.sets > 0)
+    .map((m) => ({ muscle: m.muscle, sets: m.sets, total: Math.round(m.total), data: keys.map((k) => ({ label: String(Number(k.slice(8))), value: Math.round(m.daily[k]) })) }))
+    .sort((a, b) => b.total - a.total);
+}
