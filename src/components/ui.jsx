@@ -209,22 +209,25 @@ export function LineChart({ data, color = '#1D6059', height = 96, format = (v) =
   const w = 320;
   const pad = 8;
   const stepX = data.length > 1 ? (w - pad * 2) / (data.length - 1) : 0;
-  const pts = data.map((d, i) => [pad + i * stepX, height - 6 - (d.value / max) * (height - 22)]);
+  // Points only where there was training: empty periods get no point and
+  // the line connects training points directly, never hanging to zero.
+  const active = data.map((d, i) => ({ ...d, i })).filter((d) => d.value > 0);
+  const pts = active.map((d) => [pad + d.i * stepX, height - 6 - (d.value / max) * (height - 22)]);
   const line = pts.map((p) => p.join(',')).join(' ');
-  const area = `${pad},${height - 2} ${line} ${w - pad},${height - 2}`;
-  const peak = data.reduce((bi, d, i) => (d.value > data[bi].value ? i : bi), 0);
+  const area = pts.length ? `${pts[0][0]},${height - 2} ${line} ${pts[pts.length - 1][0]},${height - 2}` : '';
+  const peak = active.reduce((bi, d, i) => (d.value > active[bi].value ? i : bi), 0);
   return (
     <div>
       <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(', ')}>
         <polygon points={area} fill={color} opacity="0.14" />
         <polyline points={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {pts.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r={i === peak && data[i].value ? 4 : 2.6} fill={data[i].value ? color : 'rgba(120,130,130,0.5)'} stroke="#fff" strokeWidth="1.2">
-            <title>{`${data[i].label}: ${format(data[i].value)}`}</title>
+          <circle key={i} cx={x} cy={y} r={i === peak ? 4 : 2.6} fill={color} stroke="#fff" strokeWidth="1.2">
+            <title>{`${active[i].label}: ${format(active[i].value)}`}</title>
           </circle>
         ))}
-        {data[peak]?.value > 0 && (
-          <text x={pts[peak][0]} y={Math.max(11, pts[peak][1] - 9)} textAnchor="middle" fontSize="11" fontWeight="700" fill={color}>{format(data[peak].value)}</text>
+        {active[peak]?.value > 0 && (
+          <text x={pts[peak][0]} y={Math.max(11, pts[peak][1] - 9)} textAnchor="middle" fontSize="11" fontWeight="700" fill={color}>{format(active[peak].value)}</text>
         )}
       </svg>
       {showLabels && (

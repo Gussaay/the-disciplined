@@ -25,21 +25,6 @@ const RECOVERY_STYLE = {
 };
 const TOOL_BY_ID = Object.fromEntries(EQUIPMENT.map((t) => [t.id, t]));
 
-/** Tiny weekly line (oldest → newest). */
-function MiniLine({ values, color = COLOR }) {
-  const w = 72, h = 32, pad = 3;
-  const max = Math.max(...values, 1);
-  const step = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
-  const pts = values.map((v, i) => [pad + i * step, h - pad - (v / max) * (h - pad * 2)]);
-  return (
-    <svg width={w} height={h} dir="ltr" aria-hidden className="shrink-0">
-      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={values[i] ? 2.2 : 1.4} fill={values[i] ? color : 'rgba(120,120,120,0.4)'} />
-      ))}
-    </svg>
-  );
-}
 
 export default function GymDashboard() {
   const { L, pick, date, num } = useLang();
@@ -134,7 +119,9 @@ export default function GymDashboard() {
                       {m.trend > 0 ? <TrendingUp size={15} /> : m.trend < 0 ? <TrendingDown size={15} /> : null}
                       {m.trend !== 0 && L(`${m.trend > 0 ? '+' : ''}${m.trend} sets`, `${m.trend > 0 ? '+' : ''}${m.trend} مجموعة`)}
                     </span>
-                    <MiniLine values={m.weeklySets} />
+                  </div>
+                  <div className="mt-2">
+                    <LineChart color={COLOR} height={84} showLabels={false} data={m.weeklySets.map((v) => ({ label: '', value: v }))} format={(v) => num(v)} />
                   </div>
                   <p className="muted tabular mt-1 text-sm">
                     {L(`${m.sets} sets · ${num(m.volume)} kg · ${m.sessions} sessions`, `${m.sets} مجموعة · ${num(m.volume)} كجم · ${m.sessions} حصة`)}
@@ -155,7 +142,9 @@ export default function GymDashboard() {
                     <div className="flex items-center gap-3">
                       <span className="text-2xl" aria-hidden>{tool?.icon || '🏋️'}</span>
                       <p className="min-w-0 flex-1 truncate font-extrabold">{tool ? pick(tool.name) : t.toolId}</p>
-                      <MiniLine values={t.weeklyVolume} />
+                    </div>
+                    <div className="mt-2">
+                      <LineChart color={COLOR} height={84} showLabels={false} data={t.weeklyVolume.map((v) => ({ label: '', value: v }))} format={(v) => num(v)} />
                     </div>
                     <p className="muted tabular mt-1 text-sm">
                       {cardio

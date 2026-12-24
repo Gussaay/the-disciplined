@@ -208,11 +208,11 @@ export default function GymHistory() {
 
           {muscleWeights.length > 0 && (
             <Section title={L('Weight per muscle, last 30 days', 'أوزان كل عضلة، آخر 30 يوماً')}>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-3">
                 {muscleWeights.map((m) => (
                   <div key={m.muscle} className="card !p-3">
                     <p className="mb-1 truncate text-sm font-bold">{MUSCLES[m.muscle] ? pick(MUSCLES[m.muscle]) : m.muscle}</p>
-                    <LineChart color={COLOR} height={64} showLabels={false} data={m.data} format={(v) => num(v)} />
+                    <LineChart color={COLOR} height={88} showLabels={false} data={m.data} format={(v) => num(v)} />
                     <p className="muted tabular mt-1 text-xs">{L(`${num(m.total)} kg · ${m.sets} sets`, `${num(m.total)} كجم · ${m.sets} مجموعة`)}</p>
                   </div>
                 ))}
