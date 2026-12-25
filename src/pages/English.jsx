@@ -12,6 +12,7 @@ import { LESSONS } from '../data/lessons';
 import { LEVELS, SKILLS, dayProgress, dueWords, newWords, reviewWord, studyStreak, weekMinutes, wordStats } from '../lib/english';
 import { addWord, addWords } from '../lib/wordBank';
 import LifeLessons from '../components/LifeLessons';
+import EnglishPath from '../components/EnglishPath';
 import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
@@ -728,6 +729,7 @@ export default function English() {
           <TodaysPractice setTab={setTab} />
           <div className="grid grid-cols-4 gap-2">
             {[
+              { value: 'path', label: L('Road', 'الطريق'), icon: '🗺️' },
               { value: 'today', label: L('Today', 'اليوم'), icon: '🎯' },
               { value: 'videos', label: L('Videos', 'الفيديوهات'), icon: '🎬' },
               { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
@@ -758,6 +760,7 @@ export default function English() {
               <span className="w-full truncate text-xs font-bold">{L('Reading', 'القراءة')}</span>
             </Link>
           </div>
+          {tab === 'path' && <EnglishPath english={english} setEnglish={setEnglish} setTab={setTab} />}
           {tab === 'today' && (
             <>
               <Today english={english} setEnglish={setEnglish} />
