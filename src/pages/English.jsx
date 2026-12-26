@@ -13,6 +13,7 @@ import { LEVELS, SKILLS, dayProgress, dueWords, newWords, reviewWord, studyStrea
 import { addWord, addWords } from '../lib/wordBank';
 import LifeLessons from '../components/LifeLessons';
 import EnglishPath from '../components/EnglishPath';
+import ContextTranslate from '../components/ContextTranslate';
 import { dayKey, fromKey } from '../lib/dates';
 import { openUrl } from '../lib/native';
 import { askAI, aiAvailable } from '../lib/ai';
@@ -735,6 +736,7 @@ export default function English() {
               { value: 'stories', label: L('Stories', 'القصص'), icon: '📖' },
               { value: 'speak', label: L('Speak', 'تحدّث'), icon: '🗣️' },
               { value: 'life', label: L('Life', 'مواقف الحياة'), icon: '🌍' },
+              { value: 'reel', label: L('Reel', 'افهم الريل'), icon: '🎬' },
               { value: 'ielts', label: L('IELTS', 'الآيلتس'), icon: '🎓' },
               { value: 'words', label: L('Words', 'الكلمات'), icon: '🗂️' },
               { value: 'tutor', label: L('Tutor', 'المعلم'), icon: '💬' },
@@ -776,6 +778,7 @@ export default function English() {
           )}
           {tab === 'speak' && <Speaking english={english} />}
           {tab === 'life' && <LifeLessons english={english} />}
+          {tab === 'reel' && <ContextTranslate />}
           {tab === 'ielts' && (
             <>
               <IeltsTimedMock />
