@@ -51,34 +51,46 @@ export default function EnglishPath({ english, setEnglish, setTab }) {
 
   return (
     <div className="space-y-3">
+      <section className="card" style={{ background: 'linear-gradient(135deg,#0f5c50,#12836f)', color: '#fff' }}>
+        <p className="text-sm font-bold opacity-80">🎯 {L("Today's step", 'خطوة اليوم')}</p>
+        <p className="mt-1 text-xl font-extrabold">{L('Read one graded story and answer its questions', 'اقرأ قصة متدرجة وأجب عن أسئلتها')}</p>
+        <p className="mt-1 text-sm opacity-80">{L('You are at', 'أنت في')} {current} · {L('small step, every day', 'خطوة صغيرة كل يوم')}</p>
+        <button type="button" className="mt-3 rounded-full bg-white px-4 py-2 text-sm font-extrabold text-emerald-900" onClick={() => setTab('today')}>
+          {L('Start', 'ابدأ')}
+        </button>
+      </section>
+
       <section className="card">
         <p className="font-extrabold">🗺️ {L('Your road', 'طريقك')} A1 ← C1</p>
-        <div className="mt-3 flex items-center justify-between" dir="ltr">
-          {PATH.map((id, i) => (
-            <div key={id} className="flex flex-1 items-center last:flex-none">
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
-                  i < currentIdx || path.certificates?.[id]
-                    ? 'bg-emerald-600 text-white'
-                    : i === currentIdx
-                      ? 'bg-brand-600 text-white ring-4 ring-brand-100'
-                      : 'bg-stone-200 text-stone-500'
-                }`}
-              >
-                {path.certificates?.[id] ? '✓' : id}
+        <div className="mt-4 space-y-0">
+          {PATH.map((id, i) => {
+            const done = i < currentIdx || path.certificates?.[id];
+            const isCurrent = i === currentIdx;
+            return (
+              <div key={id} className="flex items-stretch gap-3">
+                <div className="flex flex-col items-center">
+                  <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-lg font-extrabold ${
+                    done ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-brand-600 text-white ring-8 ring-brand-100' : 'bg-stone-200 text-stone-500'
+                  }`}>
+                    {path.certificates?.[id] ? '✓' : id}
+                  </div>
+                  {i < PATH.length - 1 && <div className={`w-1 flex-1 ${done ? 'bg-emerald-600' : 'bg-stone-200'}`} style={{ minHeight: 28 }} />}
+                </div>
+                <div className="pb-6 pt-3">
+                  <p className="font-extrabold">{id}{isCurrent ? ` · ${L('you are here', 'أنت هنا')}` : ''}</p>
+                  <p className="muted text-sm">
+                    {path.certificates?.[id]
+                      ? `${L('certificate', 'شهادة')} ${path.certificates[id].score}/${path.certificates[id].total} · ${path.certificates[id].at}`
+                      : done ? L('completed', 'مكتمل') : isCurrent ? L('current level', 'المستوى الحالي') : L('locked', 'مقفل')}
+                  </p>
+                </div>
               </div>
-              {i < PATH.length - 1 && <div className={`h-1 flex-1 ${i < currentIdx ? 'bg-emerald-600' : 'bg-stone-200'}`} />}
-            </div>
-          ))}
+            );
+          })}
         </div>
-        <p className="muted mt-2 text-sm">
-          {L('You are at', 'أنت في')} <b>{current}</b>
-          {cert ? ` · ${L('certificate', 'شهادة')} ${cert.score}/${cert.total} · ${cert.at}` : ''}
-        </p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          <button type="button" className="card py-2 text-sm font-bold" onClick={() => setTab('today')}>🎯 {L("Today's step", 'خطوة اليوم')}</button>
-          <button type="button" className="card py-2 text-sm font-bold" onClick={() => setTab('words')}>🗂️ {L('Review words', 'مراجعة كلمات')}</button>
-          <button type="button" className="card py-2 text-sm font-bold" onClick={() => setTab('videos')}>🎬 {L('Shadowing', 'المحاكاة')}</button>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="card py-3 font-bold" onClick={() => setTab('words')}>🗂️ {L('Review words', 'مراجعة كلمات')}</button>
+          <button type="button" className="card py-3 font-bold" onClick={() => setTab('videos')}>🎬 {L('Shadowing', 'المحاكاة')}</button>
         </div>
       </section>
 
