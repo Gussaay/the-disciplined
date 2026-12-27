@@ -216,6 +216,7 @@ export default function Tasks() {
         </div>
       }
     >
+      <div className="neu-scope space-y-4">
       <div className="card space-y-2">
         <div className="flex gap-2">
           <input
@@ -376,6 +377,7 @@ export default function Tasks() {
           </Sheet>
         );
       })()}
+      </div>
     </Page>
   );
 }
@@ -389,7 +391,7 @@ function TaskRow({ task, overdue, onToggle, onOpen }) {
   const steps = task.steps?.length || 0;
   const stepsDone = (task.stepsDone || []).filter(Boolean).length;
   return (
-    <div className="flex items-center gap-2 py-1.5">
+    <div className={`flex items-center gap-2 rounded-[18px] px-2 py-1.5 ${task.done ? 'neu-inset' : ''}`}>
       <button className="flex h-10 w-10 shrink-0 items-center justify-center" aria-label={task.done ? L('Mark not done', 'إلغاء الإنجاز') : L('Mark done', 'تم الإنجاز')} onClick={onToggle}>
         {task.done ? <CircleCheck style={{ color: THEME.color }} /> : <Circle style={{ color: PRIORITY_COLOR[task.priority] || THEME.color }} />}
       </button>

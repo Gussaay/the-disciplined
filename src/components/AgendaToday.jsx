@@ -87,7 +87,7 @@ export default function AgendaToday({ now, beforeAgenda }) {
   };
 
   return (
-    <>
+    <div className="neu-scope space-y-4">
       {recommendation?.kind === 'planned' && (
         <section className="card border-brand-700/20 p-4 dark:border-brand-400/30" aria-label={L('Next action', 'الخطوة الجاية')}>
           <h2 className="eyebrow">{L('Next action', 'الخطوة الجاية')}</h2>
@@ -155,7 +155,7 @@ export default function AgendaToday({ now, beforeAgenda }) {
               rest: L('Rest day', 'يوم راحة'),
             }[outcome];
             return (
-              <li key={h.id} id={`agenda-habit-${h.id}`} tabIndex={-1} className="flex scroll-mt-4 items-center gap-3 py-3">
+              <li key={h.id} id={`agenda-habit-${h.id}`} tabIndex={-1} className={`flex scroll-mt-4 items-center gap-3 rounded-[18px] px-3 py-3 ${done ? 'neu-inset' : ''}`}>
                 <span className="text-2xl" aria-hidden="true">{h.icon || '🌱'}</span>
                 <button type="button" onClick={() => setSelectedId(h.id)} className="min-w-0 flex-1 text-start">
                   <span className={`block truncate font-bold ${done ? 'text-slate-400 line-through' : ''}`}>{L(h.en || h.title, h.ar || h.title)}</span>
@@ -185,7 +185,7 @@ export default function AgendaToday({ now, beforeAgenda }) {
         }}>
           <input value={newHabit} onChange={(e) => setNewHabit(e.target.value)} placeholder={L('Add a habit…', 'أضف عادة…')}
             className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-transparent px-3 py-2 dark:border-white/15" />
-          <button className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white" aria-label={L('Add habit', 'إضافة عادة')}><Plus /></button>
+          <button className="neu-add flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white" aria-label={L('Add habit', 'إضافة عادة')}><Plus /></button>
         </form>
       </section>
 
@@ -197,9 +197,11 @@ export default function AgendaToday({ now, beforeAgenda }) {
             <tr>
               <th className="text-start font-bold" />
               {week.map((k) => (
-                <th key={k} className="py-1 font-bold">
-                  <span className="block text-xs text-slate-400">{new Date(`${k}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short' })}</span>
-                  {num(Number(k.slice(8)))}
+                <th key={k} className="px-0.5 py-1 font-bold">
+                  <span className={`neu-day block ${k === today ? 'neu-day-today' : ''}`}>
+                    <span className="block text-xs text-slate-400">{new Date(`${k}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short' })}</span>
+                    {num(Number(k.slice(8)))}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -255,7 +257,7 @@ export default function AgendaToday({ now, beforeAgenda }) {
         }}>
           <input value={newReward} onChange={(e) => setNewReward(e.target.value)} placeholder={L('Add a reward at 100%…', 'أضف مكافأة عند 100%…')}
             className="min-w-0 flex-1 rounded-xl border border-amber-200 bg-transparent px-3 py-2 dark:border-white/15" />
-          <button className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white" aria-label={L('Add reward', 'إضافة مكافأة')}><Plus /></button>
+          <button className="neu-add flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white" aria-label={L('Add reward', 'إضافة مكافأة')}><Plus /></button>
         </form>
       </section>
         </div>
@@ -298,6 +300,6 @@ export default function AgendaToday({ now, beforeAgenda }) {
           </div>
         )}
       </Sheet>
-    </>
+    </div>
   );
 }

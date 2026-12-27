@@ -83,3 +83,42 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Neumorphic agenda (approved preview 2026-12-27): soft raised/inset dual
+   shadows on agenda + tasks surfaces only. Text stays dark navy / slate for
+   legibility; blue #2457F5 marks the selected day and primary add action. */
+.neu-scope {
+  --neu-bg: #e8ecf3; --neu-shade: #c5cbdb; --neu-light: #ffffff; --neu-ink: #2b3350;
+  background: var(--neu-bg); color: var(--neu-ink);
+  border-radius: 28px; padding: 14px;
+  box-shadow: inset 2px 2px 6px rgba(197,203,219,.55), inset -2px -2px 6px rgba(255,255,255,.8);
+}
+.dark .neu-scope { --neu-bg: #16211f; --neu-shade: #0a1211; --neu-light: #22332f; --neu-ink: #e6edf5; box-shadow: none; }
+.neu-scope .card {
+  background: var(--neu-bg); border-radius: 22px; border: 0;
+  box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light);
+}
+.dark .neu-scope .card { box-shadow: 7px 7px 14px var(--neu-shade), -7px -7px 14px var(--neu-light); ring: 0; }
+.neu-scope .neu-inset, .neu-scope .chip-on {
+  background: var(--neu-bg) !important; color: #2457F5 !important; border-color: transparent !important;
+  box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light) !important;
+}
+.dark .neu-scope .neu-inset, .dark .neu-scope .chip-on { color: #8fb0ff !important; }
+.neu-scope .chip, .neu-scope .btn-soft {
+  background: var(--neu-bg); border-color: transparent; color: var(--neu-ink);
+  box-shadow: 5px 5px 10px var(--neu-shade), -5px -5px 10px var(--neu-light);
+}
+.neu-scope .btn-primary, .neu-scope .neu-add {
+  background: #2457F5 !important; color: #fff !important; border-radius: 999px;
+  box-shadow: 6px 6px 14px rgba(36,87,245,.35), -4px -4px 10px var(--neu-light);
+}
+.neu-scope .input, .neu-scope input:not([type='checkbox']) {
+  background: var(--neu-bg); border-color: transparent; color: var(--neu-ink); border-radius: 16px;
+  box-shadow: inset 4px 4px 8px var(--neu-shade), inset -4px -4px 8px var(--neu-light);
+}
+.neu-scope .neu-day { border-radius: 18px; padding: 6px 0; background: var(--neu-bg);
+  box-shadow: 5px 5px 10px var(--neu-shade), -5px -5px 10px var(--neu-light); }
+.neu-scope .neu-day-today { background: #2457F5; color: #fff; box-shadow: 5px 5px 12px rgba(36,87,245,.4); }
+.neu-scope .neu-day-today span { color: rgba(255,255,255,.8) !important; }
+.neu-scope .muted { color: #5b6484; }
+.dark .neu-scope .muted { color: #a7b4c4; }
