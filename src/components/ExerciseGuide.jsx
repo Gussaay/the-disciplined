@@ -1,5 +1,6 @@
 // Everything about doing one exercise: the muscles it works on a body map,
 // an animated figure of the movement, setting the machine up and the steps.
+import { useEffect, useState } from 'react';
 import { useLang } from '../i18n';
 import { goalById } from '../config';
 import { EXERCISES } from '../data/equipment';
@@ -17,9 +18,29 @@ export default function ExerciseGuide({ exercise, showSetup = true }) {
   const steps = stepsOf(how);
   const equipment = exercise.equipment || EXERCISES[id]?.equipment;
   const setup = showSetup ? SETUP[equipment] || [] : [];
+  const [poster, setPoster] = useState('');
+  useEffect(() => {
+    let url = '';
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}posters/${id}.webp.b64`)
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((b64) => {
+        if (!live || !b64) return;
+        const bin = atob(b64.trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }));
+        setPoster(url);
+      })
+      .catch(() => {});
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [id]);
 
   return (
     <div className="space-y-3">
+      {poster && (
+        <img src={poster} alt={L('Exercise poster', 'بوستر التمرين')} className="w-full rounded-2xl" />
+      )}
       <div className="grid grid-cols-2 gap-2">
         {motion && (
           <div className="rounded-2xl bg-brand-50/70 p-2 dark:bg-white/5">
