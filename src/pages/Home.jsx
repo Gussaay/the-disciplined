@@ -168,9 +168,7 @@ export default function Home() {
   return (
     <div className="mx-auto min-h-screen max-w-2xl px-4 pb-28">
       <div className="pt-safe">
-        <section className="relative mt-3 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-800 via-brand-600 to-teal-500 p-4 text-white shadow-lg shadow-brand-700/20">
-          <span className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
-          <span className="absolute -bottom-12 left-10 h-28 w-28 rounded-full bg-white/10" />
+        <section className="relative mt-3 overflow-hidden rounded-[18px] bg-[#0b465e] p-4 text-white">
           <div className="relative flex items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15 shadow-md">
               <Flame size={24} className="text-gold-300" />
@@ -203,10 +201,10 @@ export default function Home() {
 
       <div className="space-y-4 pt-4">
         <UpdateBanner />
-        <section className="card p-5">
+        <section className="rounded-[18px] bg-[#0b465e] p-5 text-white">
           <div className="flex items-baseline justify-between">
             <p className="eyebrow">{L('Today', 'اليوم')}</p>
-            <Link to="/food" className="flex items-center gap-0.5 text-sm font-bold text-brand-700">
+            <Link to="/food" className="flex items-center gap-0.5 text-sm font-bold text-[#f28c18]">
               {L('Food', 'الغذاء')} <ChevronRight size={15} className="flip-rtl" />
             </Link>
           </div>
@@ -215,12 +213,12 @@ export default function Home() {
               <p className="tabular text-[42px] font-extrabold leading-none">
                 {num(Math.max(0, targets.kcal - eaten.kcal))}
               </p>
-              <p className="mt-1 text-sm font-semibold text-slate-500">
+              <p className="mt-1 text-sm font-semibold text-[#9fd8dc]">
                 {eaten.kcal > targets.kcal
                   ? L(`kcal over · eaten ${num(eaten.kcal)}`, `سعرة زائدة · أكلت ${num(eaten.kcal)}`)
                   : L('kcal left', 'سعرة متبقية')}
               </p>
-              <p className="tabular mt-0.5 text-xs text-slate-400">
+              <p className="tabular mt-0.5 text-xs text-white/70">
                 {L('Eaten', 'المأكول')} {num(eaten.kcal)} · {L('Goal', 'الهدف')} {num(targets.kcal)}
               </p>
             </div>
@@ -245,7 +243,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-center dark:border-white/10">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/15 pt-3 text-center">
             <Link to="/prayer" className="rounded-xl py-1">
               <p className="tabular text-lg font-extrabold leading-none">{prayed.prayed}<span className="text-slate-400">/5</span></p>
               <p className="mt-1 text-[11px] font-semibold text-slate-500">{L('Prayers', 'الصلوات')}</p>
@@ -260,7 +258,10 @@ export default function Home() {
             </Link>
           </div>
         </section>
-        <AgendaToday now={now} beforeAgenda={<QuickAddButton variant="card" />} />
+        <div>
+          <h2 className="mb-2 text-xl font-extrabold">{L('Next now', 'التالي الآن')}</h2>
+          <AgendaToday now={now} beforeAgenda={<QuickAddButton variant="card" />} />
+        </div>
         <div>
           <h2 className="mb-3 text-xl font-extrabold text-slate-800 dark:text-white">{L('My sections', 'أقسامي')}</h2>
           <div className="grid grid-cols-2 gap-3">

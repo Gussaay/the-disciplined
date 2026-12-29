@@ -122,3 +122,36 @@
 .neu-scope .neu-day-today span { color: rgba(255,255,255,.8) !important; }
 .neu-scope .muted { color: #5b6484; }
 .dark .neu-scope .muted { color: #a7b4c4; }
+
+/* Anti-slop identity (approved preview 2026-12-29): warm paper, solid
+   teal #0b465e / teal #1599a3 / orange #f28c18 from the logo, flat cards
+   with a hairline border, no purple, no glass, no heavy neumorphism.
+   Applied globally so every screen shares one language. */
+body { background: #f4f1ea; color: #0b2e3a; font-family: Rubik, Tajawal, system-ui, sans-serif; }
+.dark body { background: #0b1e26; color: #eef4f4; }
+.card { background: #fffdf9; border: 1px solid #e7e0d2; border-radius: 18px; box-shadow: 0 1px 2px rgba(11,46,58,.05); }
+.dark .card { background: #122a33; border-color: rgba(255,255,255,.08); }
+.btn { border-radius: 12px; min-height: 46px; transition: background-color 180ms ease, transform 180ms ease; }
+.btn-primary { background: #f28c18; color: #fff; }
+.btn-primary:hover { background: #d97a0e; }
+.btn-soft { background: #e8f4f4; color: #0b465e; }
+.btn-soft:hover { background: #d7ecec; }
+.dark .btn-soft { background: rgba(21,153,163,.22); color: #dff3f3; }
+.chip { border-color: #e7e0d2; background: #fffdf9; min-height: 40px; }
+.chip-on { background: #0b465e; border-color: #0b465e; color: #fff; }
+.hero { background: #0b465e; }
+.glass { background: rgba(255,255,255,.12); backdrop-filter: none; border-radius: 14px; }
+.input { border-color: #ddd6c8; border-radius: 12px; background: #fffdf9; }
+.eyebrow { color: #1599a3; }
+.neu-scope { --neu-bg: #fbfaf7; --neu-ink: #0b2e3a; background: #fbfaf7; box-shadow: none; border: 1px solid #e7e0d2; }
+.dark .neu-scope { --neu-bg: #122a33; --neu-ink: #eef4f4; background: #122a33; border-color: rgba(255,255,255,.08); }
+.neu-scope .card, .dark .neu-scope .card { background: #fff; border: 1px solid #e7e0d2; border-radius: 14px; box-shadow: none; }
+.dark .neu-scope .card { background: #17333d; border-color: rgba(255,255,255,.08); }
+.neu-scope .neu-inset, .neu-scope .chip-on { background: #0b465e !important; color: #fff !important; box-shadow: none !important; }
+.neu-scope .chip, .neu-scope .btn-soft { background: #fff; border: 1px solid #e7e0d2; box-shadow: none; }
+.dark .neu-scope .chip, .dark .neu-scope .btn-soft { background: #17333d; border-color: rgba(255,255,255,.08); }
+.neu-scope .btn-primary, .neu-scope .neu-add { background: #f28c18 !important; border-radius: 12px; box-shadow: none; }
+.neu-scope .input, .neu-scope input:not([type='checkbox']) { background: #fff; border: 1px solid #ddd6c8; box-shadow: none; }
+.neu-scope .neu-day { background: #fff; border: 1px solid #e7e0d2; box-shadow: none; border-radius: 14px; }
+.dark .neu-scope .neu-day { background: #17333d; border-color: rgba(255,255,255,.08); }
+.neu-scope .neu-day-today { background: #f28c18; box-shadow: none; }

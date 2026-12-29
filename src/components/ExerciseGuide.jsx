@@ -39,7 +39,7 @@ export default function ExerciseGuide({ exercise, showSetup = true }) {
   return (
     <div className="space-y-3">
       {poster && (
-        <img src={poster} alt={L('Exercise poster', 'بوستر التمرين')} className="w-full rounded-2xl" />
+        <img src={poster} alt={L('Exercise poster', 'بوستر التمرين')} className="w-full rounded-[18px] border border-[#e7e0d2]" />
       )}
       <div className="grid grid-cols-2 gap-2">
         {motion && (
